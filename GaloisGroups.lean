@@ -2,6 +2,7 @@ import GaloisGroups.ControlFlow
 import GaloisGroups.PlaneAffine
 import GaloisGroups.A3Correct
 import GaloisGroups.RookCliques
+import GaloisGroups.CartesianPower
 import GaloisGroups.LemmaS
 import GaloisGroups.H90Descent
 import GaloisGroups.WeightLayer

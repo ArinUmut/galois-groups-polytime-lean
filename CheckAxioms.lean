@@ -15,6 +15,8 @@ import GaloisGroups
 #print axioms GaloisGroups.row_inter_col
 #print axioms GaloisGroups.rook3_self_complementary
 #print axioms GaloisGroups.rook3_ambiguous
+#print axioms GaloisGroups.power_clique_line
+#print axioms GaloisGroups.power_maxClique_lift
 
 -- Theorem A3: plane-preserving permutations are affine; correctness of the algorithm
 #print axioms GaloisGroups.plane_completion_closed

@@ -43,6 +43,7 @@ fields, Landau's splitting-field algorithm and effective Chebotarev bounds.
 |---|---|---|
 | [`ControlFlow.lean`](GaloisGroups/ControlFlow.lean) | Theorems A, A4 | `algA_correct`, `algA4_correct`: the algorithms return the Galois group. `quasipoly_bound`: `n^(1+⌊log₂ n⌋) ≤ 2^((⌊log₂ n⌋+1)²)` |
 | [`RookCliques.lean`](GaloisGroups/RookCliques.lean) | Theorem A, product structure | `maximal_clique_iff`: the maximal cliques of `K_m □ K_m` are its rows and columns. `rook3_self_complementary`, `rook3_ambiguous` |
+| [`CartesianPower.lean`](GaloisGroups/CartesianPower.lean) | Theorem A, product structure | `power_clique_line`, `power_maxClique_lift`: for `r ≠ 0`, the maximal cliques of `G^{□r}` are the lifts of maximal cliques of `G` along coordinate lines |
 | [`PlaneAffine.lean`](GaloisGroups/PlaneAffine.lean) | Theorem A3 | `affine_of_plane_map`: a permutation of an `𝔽₂`-space that preserves `(x, y, z) ↦ x + y + z` is affine |
 | [`A3Correct.lean`](GaloisGroups/A3Correct.lean) | Theorem A3 | `a3_checks_imply_affine`, `AGL_completion` (in `AGL(V)` the stabilizer of three points fixes exactly `x + y + z`), `a3_output_eq` |
 | [`LemmaS.lean`](GaloisGroups/LemmaS.lean) | Lemma S | `lemmaS`: a nonzero invariant subspace of the permutation module of a transitive 2-group contains the all-ones vector |
@@ -75,7 +76,7 @@ lake env lean CheckAxioms.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 29 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 31 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
 
 ## License
