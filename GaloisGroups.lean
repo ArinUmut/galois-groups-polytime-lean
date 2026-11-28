@@ -8,3 +8,7 @@ import GaloisGroups.H90Descent
 import GaloisGroups.WeightLayer
 import GaloisGroups.KummerLattice
 import GaloisGroups.PrimeDegree
+import GaloisGroups.JohnsonCliques
+import GaloisGroups.LinkingTest
+import GaloisGroups.QuadraticForms
+import GaloisGroups.OuterPart

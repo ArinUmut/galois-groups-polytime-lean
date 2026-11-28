@@ -45,3 +45,22 @@ import GaloisGroups
 #print axioms GaloisGroups.certificate_not_solvable
 #print axioms GaloisGroups.certificate_alternating
 #print axioms GaloisGroups.phi_nonneg_and_pos_iff
+
+-- Theorem A: Johnson cliques (Lemma 3.2) and the linking test (Lemma 3.5)
+#print axioms GaloisGroups.common_neighbour_cases
+#print axioms GaloisGroups.star_part_adj
+#print axioms GaloisGroups.top_part_adj
+#print axioms GaloisGroups.star_top_not_adj
+#print axioms GaloisGroups.star_inter
+#print axioms GaloisGroups.biUnion_erase
+#print axioms GaloisGroups.centralizer_alternating_trivial
+#print axioms GaloisGroups.linked_components_conj
+#print axioms GaloisGroups.linked_fixes
+
+-- Theorem A4: quadratic forms of family (Q); outer part (Lemma 3.6, Proposition 4.10)
+#print axioms GaloisGroups.QuadForm2.add_polar_shift
+#print axioms GaloisGroups.QuadForm2.card_zeros_shift
+#print axioms GaloisGroups.QuadForm2.completion_iff
+#print axioms GaloisGroups.QuadForm2.basepoint_free
+#print axioms GaloisGroups.eq_comap_map_of_ker_le
+#print axioms GaloisGroups.eq_inf_ker_sup_zpowers
