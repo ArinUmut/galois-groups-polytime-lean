@@ -1,0 +1,26 @@
+name: Lean CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build and audit axioms
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+      - name: Audit axioms
+        run: |
+          lake env lean CheckAxioms.lean | tee axioms.txt
+          if grep -q 'sorryAx' axioms.txt; then
+            echo "::error::a theorem depends on sorryAx"; exit 1
+          fi
+          if grep 'depends on axioms' axioms.txt \
+             | grep -vE '\[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]$'; then
+            echo "::error::a theorem depends on a non-standard axiom"; exit 1
+          fi
+          echo "All $(grep -c 'axioms' axioms.txt) audited theorems use only propext, Classical.choice and Quot.sound."
