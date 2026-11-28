@@ -1,0 +1,83 @@
+# Galois groups of integer polynomials — Lean formalization
+
+[![Lean CI](https://github.com/ArinUmut/galois-groups-polytime-lean/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/ArinUmut/galois-groups-polytime-lean/actions/workflows/lean_action_ci.yml)
+
+This repository contains the Lean 4 / Mathlib formalization that accompanies the paper
+
+> Arin Umut Güneş, *Computing primitive Galois groups in quasi-polynomial time*, 2026.
+
+## Results of the paper
+
+Let `f ∈ ℤ[x]` be irreducible of degree `n` and bit size `s`, with Galois group `G`. The paper gives a
+deterministic algorithm that decides whether `G` is primitive and, if it is, outputs `G` as a
+permutation group on explicitly labelled roots:
+
+| class of `G` | running time | assumptions |
+|---|---|---|
+| `G ⊇ Aₙ` | `poly(n, s)` | CFSG (Landau) |
+| 3-transitive (includes `AGL_d(2)`, of order `n^{log₂ n + O(1)}`) | `poly(n, s)` | CFSG |
+| 2-transitive | `poly(n, s)` | CFSG, QRH |
+| socle `A_m^r` in product action | `poly(n, s, 2^r r!)` | CFSG |
+| every primitive `G` | `n^{O(log n)} · poly(s)` | CFSG |
+
+Here QRH is a zero-free half-plane `Re s > 1 − δ` for Dedekind zeta functions. It is implied by GRH and
+was proved by Cureton and Thorner with `δ = 1/32`.
+
+The paper also shows the following:
+
+- A polynomial-time algorithm for all primitive Galois groups would compute every Galois group of
+  degree `k` in time `2^{O(k)} · poly(s)`.
+- For quadratic towers it gives a square test for maximality (Lemma S), a descent lemma (Lemma H90)
+  and a weight bound for local methods (Proposition W).
+- It determines the Kummer relation modules over giant tops (Theorem B).
+- It gives a single-prime certificate in prime degree (Theorem C2).
+
+## What is formalized
+
+The Lean development verifies the group-theoretic and combinatorial cores of these results, and the
+control flow of the algorithms. The number-theoretic subroutines and the classification theorems enter
+as explicit hypotheses (`Prop`s), never as axioms. The subroutines are factorization over number
+fields, Landau's splitting-field algorithm and effective Chebotarev bounds.
+
+| File | Paper | Main results |
+|---|---|---|
+| [`ControlFlow.lean`](GaloisGroups/ControlFlow.lean) | Theorems A, A4 | `algA_correct`, `algA4_correct`: the algorithms return the Galois group. `quasipoly_bound`: `n^(1+⌊log₂ n⌋) ≤ 2^((⌊log₂ n⌋+1)²)` |
+| [`RookCliques.lean`](GaloisGroups/RookCliques.lean) | Theorem A, product structure | `maximal_clique_iff`: the maximal cliques of `K_m □ K_m` are its rows and columns. `rook3_self_complementary`, `rook3_ambiguous` |
+| [`PlaneAffine.lean`](GaloisGroups/PlaneAffine.lean) | Theorem A3 | `affine_of_plane_map`: a permutation of an `𝔽₂`-space that preserves `(x, y, z) ↦ x + y + z` is affine |
+| [`A3Correct.lean`](GaloisGroups/A3Correct.lean) | Theorem A3 | `a3_checks_imply_affine`, `AGL_completion` (in `AGL(V)` the stabilizer of three points fixes exactly `x + y + z`), `a3_output_eq` |
+| [`LemmaS.lean`](GaloisGroups/LemmaS.lean) | Lemma S | `lemmaS`: a nonzero invariant subspace of the permutation module of a transitive 2-group contains the all-ones vector |
+| [`H90Descent.lean`](GaloisGroups/H90Descent.lean) | Lemma H90 | `h90_identity`, `h90_square_class` |
+| [`WeightLayer.lean`](GaloisGroups/WeightLayer.lean) | Proposition W | `layer_weight`: every relation of the critical layer has weight `2^r` |
+| [`KummerLattice.lean`](GaloisGroups/KummerLattice.lean) | Theorem B | `invariant_lattice`, `symmetric_lattice`, `alternating_lattice`: the invariant subspaces are `0`, `⟨1⟩`, the even-weight space and everything |
+| [`PrimeDegree.lean`](GaloisGroups/PrimeDegree.lean) | Theorem C2 | `certificate_not_solvable`, `certificate_alternating`, `phi_nonneg_and_pos_iff` |
+
+### Hypotheses
+
+| Lean name | Content |
+|---|---|
+| `MarotiTrichotomy` | Maróti's theorem on the orders of primitive groups (CFSG) |
+| `LandauSpec` | specification of Landau's bounded splitting-field algorithm |
+| `TwoTransClassification`, `RecognitionSpec` | the CFSG list of 2-transitive groups, and soundness and completeness of the geometry-recovery branch |
+| `AffineThreeTransitiveIsFull` | a 3-transitive group of affine maps of `𝔽₂^d` (`d ≥ 5`) is `AGL_d(2)` (Hering, CFSG) |
+| `GaloisPrimeDegree` | Galois: a solvable transitive group of prime degree is conjugate into `AGL₁(p)` |
+| `PrimeDegreeDichotomy` | a transitive group of prime degree `p` (`p` not projective, `p ∉ {11, 23}`) is solvable or contains `A_p` (CFSG) |
+
+## Building
+
+The build needs [elan](https://github.com/leanprover/elan). It uses Lean `v4.36.0` and Mathlib
+`v4.36.0`.
+
+```
+lake exe cache get
+lake build
+lake env lean CheckAxioms.lean
+```
+
+## Axioms
+
+`CheckAxioms.lean` prints the axioms of 29 main theorems. Each of them depends only on `propext`,
+`Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
+
+## License
+
+Apache License 2.0; see [LICENSE](LICENSE). Copyright 2026 Arin Umut Güneş.
