@@ -45,6 +45,10 @@ import GaloisGroups
 #print axioms GaloisGroups.certificate_not_solvable
 #print axioms GaloisGroups.certificate_alternating
 #print axioms GaloisGroups.phi_nonneg_and_pos_iff
+#print axioms GaloisGroups.galoisPrimeDegree
+#print axioms GaloisGroups.exists_conj_isAffine
+#print axioms GaloisGroups.certificate_not_solvable'
+#print axioms GaloisGroups.certificate_alternating'
 
 -- Theorem A: Johnson cliques (Lemma 3.2) and the linking test (Lemma 3.5)
 #print axioms GaloisGroups.common_neighbour_cases

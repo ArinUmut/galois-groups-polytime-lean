@@ -54,7 +54,7 @@ fields, Landau's splitting-field algorithm and effective Chebotarev bounds.
 | [`H90Descent.lean`](GaloisGroups/H90Descent.lean) | Lemma H90 | `h90_identity`, `h90_square_class` |
 | [`WeightLayer.lean`](GaloisGroups/WeightLayer.lean) | Proposition W | `layer_weight`: every relation of the critical layer has weight `2^r` |
 | [`KummerLattice.lean`](GaloisGroups/KummerLattice.lean) | Theorem B | `invariant_lattice`, `symmetric_lattice`, `alternating_lattice`: the invariant subspaces are `0`, `⟨1⟩`, the even-weight space and everything |
-| [`PrimeDegree.lean`](GaloisGroups/PrimeDegree.lean) | Theorem C2 | `certificate_not_solvable`, `certificate_alternating`, `phi_nonneg_and_pos_iff` |
+| [`PrimeDegree.lean`](GaloisGroups/PrimeDegree.lean) | Theorem C2 | `galoisPrimeDegree` (Galois: a solvable transitive group of prime degree is conjugate into `AGL₁(p)`; proved, no CFSG), `certificate_not_solvable'`, `certificate_alternating'`, `phi_nonneg_and_pos_iff` |
 
 ### Hypotheses
 
@@ -64,7 +64,6 @@ fields, Landau's splitting-field algorithm and effective Chebotarev bounds.
 | `LandauSpec` | specification of Landau's bounded splitting-field algorithm |
 | `TwoTransClassification`, `RecognitionSpec` | the CFSG list of 2-transitive groups, and soundness and completeness of the geometry-recovery branch |
 | `AffineThreeTransitiveIsFull` | a 3-transitive group of affine maps of `𝔽₂^d` (`d ≥ 5`) is `AGL_d(2)` (Hering, CFSG) |
-| `GaloisPrimeDegree` | Galois: a solvable transitive group of prime degree is conjugate into `AGL₁(p)` |
 | `PrimeDegreeDichotomy` | a transitive group of prime degree `p` (`p` not projective, `p ∉ {11, 23}`) is solvable or contains `A_p` (CFSG) |
 
 ## Building
@@ -80,7 +79,7 @@ lake env lean CheckAxioms.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 46 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 50 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
 
 ## License
