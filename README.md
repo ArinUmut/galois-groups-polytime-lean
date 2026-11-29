@@ -73,6 +73,7 @@ describes each file.
 | [`PrimeDegreeAverage.lean`](GaloisGroups/PrimeDegreeAverage.lean) | Theorem C2 (3) | `sum_phi`, `orbits_three_le`, `sum_phi_ge` |
 | [`LemmaS.lean`](GaloisGroups/LemmaS.lean) | Lemma S | `lemmaS`: a nonzero invariant subspace of the permutation module of a transitive 2-group contains the all-ones vector |
 | [`LemmaU.lean`](GaloisGroups/LemmaU.lean) | Lemma U, Theorem 6.2 (a) | `linearIndependent_bmono`, `finrank_Vspan`: the monomials `b_S` on `𝔽₂^r` are linearly independent, and the span `V_j` of the `j` monomials of smallest index has dimension `j` for `j ≤ 2^r`. `Vspan_levelFlip_mem`, `Vspan_wreathW_mem`: each `V_j` is invariant under the flips and under the group `W_r` they generate. `eq_Vspan_finrank_of_flip_invariant`: a subspace invariant under all flips is `V_j` with `j` its dimension. `eq_Vspan_finrank_of_ne_bot`: a nonzero `W_r`-invariant subspace is `V_j` with `j ≥ 1` |
+| [`TowerOrder.lean`](GaloisGroups/TowerOrder.lean) | Theorem 6.2 (a) | `relationModule_eq_Vspan_finrank`: if every element of `W_r` is induced by the action on `K` and the relation module `R` of `δ` is nonzero, then `R = V_j` with `j = dim R ≥ 1` and `[K(√δ_x : x) : K] = 2^(2^r − j)`. `relationModule_wreathW_invariant` |
 | [`H90Descent.lean`](GaloisGroups/H90Descent.lean) | Lemma H90 | `h90_identity`, `h90_square_class` |
 | [`WeightLayer.lean`](GaloisGroups/WeightLayer.lean) | Proposition W | `layer_weight`: every relation of the critical layer has weight `2^r` |
 | [`KummerLattice.lean`](GaloisGroups/KummerLattice.lean) | Theorem B | `invariant_lattice`, `symmetric_lattice`, `alternating_lattice`: the invariant subspaces are `0`, `⟨1⟩`, the even-weight space and everything |
@@ -104,7 +105,7 @@ lake env lean CheckAxioms.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 123 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 125 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
 
 ## License

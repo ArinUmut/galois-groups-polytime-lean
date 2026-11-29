@@ -156,3 +156,5 @@ import GaloisGroups
 #print axioms GaloisGroups.eq_Vspan_finrank_of_wreathW_invariant
 #print axioms GaloisGroups.eq_Vspan_finrank_of_ne_bot
 #print axioms GaloisGroups.wreathW_invariant_le_total
+#print axioms GaloisGroups.relationModule_wreathW_invariant
+#print axioms GaloisGroups.relationModule_eq_Vspan_finrank
