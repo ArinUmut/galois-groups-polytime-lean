@@ -172,3 +172,8 @@ import GaloisGroups
 #print axioms GaloisGroups.layer_card_support
 #print axioms GaloisGroups.card_layer
 #print axioms GaloisGroups.layer_eq_orbit
+
+-- Theorem 6.2 (c): separation by symbols
+#print axioms GaloisGroups.symbolMap_injective_iff
+#print axioms GaloisGroups.mem_span_iff_symbol_mem_span
+#print axioms GaloisGroups.mem_span_iff_exists_solution

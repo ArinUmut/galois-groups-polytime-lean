@@ -27,3 +27,4 @@ import GaloisGroups.ShaCyc
 import GaloisGroups.LemmaU
 import GaloisGroups.TowerOrder
 import GaloisGroups.PropW
+import GaloisGroups.SymbolSeparation
