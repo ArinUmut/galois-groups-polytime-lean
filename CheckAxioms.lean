@@ -195,3 +195,148 @@ import GaloisGroups
 #print axioms GaloisGroups.sum_prod_range_add_two_le
 #print axioms GaloisGroups.sum_prod_mul_le
 #print axioms GaloisGroups.log_div_sqrt_le_one
+
+-- E2E, labelled Galois groups: Labels (§2.1)
+#print axioms GaloisGroups.galPerm_apply
+#print axioms GaloisGroups.galPerm_eq_iff
+#print axioms GaloisGroups.galPerm_injective
+#print axioms GaloisGroups.mem_galPermGroup_iff
+#print axioms GaloisGroups.galPermGroup_isPretransitive
+#print axioms GaloisGroups.card_labels
+#print axioms GaloisGroups.exists_labelling
+#print axioms GaloisGroups.galPerm_rootsEquivRoots
+#print axioms GaloisGroups.galPermGroup_rootsEquivRoots
+#print axioms GaloisGroups.splittingFieldLabel_galPerm
+#print axioms GaloisGroups.algebraMap_splittingFieldLabel
+#print axioms GaloisGroups.irreducible_map_rat
+#print axioms GaloisGroups.galPermGroup_isPretransitive_int
+#print axioms GaloisGroups.exists_labelling_int
+
+-- E2E, labelled Galois groups: Resolvent core (Lemma 2.5)
+#print axioms GaloisGroups.exists_map_eq_of_forall_map_eq
+#print axioms GaloisGroups.map_eq_prod_rootSet
+#print axioms GaloisGroups.mem_orbit_galois_iff
+#print axioms GaloisGroups.minpoly_eq_minpoly_iff
+#print axioms GaloisGroups.minpoly_map_eq_prod_orbit
+#print axioms GaloisGroups.natDegree_minpoly_eq_card_orbit
+#print axioms GaloisGroups.exists_resolvent
+#print axioms GaloisGroups.resolvent_monic
+#print axioms GaloisGroups.natDegree_resolvent
+#print axioms GaloisGroups.resolvent_separable
+#print axioms GaloisGroups.minpoly_dvd_resolvent
+#print axioms GaloisGroups.resolvent_eq_prod_minpoly
+#print axioms GaloisGroups.dvd_resolvent_iff
+#print axioms GaloisGroups.orbitFactorEquiv_mk
+#print axioms GaloisGroups.aeval_minpoly_eq_zero_iff
+#print axioms GaloisGroups.aeval_orbitFactorEquiv_eq_zero_iff
+
+-- E2E, labelled Galois groups: Separating integer (Lemma 2.5, §3.3)
+#print axioms GaloisGroups.mem_iff_mem_of_powerSum_eq
+#print axioms GaloisGroups.exists_powerSum_ne
+#print axioms GaloisGroups.eval_phiPoly
+#print axioms GaloisGroups.phiPoly_sub_ne_zero
+#print axioms GaloisGroups.exists_separating_nat
+#print axioms GaloisGroups.map_phi
+#print axioms GaloisGroups.phi_smul
+
+-- E2E, labelled Galois groups: Lemma 2.5 on labelled t-sets
+#print axioms GaloisGroups.labelRoot_smul
+#print axioms GaloisGroups.labelPhi_smul
+#print axioms GaloisGroups.algebraMap_labelPhi
+#print axioms GaloisGroups.exists_labelPhi_injective
+#print axioms GaloisGroups.lemma_2_5
+#print axioms GaloisGroups.map_resolvent_in
+
+-- E2E, labelled Galois groups: Lemma 2.3
+#print axioms GaloisGroups.fixingSubgroup_adjoin
+#print axioms GaloisGroups.stabRho_surjective
+#print axioms GaloisGroups.mem_pointwiseStab_iff
+#print axioms GaloisGroups.map_map_adjoinFamily
+#print axioms GaloisGroups.lemma_2_3
+#print axioms GaloisGroups.natDegree_minpoly_adjoinFamily
+#print axioms GaloisGroups.minpoly_adjoin_self
+#print axioms GaloisGroups.pointwiseStab_smul_eq
+
+-- E2E, labelled Galois groups: Coordinate polynomial (§3.3)
+#print axioms GaloisGroups.image_smul_fiber
+#print axioms GaloisGroups.theta_smul
+#print axioms GaloisGroups.exists_theta
+#print axioms GaloisGroups.Theta_smul
+#print axioms GaloisGroups.Theta_injective
+#print axioms GaloisGroups.eta_smul
+#print axioms GaloisGroups.exists_eta
+#print axioms GaloisGroups.fixingSubgroup_adjoin_eta
+#print axioms GaloisGroups.adjoin_eta_eq_fixedField
+#print axioms GaloisGroups.exists_coordPoly
+#print axioms GaloisGroups.exists_h
+#print axioms GaloisGroups.natDegree_h
+#print axioms GaloisGroups.h_eq_prod
+#print axioms GaloisGroups.minpoly_eta_map
+
+-- E2E, labelled Galois groups: interface of the end-to-end development
+#print axioms GaloisGroups.galPermGroup_eq_map
+#print axioms GaloisGroups.isGalois_splittingField
+#print axioms GaloisGroups.isGalois_adjoin_rootSet
+#print axioms GaloisGroups.finiteDimensional_adjoin_rootSet
+
+-- E2E, labelled Galois groups: Lemma 2.5 for ordered tuples
+#print axioms GaloisGroups.card_tupleSet
+#print axioms GaloisGroups.tupleSet_injective
+#print axioms GaloisGroups.image_tupleSet
+#print axioms GaloisGroups.TupleSep.of_map
+#print axioms GaloisGroups.tupleSep_of_norm_lt
+#print axioms GaloisGroups.exists_tupleSep_cauchyBound
+#print axioms GaloisGroups.tuplePhi_smul
+#print axioms GaloisGroups.tupleSep_labelRoot
+#print axioms GaloisGroups.exists_tuplePhi_injective
+#print axioms GaloisGroups.lemma_2_5_tuples
+
+-- E2E, precision (§2.1) and the interpolation of §3.3
+#print axioms GaloisGroups.exists_conj_sub_eq
+#print axioms GaloisGroups.conj_sub_mem_image
+#print axioms GaloisGroups.natDegree_minpoly_sub_le
+#print axioms GaloisGroups.natDegree_minpoly_sub_lt
+#print axioms GaloisGroups.norm_multiset_prod_le_pow
+#print axioms GaloisGroups.one_le_norm_sub_mul
+#print axioms GaloisGroups.separation
+#print axioms GaloisGroups.separation_of_card_le
+#print axioms GaloisGroups.conjClosed_iff_galStable
+#print axioms GaloisGroups.norm_prod_le_pow_card
+#print axioms GaloisGroups.choose_mul_pow_le_one_add_pow
+#print axioms GaloisGroups.norm_coeff_prod_X_sub_C_le
+#print axioms GaloisGroups.prod_rootFinset_minpoly
+#print axioms GaloisGroups.exists_int_poly_eq_prod
+#print axioms GaloisGroups.exists_int_poly_coeff_le
+#print axioms GaloisGroups.int_poly_unique
+#print axioms GaloisGroups.round_eq_of_abs_sub_lt
+#print axioms GaloisGroups.roundC_eq_of_norm_sub_lt
+#print axioms GaloisGroups.coeff_roundPoly
+#print axioms GaloisGroups.roundPoly_eq
+#print axioms GaloisGroups.eq_of_norm_sub_lt_half
+#print axioms GaloisGroups.existsUnique_near
+#print axioms GaloisGroups.eq_iff_norm_approx_lt
+#print axioms GaloisGroups.eq_iff_norm_approx_lt_of_conjClosed
+#print axioms GaloisGroups.existsUnique_near_of_conjClosed
+#print axioms GaloisGroups.two_zpow_neg_le_sep_div_four
+#print axioms GaloisGroups.norm_prod_sub_prod_le
+#print axioms GaloisGroups.choose_mul_pow_sub_le
+#print axioms GaloisGroups.norm_coeff_prod_X_sub_C_sub_le
+#print axioms GaloisGroups.pow_succ_sub_pow_succ_le
+#print axioms GaloisGroups.roundPoly_prod_eq
+#print axioms GaloisGroups.exists_int_poly_roundPoly_eq
+#print axioms GaloisGroups.one_add_pow_sub_le
+#print axioms GaloisGroups.norm_prod_pow_sub_prod_pow_le
+#print axioms GaloisGroups.norm_eval_sub_eval_le
+#print axioms GaloisGroups.pan_eval_eq_iff
+#print axioms GaloisGroups.isIntegral_gen
+#print axioms GaloisGroups.isIntegral_of_mem_adjoin
+#print axioms GaloisGroups.exists_aeval_eq_powerBasis_discr_smul
+#print axioms GaloisGroups.discr_eq_sign_mul_prod_eval_derivative
+#print axioms GaloisGroups.algebraMap_discr_powerBasis
+#print axioms GaloisGroups.discr_powerBasis_eq_discr_minpoly
+#print axioms GaloisGroups.exists_unique_discr_mul
+#print axioms GaloisGroups.aeval_conj_eq
+#print axioms GaloisGroups.natDegree_minpoly_eq_card
+#print axioms GaloisGroups.map_eq_interpolate
+#print axioms GaloisGroups.interpolation_of_conjugates
+#print axioms GaloisGroups.roundPoly_eq_of_interpolate

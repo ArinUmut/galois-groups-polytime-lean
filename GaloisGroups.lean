@@ -31,3 +31,16 @@ import GaloisGroups.SymbolSeparation
 import GaloisGroups.OddCohomology
 import GaloisGroups.JohnsonTransitive
 import GaloisGroups.ChainBound
+import GaloisGroups.E2E.Galois.Labels
+import GaloisGroups.E2E.Galois.Interface
+import GaloisGroups.E2E.Galois.Resolvent
+import GaloisGroups.E2E.Galois.Separation
+import GaloisGroups.E2E.Galois.Lemma25
+import GaloisGroups.E2E.Galois.Lemma23
+import GaloisGroups.E2E.Galois.Coordinate
+import GaloisGroups.E2E.Galois.Tuples
+import GaloisGroups.E2E.Precision.Separation
+import GaloisGroups.E2E.Precision.CoeffBound
+import GaloisGroups.E2E.Precision.Rounding
+import GaloisGroups.E2E.Precision.Interpolation
+import GaloisGroups.E2E.Precision.ErrorProp

@@ -86,6 +86,28 @@ describes each file.
 | [`OddCohomology.lean`](GaloisGroups/OddCohomology.lean) | Section 6.5 | `isCoboundaryOn_zmultiples_of_odd`: every 2-cocycle with values in `𝔽₂` is a coboundary on each cyclic subgroup of odd order (`H²(C, 𝔽₂) = 0`); `isCoboundaryOn_of_odd`, `isCoboundary2_of_odd`; `H2_trivial_eq_zero_of_odd`: Mathlib's `H²(G, 𝔽₂)` vanishes for every finite group `G` of odd order |
 | [`PrimeDegree.lean`](GaloisGroups/PrimeDegree.lean) | Theorem C2 | `galoisPrimeDegree` (Galois: a solvable transitive group of prime degree is conjugate into `AGL₁(p)`; proved, no CFSG) and its converse `isSolvable_iff_exists_conj_isAffine`; `certificate_not_solvable'`, `certificate_alternating'`, `phi_nonneg_and_pos_iff`. `exists_mem_two_le_fixCount_of_not_isSolvable` and `one_le_moment_of_not_isSolvable`: every non-solvable transitive group of prime degree contains a certificate element, and the average of `φ` over it is at least `1` (Theorem C2 (3), without Burnside's theorem). `eq_top_of_pow_isSwap`, `alternatingGroup_le_of_pow_isThreeCycle`: CFSG-free certificates of `G = S_p` and `A_p ≤ G` (Jordan) |
 
+### End-to-end development
+
+The directory `GaloisGroups/E2E/` is the end-to-end development. Its aim is a proof of every statement
+of the paper in which only the cited literature is assumed; each cited result is a hypothesis (`Prop`)
+whose docstring names the source. The labelled Galois groups and the precision argument are in place.
+
+| File | Paper | Main results |
+|---|---|---|
+| [`E2E/Galois/Labels.lean`](GaloisGroups/E2E/Galois/Labels.lean) | §2.1 | `galPerm`, `galPermGroup`: the Galois group of `f` over any field as a permutation group on labelled roots, independent of the field containing the roots; `galPermGroup_isPretransitive` for irreducible `f` |
+| [`E2E/Galois/Interface.lean`](GaloisGroups/E2E/Galois/Interface.lean) | §2.1 | `galPermGroup_eq_map`; `isGalois_adjoin_rootSet`: `K(roots of f)` is finite Galois for separable `f` |
+| [`E2E/Galois/Resolvent.lean`](GaloisGroups/E2E/Galois/Resolvent.lean) | Lemma 2.5 | `orbitFactorEquiv`: for an injective equivariant `φ`, the orbits correspond to the monic irreducible factors of `R = ∏ (X − φ(T))` |
+| [`E2E/Galois/Separation.lean`](GaloisGroups/E2E/Galois/Separation.lean) | Lemma 2.5 | `exists_separating_nat`: a separating integer `c ≤ 2t·C(N,2) + 1` for `N` sets |
+| [`E2E/Galois/Lemma25.lean`](GaloisGroups/E2E/Galois/Lemma25.lean) | Lemma 2.5 | `lemma_2_5`: Lemma 2.5 for labelled `t`-sets |
+| [`E2E/Galois/Tuples.lean`](GaloisGroups/E2E/Galois/Tuples.lean) | Lemma 2.5 | `lemma_2_5_tuples`: Lemma 2.5 for ordered tuples, through the encoding `{α_{a_i} + iB}` |
+| [`E2E/Galois/Lemma23.lean`](GaloisGroups/E2E/Galois/Lemma23.lean) | Lemma 2.3 | `lemma_2_3`: the irreducible factors of `f` over `K(α_1, …, α_t)` correspond to the orbits of the pointwise stabilizer; `fixingSubgroup_adjoin` |
+| [`E2E/Galois/Coordinate.lean`](GaloisGroups/E2E/Galois/Coordinate.lean) | §3.3 | `adjoin_eta_eq_fixedField`: `F_c = K(η_c)` is the fixed field of `G_c`; `exists_coordPoly`: `h_c ∈ F_c[X]` |
+| [`E2E/Precision/Separation.lean`](GaloisGroups/E2E/Precision/Separation.lean) | §2.1 | `separation`: distinct elements of a conjugate-closed set `E` of algebraic integers bounded by `B` differ by at least `(2B)^(−|E|²)` |
+| [`E2E/Precision/CoeffBound.lean`](GaloisGroups/E2E/Precision/CoeffBound.lean) | §2.1 | `exists_int_poly_coeff_le`: `∏_{e∈E} (X − e)` is a monic integer polynomial with coefficients at most `(1+B)^|E|` |
+| [`E2E/Precision/Rounding.lean`](GaloisGroups/E2E/Precision/Rounding.lean) | §2.1 | `eq_iff_norm_approx_lt_of_conjClosed`: approximations decide equality in `E`; `exists_int_poly_roundPoly_eq`: rounding the product computed from approximations returns the integer polynomial |
+| [`E2E/Precision/ErrorProp.lean`](GaloisGroups/E2E/Precision/ErrorProp.lean) | §2.1 | `norm_eval_sub_eval_le`: error bound for polynomial expressions at approximate roots; `pan_eval_eq_iff`: under `PanRootApproximation`, approximations decide equalities of such expressions |
+| [`E2E/Precision/Interpolation.lean`](GaloisGroups/E2E/Precision/Interpolation.lean) | §3.3 | `interpolation_of_conjugates`: `disc(μ)·e_c = u(η_c)` for a unique `u ∈ ℤ[Y]` of degree `< |O|`, the Lagrange interpolant; `roundPoly_eq_of_interpolate` |
+
 ### Hypotheses
 
 | Lean name | Content |
@@ -96,6 +118,7 @@ describes each file.
 | `TwoTransClassification`, `RecognitionSpec` | the CFSG list of 2-transitive groups, and soundness and completeness of the geometry-recovery branch |
 | `AffineThreeTransitiveIsFull` | a 3-transitive group of affine maps of `𝔽₂^d` (`d ≥ 5`) is `AGL_d(2)` (Hering, CFSG) |
 | `PrimeDegreeDichotomy` | a transitive group of prime degree `p` (`p` not projective, `p ∉ {11, 23}`) is solvable or contains `A_p` (CFSG); used only in Theorem C2 (2) |
+| `PanRootApproximation` | Pan's root approximation: the roots of a monic separable `f ∈ ℤ[X]` are approximated to `P` bits (E2E development) |
 
 ## Building
 
@@ -110,7 +133,7 @@ lake env lean CheckAxioms.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 152 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 279 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
 
 ## License
