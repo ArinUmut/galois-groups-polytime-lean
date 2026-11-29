@@ -64,7 +64,9 @@ fields, Landau's splitting-field algorithm and effective Chebotarev bounds.
 | [`H90Descent.lean`](GaloisGroups/H90Descent.lean) | Lemma H90 | `h90_identity`, `h90_square_class` |
 | [`WeightLayer.lean`](GaloisGroups/WeightLayer.lean) | Proposition W | `layer_weight`: every relation of the critical layer has weight `2^r` |
 | [`KummerLattice.lean`](GaloisGroups/KummerLattice.lean) | Theorem B | `invariant_lattice`, `symmetric_lattice`, `alternating_lattice`: the invariant subspaces are `0`, `⟨1⟩`, the even-weight space and everything |
-| [`PrimeDegree.lean`](GaloisGroups/PrimeDegree.lean) | Theorem C2 | `galoisPrimeDegree` (Galois: a solvable transitive group of prime degree is conjugate into `AGL₁(p)`; proved, no CFSG), `certificate_not_solvable'`, `certificate_alternating'`, `phi_nonneg_and_pos_iff` |
+| [`MultiQuadratic.lean`](GaloisGroups/MultiQuadratic.lean) | Section 6, Corollary 6.1 | `finrank_adjoin_range`: `[K(√δ₁, …, √δ_m) : K] = 2^(m − dim R)` for the relation module `R`; `exists_sq_mem_adjoin_range_iff`: square test in a multi-quadratic extension; `relationModule_ne_bot_iff`: for conjugates permuted by a transitive 2-group, `R ≠ 0` iff the norm is a square |
+| [`ShaCyc.lean`](GaloisGroups/ShaCyc.lean) | Theorem 6.4 | `shaCycVanishes_of_cyclic`, `shaCycVanishes_of_elementary`: `Sha_cyc = 0` for cyclic groups and elementary abelian 2-groups; `not_shaCycVanishes_prod`: `Sha_cyc(C_{2^a} × C_{2^b}, 𝔽₂) ≠ 0` for `a ≥ 2`, `b ≥ 1`; `H2π_eq_zero_iff_isCoboundary2` relates the cocycles to Mathlib's `H²` |
+| [`PrimeDegree.lean`](GaloisGroups/PrimeDegree.lean) | Theorem C2 | `galoisPrimeDegree` (Galois: a solvable transitive group of prime degree is conjugate into `AGL₁(p)`; proved, no CFSG) and its converse `isSolvable_iff_exists_conj_isAffine`; `certificate_not_solvable'`, `certificate_alternating'`, `phi_nonneg_and_pos_iff`. `exists_mem_two_le_fixCount_of_not_isSolvable` and `one_le_moment_of_not_isSolvable`: every non-solvable transitive group of prime degree contains a certificate element, and the average of `φ` over it is at least `1` (Theorem C2 (3), without Burnside's theorem). `eq_top_of_pow_isSwap`, `alternatingGroup_le_of_pow_isThreeCycle`: CFSG-free certificates of `G = S_p` and `A_p ≤ G` (Jordan) |
 
 ### Hypotheses
 
@@ -74,7 +76,7 @@ fields, Landau's splitting-field algorithm and effective Chebotarev bounds.
 | `LandauSpec` | specification of Landau's bounded splitting-field algorithm |
 | `TwoTransClassification`, `RecognitionSpec` | the CFSG list of 2-transitive groups, and soundness and completeness of the geometry-recovery branch |
 | `AffineThreeTransitiveIsFull` | a 3-transitive group of affine maps of `𝔽₂^d` (`d ≥ 5`) is `AGL_d(2)` (Hering, CFSG) |
-| `PrimeDegreeDichotomy` | a transitive group of prime degree `p` (`p` not projective, `p ∉ {11, 23}`) is solvable or contains `A_p` (CFSG) |
+| `PrimeDegreeDichotomy` | a transitive group of prime degree `p` (`p` not projective, `p ∉ {11, 23}`) is solvable or contains `A_p` (CFSG); used only in Theorem C2 (2) |
 
 ## Building
 
@@ -89,7 +91,7 @@ lake env lean CheckAxioms.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 87 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 111 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
 
 ## License
