@@ -277,19 +277,20 @@ def SpOrder : Prop :=
       (p ^ e) ^ (a ^ 2) * ∏ i ∈ Finset.range a, ((p ^ e) ^ (2 * (i + 1)) - 1)
 
 /-- (D.12) `PSL_d(q)`, `d ≥ 3`, is transitive on triples of non-collinear points, and `SL_a(q)`,
-`a ≥ 2`, on pairs of linearly independent vectors. -/
+`a ≥ 3`, on pairs of linearly independent vectors. (For `a = 2` and `q ≥ 3` the second statement
+fails: `SL_2(q)` does not map `(e₁, e₂)` to `(e₁, c e₂)` with `c ≠ 1`. Family (L) has `a ≥ 3`.) -/
 def ClassicalTransitivity : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (e : ℕ), 1 ≤ e →
     (∀ d : ℕ, 3 ≤ d → ∀ x y z x' y' z' : ℙ (GaloisField p e) (Fin d → GaloisField p e),
       x ≠ y → ¬ OnLine x y z → x' ≠ y' → ¬ OnLine x' y' z' →
         ∃ g ∈ PSL (GaloisField p e) (Fin d → GaloisField p e), g x = x' ∧ g y = y' ∧ g z = z') ∧
-    (∀ a : ℕ, 2 ≤ a → ∀ u v u' v' : Fin a → GaloisField p e,
+    (∀ a : ℕ, 3 ≤ a → ∀ u v u' v' : Fin a → GaloisField p e,
       LinearIndependent (GaloisField p e) ![u, v] → LinearIndependent (GaloisField p e) ![u', v'] →
         ∃ g ∈ SLV (GaloisField p e) (Fin a → GaloisField p e), g u = u' ∧ g v = v')
 
 /-- (D.20) `PSL_d(q) ⊴ PΓL_d(q)` with solvable quotient (the derived series of PΓL reaches PSL) of order at most the degree
 `n = (q^d - 1)/(q - 1)`, and `ASL_a(q) ⊴ AΓL_a(q)` with solvable quotient of order at most
-`n = q^a`. -/
+`n = q^a`, for `a ≥ 2`. (For `a = 1`, `[AΓL_1(4) : ASL_1(4)] = 6 > 4`.) -/
 def OuterQuotientSpec : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (e : ℕ), 1 ≤ e →
     (∀ d : ℕ, 2 ≤ d →
@@ -301,7 +302,7 @@ def OuterQuotientSpec : Prop :=
       ((PSL (GaloisField p e) (Fin d → GaloisField p e)).subgroupOf
           (PGammaL (GaloisField p e) (Fin d → GaloisField p e))).index * (p ^ e - 1) ≤
         (p ^ e) ^ d - 1) ∧
-    (∀ a : ℕ, 1 ≤ a →
+    (∀ a : ℕ, 2 ≤ a →
       ((ASL (GaloisField p e) (Fin a → GaloisField p e)).subgroupOf
           (AGammaL (GaloisField p e) (Fin a → GaloisField p e))).Normal ∧
       (∃ k, Subgroup.derivedSeries (AGammaL (GaloisField p e) (Fin a → GaloisField p e)) k ≤

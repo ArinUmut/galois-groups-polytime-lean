@@ -79,3 +79,13 @@ import GaloisGroups.E2E.Towers.ThetaDegree
 import GaloisGroups.E2E.Towers.ThetaChars
 import GaloisGroups.E2E.Towers.ThetaCount
 import GaloisGroups.E2E.Towers.TowerGalois
+import GaloisGroups.E2E.Classical.Orders
+import GaloisGroups.E2E.Classical.Transitivity
+import GaloisGroups.E2E.Classical.Transvections
+import GaloisGroups.E2E.Classical.OuterQuotient
+import GaloisGroups.E2E.Classical.ElementOrders
+import GaloisGroups.E2E.Classical.QuadForms
+import GaloisGroups.E2E.Classical.QuadFormsAction
+import GaloisGroups.E2E.Classical.ContractsWP5
+import GaloisGroups.E2E.Classical.Counting
+import GaloisGroups.E2E.Classical.Hyperplanes

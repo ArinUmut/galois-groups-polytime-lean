@@ -585,3 +585,94 @@ import GaloisGroups
 #print axioms GaloisGroups.perm_mem_wreathW_of_levels
 #print axioms GaloisGroups.tower_gal_le_W
 #print axioms GaloisGroups.tower_order
+
+-- E2E, classical groups: Orders
+#print axioms GaloisGroups.E2E.card_GLV
+#print axioms GaloisGroups.E2E.card_SLV_mul
+#print axioms GaloisGroups.E2E.card_ringAut
+#print axioms GaloisGroups.E2E.card_ringAut_galoisField
+#print axioms GaloisGroups.E2E.mem_ker_gammaSigma
+#print axioms GaloisGroups.E2E.gammaSigma_surjective
+#print axioms GaloisGroups.E2E.card_GammaL
+#print axioms GaloisGroups.E2E.projImage_eq_map
+#print axioms GaloisGroups.E2E.scalarHom_mem_SLV_iff
+#print axioms GaloisGroups.E2E.card_PGammaL_mul_le
+#print axioms GaloisGroups.E2E.card_PGL_mul_le
+#print axioms GaloisGroups.E2E.card_PGammaL_mul_le_prod
+#print axioms GaloisGroups.E2E.card_PGammaL_two_le
+#print axioms GaloisGroups.E2E.card_affineImage
+#print axioms GaloisGroups.E2E.card_AGL
+#print axioms GaloisGroups.E2E.card_ASL
+#print axioms GaloisGroups.E2E.card_AGammaL
+#print axioms GaloisGroups.E2E.card_GammaSp_le
+#print axioms GaloisGroups.E2E.SLV_inf_ker_projHom
+#print axioms GaloisGroups.E2E.card_PSL_mul_rootsOfUnity
+#print axioms GaloisGroups.E2E.card_rootsOfUnity_finiteField
+#print axioms GaloisGroups.E2E.card_PSL_mul
+#print axioms GaloisGroups.E2E.classicalOrders_proof
+
+-- E2E, classical groups: Transitivity
+#print axioms GaloisGroups.E2E.exists_GL_map_family
+#print axioms GaloisGroups.E2E.exists_SL_map_family
+#print axioms GaloisGroups.E2E.exists_SL_map_family_of_ne_top
+#print axioms GaloisGroups.E2E.SL_transitive_independent_pairs
+#print axioms GaloisGroups.E2E.PSL_transitive_noncollinear_triples
+#print axioms GaloisGroups.E2E.Sp_orbits_pairs
+
+-- E2E, classical groups: Transvections
+#print axioms GaloisGroups.E2E.elemTransv_apply
+#print axioms GaloisGroups.E2E.mem_elemTransvections_iff
+#print axioms GaloisGroups.E2E.slPerm_diag2n
+#print axioms GaloisGroups.E2E.SLV_eq_closure_elemTransvections
+#print axioms GaloisGroups.E2E.SLV_eq_closure_transvections
+#print axioms GaloisGroups.E2E.conj_mem_transvections
+#print axioms GaloisGroups.E2E.SLV_normal_GammaL
+#print axioms GaloisGroups.E2E.Sp_eq_closure_symplecticTransvections
+
+-- E2E, classical groups: OuterQuotient
+#print axioms GaloisGroups.E2E.ringAut_mul_comm
+#print axioms GaloisGroups.E2E.derivedSeries_GammaL_two_le
+#print axioms GaloisGroups.E2E.index_SL_GammaL
+#print axioms GaloisGroups.E2E.PSL_normal_PGammaL
+#print axioms GaloisGroups.E2E.derivedSeries_PGammaL_two_le
+#print axioms GaloisGroups.E2E.index_PSL_PGammaL_le
+#print axioms GaloisGroups.E2E.gcd_mul_le
+#print axioms GaloisGroups.E2E.ASL_normal_AGammaL
+#print axioms GaloisGroups.E2E.derivedSeries_AGammaL_two_le
+#print axioms GaloisGroups.E2E.index_ASL_AGammaL
+#print axioms GaloisGroups.E2E.outerQuotient_proof
+
+-- E2E, classical groups: ElementOrders
+#print axioms GaloisGroups.E2E.orderOf_linearEquiv_le
+#print axioms GaloisGroups.E2E.orderOf_GammaL_le
+#print axioms GaloisGroups.E2E.orderOf_PGammaL_le
+#print axioms GaloisGroups.E2E.orderOf_AGammaL_le
+#print axioms GaloisGroups.E2E.elementOrderBound_proof
+
+-- E2E, classical groups: QuadForms
+#print axioms GaloisGroups.E2E.formOf_surjective
+#print axioms GaloisGroups.E2E.zeroCount_formOf
+#print axioms GaloisGroups.E2E.card_Q0_zero
+#print axioms GaloisGroups.E2E.card_Q0_one
+#print axioms GaloisGroups.E2E.card_omegaPlus
+#print axioms GaloisGroups.E2E.card_omegaMinus
+#print axioms GaloisGroups.E2E.omegaAct_injective
+#print axioms GaloisGroups.E2E.card_Sp2dOmega
+#print axioms GaloisGroups.E2E.quadFormFacts
+
+-- E2E, classical groups: Contracts
+#print axioms GaloisGroups.E2E.classicalOrders
+#print axioms GaloisGroups.E2E.elementOrderBound
+#print axioms GaloisGroups.E2E.classicalTransitivity'
+#print axioms GaloisGroups.E2E.outerQuotientSpec'
+
+-- E2E, classical groups: Counting
+#print axioms GaloisGroups.E2E.card_fiber_B
+#print axioms GaloisGroups.E2E.pow_add_le_pow
+
+-- E2E, classical groups: Hyperplanes
+#print axioms GaloisGroups.E2E.phiEquiv
+#print axioms GaloisGroups.E2E.exists_dual_GammaL
+#print axioms GaloisGroups.E2E.hyperplane_action_iso
+#print axioms GaloisGroups.E2E.classicalTransitivity
+#print axioms GaloisGroups.E2E.outerQuotientSpec
