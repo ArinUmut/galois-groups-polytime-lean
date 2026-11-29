@@ -509,3 +509,79 @@ import GaloisGroups
 #print axioms GaloisGroups.E2E.AGL_eq_repo
 #print axioms GaloisGroups.E2E.omegaPlusOne
 #print axioms GaloisGroups.E2E.omegaMinusOne
+
+-- E2E, quadratic towers: Corollary 6.1: Kummer duality, level parities, the three statements, the independence test
+#print axioms GaloisGroups.kummerEquiv
+#print axioms GaloisGroups.kummer_quadratic_duality
+#print axioms GaloisGroups.kummerHom_surjective
+#print axioms GaloisGroups.kummerHom_ker
+#print axioms GaloisGroups.exists_isSquare_mul_prod_of_card_le
+#print axioms GaloisGroups.mem_wreathW_iff_isTreeAut
+#print axioms GaloisGroups.card_wreathW
+#print axioms GaloisGroups.eq_parityChar
+#print axioms GaloisGroups.parityChar_injective
+#print axioms GaloisGroups.card_hom_wreathW
+#print axioms GaloisGroups.abelianization_W
+#print axioms GaloisGroups.cor61_norm
+#print axioms GaloisGroups.cor61_level
+#print axioms GaloisGroups.sqIndep_succ
+#print axioms GaloisGroups.cor61_maximal
+#print axioms GaloisGroups.cor61
+#print axioms GaloisGroups.isSquare_prod_pow_iff
+#print axioms GaloisGroups.exists_nonsquare_base
+#print axioms GaloisGroups.isSquare_prod_D_iff
+#print axioms GaloisGroups.cor61_test
+
+-- E2E, quadratic towers: Theorem 6.4
+#print axioms GaloisGroups.H2π_eq_zero_iff_isCoboundaryT
+#print axioms GaloisGroups.shaCycZero_multiplicative_iff
+#print axioms GaloisGroups.shaCycZero_of_elementary
+#print axioms GaloisGroups.detects_pair_comp
+#print axioms GaloisGroups.detects_elementary_wreathW
+#print axioms GaloisGroups.shaCycZero_of_detects
+#print axioms GaloisGroups.sha_W
+#print axioms GaloisGroups.shaCycZero_of_cyclic'
+#print axioms GaloisGroups.not_shaCycZero_prod
+#print axioms GaloisGroups.isCoboundaryOnT_zpowers_of_sum
+#print axioms GaloisGroups.pow_four_eq_one_of_conj
+#print axioms GaloisGroups.sha_Q8
+
+-- E2E, quadratic towers: Theorem B (a)
+#print axioms GaloisGroups.invariant_lattice'
+#print axioms GaloisGroups.alternating3_lattice
+#print axioms GaloisGroups.relationModule_lattice
+#print axioms GaloisGroups.finrank_adjoin_sqrt
+#print axioms GaloisGroups.theoremB_a
+
+-- E2E, quadratic towers: Theorem C2 (3)
+#print axioms GaloisGroups.Li_ge
+#print axioms GaloisGroups.li_dominates
+#print axioms GaloisGroups.primeSum_approx
+#print axioms GaloisGroups.certC2_exists
+
+-- E2E, quadratic towers: Theorem 6.2 (b), (c)
+#print axioms GaloisGroups.thm62b_reduction
+#print axioms GaloisGroups.gammaS_mem_fixedField
+#print axioms GaloisGroups.thm62b_kummer
+#print axioms GaloisGroups.thm62b
+#print axioms GaloisGroups.thm62c_iterate
+#print axioms GaloisGroups.thm62c_two_pow_lt
+#print axioms GaloisGroups.thm62c_tS_bound
+#print axioms GaloisGroups.index_truncKer_le
+#print axioms GaloisGroups.index_stabW_le
+#print axioms GaloisGroups.finrank_fieldS_le
+#print axioms GaloisGroups.truncKer_normal
+#print axioms GaloisGroups.closure_deepFlips
+#print axioms GaloisGroups.eq_deepChar
+#print axioms GaloisGroups.deepChar_coeff_eq
+#print axioms GaloisGroups.deepPar_conj
+#print axioms GaloisGroups.exists_stab_topMap
+#print axioms GaloisGroups.card_hom_trivial_on_le
+#print axioms GaloisGroups.card_hom_stabW_le
+#print axioms GaloisGroups.thm62b_tS
+
+-- E2E, quadratic towers: Setting of Section 6
+#print axioms GaloisGroups.isTreeAut_of_prefix
+#print axioms GaloisGroups.perm_mem_wreathW_of_levels
+#print axioms GaloisGroups.tower_gal_le_W
+#print axioms GaloisGroups.tower_order
