@@ -158,3 +158,17 @@ import GaloisGroups
 #print axioms GaloisGroups.wreathW_invariant_le_total
 #print axioms GaloisGroups.relationModule_wreathW_invariant
 #print axioms GaloisGroups.relationModule_eq_Vspan_finrank
+
+-- Proposition W: the groups G1 = V_{n/2}^perp x| W and G2 = V_{n/2+1}^perp x| W, the critical layer
+#print axioms GaloisGroups.wrSub_transitive
+#print axioms GaloisGroups.wrSub_relIndex
+#print axioms GaloisGroups.treeW_Vlow
+#print axioms GaloisGroups.treeW_Vhigh
+#print axioms GaloisGroups.treeW_transitive
+#print axioms GaloisGroups.propW_index
+#print axioms GaloisGroups.propW_transitive
+#print axioms GaloisGroups.propW_same_orbits
+#print axioms GaloisGroups.mem_layer_iff
+#print axioms GaloisGroups.layer_card_support
+#print axioms GaloisGroups.card_layer
+#print axioms GaloisGroups.layer_eq_orbit

@@ -26,3 +26,4 @@ import GaloisGroups.MultiQuadratic
 import GaloisGroups.ShaCyc
 import GaloisGroups.LemmaU
 import GaloisGroups.TowerOrder
+import GaloisGroups.PropW
