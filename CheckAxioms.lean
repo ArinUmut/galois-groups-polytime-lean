@@ -340,3 +340,92 @@ import GaloisGroups
 #print axioms GaloisGroups.map_eq_interpolate
 #print axioms GaloisGroups.interpolation_of_conjugates
 #print axioms GaloisGroups.roundPoly_eq_of_interpolate
+
+-- E2E, Cameron branch: Lemma 3.2
+#print axioms GaloisGroups.recog_sound
+#print axioms GaloisGroups.recog_succ_eq
+#print axioms GaloisGroups.recog_eq_of_le
+#print axioms GaloisGroups.recog_iso
+#print axioms GaloisGroups.FGraph.edgeOK_iff
+#print axioms GaloisGroups.recog_johnson
+#print axioms GaloisGroups.johnsonRecognize_iso
+#print axioms GaloisGroups.johnsonRecognize_aut
+#print axioms GaloisGroups.johnsonRecognize_sound
+#print axioms GaloisGroups.johnsonRecognize_sound'
+#print axioms GaloisGroups.johnsonRecognize_of_iso
+
+-- E2E, Cameron branch: Lemma 2.9 (c), first statement
+#print axioms GaloisGroups.johnson_aut_induced
+#print axioms GaloisGroups.card_family_of_iso
+
+-- E2E, Cameron branch: Lemma 2.9 (b), (c)
+#print axioms GaloisGroups.johnson_connected
+#print axioms GaloisGroups.johnson_isPrimeGraph
+#print axioms GaloisGroups.aut_johnsonPow
+#print axioms GaloisGroups.wreathAut_apply
+
+-- E2E, Cameron branch: Proposition 3.3
+#print axioms GaloisGroups.structureAlg_sound
+#print axioms GaloisGroups.structureAlg_complete
+#print axioms GaloisGroups.ProductStructure.aut_eq_wreath
+#print axioms GaloisGroups.ProductStructure.wreathAutOf_apply
+#print axioms GaloisGroups.ProductStructure.aut_W
+
+-- E2E, Cameron branch: S_m wr S_r
+#print axioms GaloisGroups.Wr.conj_inl
+#print axioms GaloisGroups.Wr.blockAct_mul
+#print axioms GaloisGroups.Wr.blockAct_injective
+#print axioms GaloisGroups.Wr.mem_altBase
+
+-- E2E, Cameron branch: Lemma 3.5
+#print axioms GaloisGroups.conds_of_altBase_le
+#print axioms GaloisGroups.not_linked
+#print axioms GaloisGroups.altBase_le_of_conds
+#print axioms GaloisGroups.certify_iff
+
+-- E2E, Cameron branch: Lemma 3.6
+#print axioms GaloisGroups.Wr.ker_signHom
+#print axioms GaloisGroups.SWr.symAct_mul
+#print axioms GaloisGroups.SWr.symAct_injective
+#print axioms GaloisGroups.Wr.symAct_signHom
+#print axioms GaloisGroups.Wr.symAct_trivial_iff
+#print axioms GaloisGroups.Wr.eq_comap_map_signHom
+#print axioms GaloisGroups.Wr.card_altBase
+#print axioms GaloisGroups.Wr.card_eq_of_altBase_le
+#print axioms GaloisGroups.Wr.eq_closure_sup_ker
+#print axioms GaloisGroups.Wr.altBase_eq_closure
+#print axioms GaloisGroups.sqrtD_comp_perm
+#print axioms GaloisGroups.ringHom_sqrtD
+#print axioms GaloisGroups.exists_lambda
+
+-- E2E, Cameron branch: Algorithm 3.7, Theorem 3.8, Theorem 1.1
+#print axioms GaloisGroups.Wr.prodAct_mul
+#print axioms GaloisGroups.Wr.prodAct_injective
+#print axioms GaloisGroups.ProductStructure.toPerm_mem_aut
+#print axioms GaloisGroups.ProductStructure.toPerm_injective
+#print axioms GaloisGroups.ProductStructure.aut_mem_range_toPerm
+#print axioms GaloisGroups.ProductStructure.map_pull
+#print axioms GaloisGroups.ProductStructure.cameronBranch_correct
+#print axioms GaloisGroups.altBase_map_eq
+#print axioms GaloisGroups.cameronBranch_passes
+#print axioms GaloisGroups.johnsonPow_edge_nonedge
+#print axioms GaloisGroups.johnsonPow_not_twoTransitive
+#print axioms GaloisGroups.five_pow_le
+#print axioms GaloisGroups.pow_factorial_lt
+#print axioms GaloisGroups.cameron_small_m_bound
+
+-- E2E, Cameron branch: Theorem 2.7 (Maróti) consequences, opening of §3, step 6 of Theorem A
+#print axioms GaloisGroups.card_wr
+#print axioms GaloisGroups.card_le_of_isCameron
+#print axioms GaloisGroups.prod_sub_pow_lt
+#print axioms GaloisGroups.large_order_giant_or_cameron
+
+-- E2E, Cameron branch: Lemma 3.1 (a) for pull G
+#print axioms GaloisGroups.productForm_unique
+#print axioms GaloisGroups.ProductStructure.topTransitive_pull
+#print axioms GaloisGroups.ProductStructure.certify_iff_of_primitive
+#print axioms GaloisGroups.ProductStructure.cameronBranch_correct_of_primitive
+
+-- E2E, Cameron branch: Lemma 3.1 (b)
+#print axioms GaloisGroups.gammaJ_invariant
+#print axioms GaloisGroups.gammaJ_orbital

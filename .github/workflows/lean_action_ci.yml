@@ -15,7 +15,8 @@ jobs:
       - uses: leanprover/lean-action@v1
       - name: Audit axioms
         run: |
-          lake env lean CheckAxioms.lean | tee axioms.txt
+          # Lean wraps a long axiom list onto continuation lines that start with a space; join them.
+          lake env lean CheckAxioms.lean | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n / /g' | tee axioms.txt
           if grep -q 'sorryAx' axioms.txt; then
             echo "::error::a theorem depends on sorryAx"; exit 1
           fi

@@ -44,3 +44,13 @@ import GaloisGroups.E2E.Precision.CoeffBound
 import GaloisGroups.E2E.Precision.Rounding
 import GaloisGroups.E2E.Precision.Interpolation
 import GaloisGroups.E2E.Precision.ErrorProp
+import GaloisGroups.E2E.Cameron.ProductAction
+import GaloisGroups.E2E.Cameron.JohnsonRec
+import GaloisGroups.E2E.Cameron.JohnsonGraph
+import GaloisGroups.E2E.Cameron.Structure
+import GaloisGroups.E2E.Cameron.Certify
+import GaloisGroups.E2E.Cameron.TopQuotient
+import GaloisGroups.E2E.Cameron.Branch
+import GaloisGroups.E2E.Cameron.MarotiArith
+import GaloisGroups.E2E.Cameron.Orbital
+import GaloisGroups.E2E.Cameron.TopTransitive
