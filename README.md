@@ -119,6 +119,21 @@ group theory of Section 3 are in place.
 | [`E2E/Cameron/Orbital.lean`](GaloisGroups/E2E/Cameron/Orbital.lean) | Lemma 3.1 (b) | `gammaJ_orbital`: a Cameron group is transitive on the ordered edges of `Γ_J` |
 | [`E2E/Cameron/MarotiArith.lean`](GaloisGroups/E2E/Cameron/MarotiArith.lean) | §3, Theorem A step 6 | `large_order_giant_or_cameron`: under `MarotiTheorem`, a primitive group of degree `n > 24` with `|G| ≥ n^{1+⌊log₂ n⌋}` is a giant or a Cameron group with `m ≥ 5` |
 
+The interface in `GaloisGroups/E2E/Interface/` fixes the common definitions and the final statements:
+
+| File | Content |
+|---|---|
+| [`Prog.lean`](GaloisGroups/E2E/Interface/Prog.lean) | `Prog`, `run`, `cost`: programs with oracle queries, their output and their number of oracle calls; cost bounds for loops (`cost_mapM_le`, `cost_foldlM_le`, `cost_forIn_le`) |
+| [`Data.lean`](GaloisGroups/E2E/Interface/Data.lean) | concrete inputs and outputs (integer polynomials, number fields, permutations, graphs) and their sizes |
+| [`Labels.lean`](GaloisGroups/E2E/Interface/Labels.lean) | `Labelling`, `GalLab`: the Galois group on labelled roots; `IsPrimitiveGal`, `IsKTransitiveGal`; residue labels |
+| [`ClassicalDefs.lean`](GaloisGroups/E2E/Interface/ClassicalDefs.lean) | `GL`, `SL`, `ΓL`, `PGL`, `PSL`, `PΓL`, `AGL`, `ASL`, `AΓL`, `Sp`, `ΓSp`, `Ω^ε` as permutation groups; wreath products in product action; Cameron groups (Definition 2.6) |
+| [`Literature.lean`](GaloisGroups/E2E/Interface/Literature.lean) | the cited results, each a `Prop` whose docstring names the source: Maróti, the lists of 2- and 3-transitive groups, Burnside, Hering, Cameron–Kantor, the fundamental theorems of projective and affine geometry, Witt, Sabidussi, Imrich–Miller, Šafarevič, Adem–Milgram and others |
+| [`Cheb.lean`](GaloisGroups/E2E/Interface/Cheb.lean) | `QRH`, `FSWChebotarev` (effective Chebotarev under a zero-free region), `SerreDiscBound` |
+| [`Oracles.lean`](GaloisGroups/E2E/Interface/Oracles.lean) | the cited algorithms as oracles with specifications: root approximation, LLL, factoring over number fields, Landau, Landau–Miller, Feigenbaum–Hershberger–Schäffer |
+| [`Contracts.lean`](GaloisGroups/E2E/Interface/Contracts.lean) | the statements that one part of the development provides to another |
+| [`Statements.lean`](GaloisGroups/E2E/Interface/Statements.lean) | the final statements `TheoremA`, `Theorem11`, `TheoremA3`, `TheoremA4`, `Prop12`, `Prop13`, `Theorem64`, `TheoremB`, `TheoremC2` |
+| [`Sanity.lean`](GaloisGroups/E2E/Interface/Sanity.lean) | checks of the definitions on small cases, e.g. `card_PSL_F2_three` (`PSL_3(2)` has 168 elements) and `card_kset_five_two` |
+
 ### Hypotheses
 
 | Lean name | Content |
@@ -148,7 +163,7 @@ lake env lean CheckAxioms.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 346 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 414 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
 
 ## License

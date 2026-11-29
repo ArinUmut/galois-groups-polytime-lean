@@ -429,3 +429,83 @@ import GaloisGroups
 -- E2E, Cameron branch: Lemma 3.1 (b)
 #print axioms GaloisGroups.gammaJ_invariant
 #print axioms GaloisGroups.gammaJ_orbital
+
+-- E2E, interface: Prog
+#print axioms GaloisGroups.E2E.Prog.run_bind
+#print axioms GaloisGroups.E2E.Prog.cost_bind
+#print axioms GaloisGroups.E2E.Prog.queries_bind
+#print axioms GaloisGroups.E2E.Prog.allQ_bind
+#print axioms GaloisGroups.E2E.Prog.run_map
+#print axioms GaloisGroups.E2E.Prog.cost_map
+#print axioms GaloisGroups.E2E.Prog.cost_le_of_query_le
+#print axioms GaloisGroups.E2E.Prog.cost_le_of_forall_query_le
+#print axioms GaloisGroups.E2E.Prog.cost_mono
+#print axioms GaloisGroups.E2E.Prog.run_mapM
+#print axioms GaloisGroups.E2E.Prog.cost_mapM
+#print axioms GaloisGroups.E2E.Prog.cost_mapM_le
+#print axioms GaloisGroups.E2E.Prog.cost_foldlM_le
+#print axioms GaloisGroups.E2E.Prog.cost_forIn_le
+#print axioms GaloisGroups.E2E.Prog.run_lift
+#print axioms GaloisGroups.E2E.Prog.cost_lift
+#print axioms GaloisGroups.E2E.Prog.instLawfulMonad
+
+-- E2E, interface: Labels
+#print axioms GaloisGroups.E2E.galLab_eq_map
+#print axioms GaloisGroups.E2E.mem_galLab_iff
+#print axioms GaloisGroups.E2E.card_galLab
+#print axioms GaloisGroups.E2E.galLab_relabel
+#print axioms GaloisGroups.E2E.isPrimitiveGal_iff
+#print axioms GaloisGroups.E2E.isKTransitiveGal_iff
+#print axioms GaloisGroups.E2E.exists_labelling
+#print axioms GaloisGroups.E2E.galLab_isPretransitive
+#print axioms GaloisGroups.E2E.aeval_rootElt
+#print axioms GaloisGroups.E2E.residue_isRoot
+
+-- E2E, interface: ClassicalDefs (subgroup closure proofs are inside the definitions)
+#print axioms GaloisGroups.E2E.mem_wreathProd
+#print axioms GaloisGroups.E2E.mem_baseGroup
+#print axioms GaloisGroups.E2E.baseGroup_le_productGroup
+#print axioms GaloisGroups.E2E.productGroup_mono
+#print axioms GaloisGroups.E2E.SLV_le_GLV
+#print axioms GaloisGroups.E2E.GLV_le_GammaL
+#print axioms GaloisGroups.E2E.GammaL_map_zero
+#print axioms GaloisGroups.E2E.Sp_le_GLV
+#print axioms GaloisGroups.E2E.PSL
+#print axioms GaloisGroups.E2E.PGammaL
+#print axioms GaloisGroups.E2E.AGammaL
+#print axioms GaloisGroups.E2E.PGammaLhyp
+#print axioms GaloisGroups.E2E.Sp2dOmega
+
+-- E2E, interface: Data
+#print axioms GaloisGroups.E2E.NFData.gen_mem_nearRoots
+#print axioms GaloisGroups.E2E.eltVal_mem
+#print axioms GaloisGroups.E2E.NFPoly.map_toK
+
+-- E2E, interface: Literature, Cheb, Oracles, Contracts, Statements (definitions)
+#print axioms GaloisGroups.E2E.Literature
+#print axioms GaloisGroups.E2E.AnalyticLiterature
+#print axioms GaloisGroups.E2E.Level0Spec
+#print axioms GaloisGroups.E2E.LabelledBy.unique
+#print axioms GaloisGroups.E2E.stdSymp
+#print axioms GaloisGroups.E2E.Prop13Spec
+#print axioms GaloisGroups.E2E.TheoremA
+#print axioms GaloisGroups.E2E.Theorem11
+#print axioms GaloisGroups.E2E.TheoremA4
+#print axioms GaloisGroups.E2E.TheoremB
+#print axioms GaloisGroups.E2E.TheoremC2
+
+-- E2E, interface: Sanity
+#print axioms GaloisGroups.E2E.coordPerm_mem_wreathProd
+#print axioms GaloisGroups.E2E.wreathProd_one_eq_top
+#print axioms GaloisGroups.E2E.isCameron_cameronTop
+#print axioms GaloisGroups.E2E.card_kset_five_two
+#print axioms GaloisGroups.E2E.sixTransitive_top
+#print axioms GaloisGroups.E2E.NFData.rat_valid
+#print axioms GaloisGroups.E2E.NFData.rat_field
+#print axioms GaloisGroups.E2E.card_GLV_F2_three
+#print axioms GaloisGroups.E2E.SLV_eq_GLV_F2
+#print axioms GaloisGroups.E2E.card_projImage_F2
+#print axioms GaloisGroups.E2E.card_PSL_F2_three
+#print axioms GaloisGroups.E2E.AGL_eq_repo
+#print axioms GaloisGroups.E2E.omegaPlusOne
+#print axioms GaloisGroups.E2E.omegaMinusOne

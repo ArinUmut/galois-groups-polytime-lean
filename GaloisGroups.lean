@@ -54,3 +54,13 @@ import GaloisGroups.E2E.Cameron.Branch
 import GaloisGroups.E2E.Cameron.MarotiArith
 import GaloisGroups.E2E.Cameron.Orbital
 import GaloisGroups.E2E.Cameron.TopTransitive
+import GaloisGroups.E2E.Interface.Prog
+import GaloisGroups.E2E.Interface.Labels
+import GaloisGroups.E2E.Interface.Data
+import GaloisGroups.E2E.Interface.ClassicalDefs
+import GaloisGroups.E2E.Interface.Cheb
+import GaloisGroups.E2E.Interface.Literature
+import GaloisGroups.E2E.Interface.Oracles
+import GaloisGroups.E2E.Interface.Contracts
+import GaloisGroups.E2E.Interface.Statements
+import GaloisGroups.E2E.Interface.Sanity
