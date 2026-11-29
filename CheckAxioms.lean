@@ -676,3 +676,31 @@ import GaloisGroups
 #print axioms GaloisGroups.E2E.hyperplane_action_iso
 #print axioms GaloisGroups.E2E.classicalTransitivity
 #print axioms GaloisGroups.E2E.outerQuotientSpec
+
+
+-- E2E, three-transitive branch: Proposition 4.1 (D.1)
+#print axioms GaloisGroups.E2E.affine_coords
+#print axioms GaloisGroups.E2E.map_eq_AGL_of
+#print axioms GaloisGroups.E2E.not_two_trans_odd
+#print axioms GaloisGroups.E2E.GL_le_of_hering
+#print axioms GaloisGroups.E2E.affine_case
+#print axioms GaloisGroups.E2E.almostSimple_case
+#print axioms GaloisGroups.E2E.prop41
+
+-- E2E, three-transitive branch: D.7
+#print axioms GaloisGroups.E2E.AGL_le_alternating
+#print axioms GaloisGroups.E2E.not_isGiant_of_le_AGL
+#print axioms GaloisGroups.E2E.exp_eq_one_of_pow_add_one
+#print axioms GaloisGroups.E2E.exists_odd_of_sharp
+#print axioms GaloisGroups.E2E.affineThreeTransitiveIsFull_of_five_le
+
+-- E2E, three-transitive branch: Algorithm 4.3 (D.4-D.6, D.8)
+#print axioms GaloisGroups.E2E.closure_stdGens
+#print axioms GaloisGroups.E2E.genGroup_giantGens
+#print axioms GaloisGroups.E2E.threeTrans_iff_stab
+#print axioms GaloisGroups.E2E.genGroup_aglGens
+#print axioms GaloisGroups.E2E.checks_of_AGL
+#print axioms GaloisGroups.E2E.isCompletion_complTable
+#print axioms GaloisGroups.E2E.algA3_correct
+#print axioms GaloisGroups.E2E.algA3_cost
+#print axioms GaloisGroups.E2E.a3BranchSpec_proof

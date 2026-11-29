@@ -89,3 +89,13 @@ import GaloisGroups.E2E.Classical.QuadFormsAction
 import GaloisGroups.E2E.Classical.ContractsWP5
 import GaloisGroups.E2E.Classical.Counting
 import GaloisGroups.E2E.Classical.Hyperplanes
+import GaloisGroups.E2E.Three.Basic
+import GaloisGroups.E2E.Three.Affine
+import GaloisGroups.E2E.Three.Hering
+import GaloisGroups.E2E.Three.Prop41
+import GaloisGroups.E2E.Three.AffineFull
+import GaloisGroups.E2E.Three.AlgCore
+import GaloisGroups.E2E.Three.Checks
+import GaloisGroups.E2E.Three.Steps
+import GaloisGroups.E2E.Three.AlgA3
+import GaloisGroups.E2E.Three.Cost
