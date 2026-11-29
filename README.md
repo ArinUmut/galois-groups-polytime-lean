@@ -8,40 +8,51 @@ This repository contains the Lean 4 / Mathlib formalization that accompanies the
 
 ## Results of the paper
 
-Let `f ∈ ℤ[x]` be irreducible of degree `n` and bit size `s`, with Galois group `G`. The paper gives a
-deterministic algorithm that decides whether `G` is primitive and, if it is, outputs `G` as a
-permutation group on explicitly labelled roots:
+Let `f ∈ ℤ[x]` be irreducible of degree `n` and bit size `s`, with Galois group `G`. The algorithms of
+the paper are deterministic and output `G` by generators, as permutations of explicitly labelled roots.
+The algorithm of Theorem A decides whether `G` is primitive and, if it is, computes `G`:
 
-| class of `G` | running time | assumptions |
-|---|---|---|
-| `G ⊇ Aₙ` | `poly(n, s)` | CFSG (Landau) |
-| 3-transitive (includes `AGL_d(2)`, of order `n^{log₂ n + O(1)}`) | `poly(n, s)` | CFSG |
-| 2-transitive | `poly(n, s)` | CFSG, QRH |
-| socle `A_m^r` in product action | `poly(n, s, 2^r r!)` | CFSG |
-| every primitive `G` | `n^{O(log n)} · poly(s)` | CFSG |
+| class of `G` | running time | assumptions | paper |
+|---|---|---|---|
+| every primitive `G` | `n^{O(log n)} · poly(s)` | CFSG | Theorem A |
+| `G ⊇ Aₙ` | `poly(n, s)` | CFSG | Theorem 1.1 (i), Landau |
+| 3-transitive (includes `AGL_d(2)`, of order `n^{log₂ n + O(1)}`) | `poly(n, s)` | CFSG | Theorem 1.1 (ii), Theorem A3 |
+| Cameron groups `A_m^r ≤ G ≤ S_m ≀ S_r` in product action, `m ≥ 5` | `poly(n, s, 2^r r!)` | CFSG | Theorem 1.1 (iii) |
 
-Here QRH is a zero-free half-plane `Re s > 1 − δ` for Dedekind zeta functions. It is implied by GRH and
-was proved by Cureton and Thorner with `δ = 1/32`.
+A second algorithm, Theorem A4, decides whether `G` is 2-transitive and, if it is, computes `G` in time
+`poly(n, s)`, assuming CFSG and QRH. In the cases of Proposition 4.9 it labels the roots `p₀`-adically,
+for an explicit prime `p₀` of polynomial size.
 
-The paper also shows the following:
+QRH is the hypothesis that for some `δ > 0` the Dedekind zeta function of every number field has no
+zero with `Re s > 1 − δ`. GRH implies it with `δ = 1/2`. Cureton and Thorner establish it with
+`δ = 1/32` in a preprint, and their proof is formalized in Lean
+([AxiomMath/DedekindZetaZeroFree](https://github.com/AxiomMath/DedekindZetaZeroFree)). Every result
+of the paper that uses QRH states it as a hypothesis.
 
-- A polynomial-time algorithm for all primitive Galois groups would compute every Galois group of
-  degree `k` in time `2^{O(k)} · poly(s)`.
-- For quadratic towers it gives a square test for maximality (Lemma S), a descent lemma (Lemma H90)
-  and a weight bound for local methods (Proposition W).
-- It determines the Kummer relation modules over giant tops (Theorem B).
-- It gives a single-prime certificate in prime degree (Theorem C2).
+The paper also proves the following:
+
+- Under QRH, a polynomial-time algorithm for all primitive Galois groups would compute every Galois
+  group of degree `k` in time `2^{O(k)} · poly(s)` (Proposition 1.2).
+- For quadratic towers: a square test for maximality based on Stoll's lemma (Lemma S, Corollary 6.1),
+  a descent identity (Lemma H90), and pairs of towers of degree `N` that no Kummer relation of weight
+  below `N/4` separates (Proposition W).
+- Over a giant top, the order of the Galois group of a quadratic layer is computed in polynomial time
+  (Theorem B).
+- In prime degree, a single prime `q ∤ disc f` can certify that `G` is not solvable (Theorem C2).
 
 ## What is formalized
 
-The Lean development verifies the group-theoretic and combinatorial cores of these results, and the
-control flow of the algorithms. The number-theoretic subroutines and the classification theorems enter
+The Lean development proves the case analysis of Theorems A and A4, several lemmas in full and steps of
+other proofs. The lemmas proved in full include Lemma 2.8, Lemma 4.2, Lemma 5.1 (in a more general
+form), Lemma S, Lemma H90 and Galois's theorem on solvable groups of prime degree. The classification
+theorems, the number-theoretic subroutines and the correctness of the branches of the algorithms enter
 as explicit hypotheses (`Prop`s), never as axioms. The subroutines are factorization over number
-fields, Landau's splitting-field algorithm and effective Chebotarev bounds.
+fields, Landau's splitting-field algorithm and effective Chebotarev bounds. Section 7.2 of the paper
+describes each file.
 
 | File | Paper | Main results |
 |---|---|---|
-| [`ControlFlow.lean`](GaloisGroups/ControlFlow.lean) | Theorems A, A4 | `algA_correct`, `algA4_correct`: the algorithms return the Galois group. `quasipoly_bound`: `n^(1+⌊log₂ n⌋) ≤ 2^((⌊log₂ n⌋+1)²)` |
+| [`ControlFlow.lean`](GaloisGroups/ControlFlow.lean) | Theorems A, A4 | `algA_correct`, `algA4_correct`: the case analysis in the proofs of Theorems A and A4; with the correctness of each branch as a hypothesis, the algorithms return the Galois group. `quasipoly_bound`: `n^(1+⌊log₂ n⌋) ≤ 2^((⌊log₂ n⌋+1)²)` |
 | [`RookCliques.lean`](GaloisGroups/RookCliques.lean) | Theorem A, product structure | `maximal_clique_iff`: the maximal cliques of `K_m □ K_m` are its rows and columns. `rook3_self_complementary`, `rook3_ambiguous` |
 | [`CartesianPower.lean`](GaloisGroups/CartesianPower.lean) | Theorem A, product structure | `power_clique_line`, `power_maxClique_lift`: for `r ≠ 0`, the maximal cliques of `G^{□r}` are the lifts of maximal cliques of `G` along coordinate lines |
 | [`JohnsonCliques.lean`](GaloisGroups/JohnsonCliques.lean) | Theorem A, Lemma 3.2 | `common_neighbour_cases`, `star_part_adj`, `top_part_adj`, `star_top_not_adj`: the common neighbourhood of an edge of `J(m,k)` is two cliques with no edges between them. `star_inter`: two stars meet in at most one vertex |
@@ -49,7 +60,7 @@ fields, Landau's splitting-field algorithm and effective Chebotarev bounds.
 | [`PlaneAffine.lean`](GaloisGroups/PlaneAffine.lean) | Theorem A3 | `affine_of_plane_map`: a permutation of an `𝔽₂`-space that preserves `(x, y, z) ↦ x + y + z` is affine |
 | [`A3Correct.lean`](GaloisGroups/A3Correct.lean) | Theorem A3 | `a3_checks_imply_affine`, `AGL_completion` (in `AGL(V)` the stabilizer of three points fixes exactly `x + y + z`), `a3_output_eq` |
 | [`QuadraticForms.lean`](GaloisGroups/QuadraticForms.lean) | Theorem A4, family (Q) | `card_zeros_shift` (the Arf invariant changes by `Q v`), `completion_iff`, `basepoint_free` |
-| [`OuterPart.lean`](GaloisGroups/OuterPart.lean) | Lemma 3.6, Proposition 4.10 | `eq_comap_map_of_ker_le`: `G = π⁻¹(π G)`. `eq_inf_ker_sup_zpowers`: `G = (G ∩ ker ψ) ⊔ ⟨σ₀⟩` |
+| [`OuterPart.lean`](GaloisGroups/OuterPart.lean) | Lemma 3.6, Proposition 4.9 | `eq_comap_map_of_ker_le`: `G = π⁻¹(π G)`. `eq_inf_ker_sup_zpowers`: `G = (G ∩ ker ψ) ⊔ ⟨σ₀⟩` |
 | [`ResolventPoint.lean`](GaloisGroups/ResolventPoint.lean) | Lemma 2.5 | `exists_nat_not_root`, `exists_injective_eval`: a separating integer for the resolvent exists |
 | [`Subdirect.lean`](GaloisGroups/Subdirect.lean) | Lemma 2.8 | `subdirect_structure`: a subdirect product of copies of a nonabelian simple group is a product of diagonals |
 | [`JohnsonPrime.lean`](GaloisGroups/JohnsonPrime.lean) | Lemma 2.9 (b) | `johnson_prime`: `J(m,k)` is prime for the Cartesian product |
@@ -74,6 +85,7 @@ fields, Landau's splitting-field algorithm and effective Chebotarev bounds.
 |---|---|
 | `MarotiTrichotomy` | Maróti's theorem on the orders of primitive groups (CFSG) |
 | `LandauSpec` | specification of Landau's bounded splitting-field algorithm |
+| `hgt`, `hgo`, `hco` (arguments of `algA_correct`) | the giant test is correct, and the giant and Cameron branches return `G` on giants and on Cameron groups |
 | `TwoTransClassification`, `RecognitionSpec` | the CFSG list of 2-transitive groups, and soundness and completeness of the geometry-recovery branch |
 | `AffineThreeTransitiveIsFull` | a 3-transitive group of affine maps of `𝔽₂^d` (`d ≥ 5`) is `AGL_d(2)` (Hering, CFSG) |
 | `PrimeDegreeDichotomy` | a transitive group of prime degree `p` (`p` not projective, `p ∉ {11, 23}`) is solvable or contains `A_p` (CFSG); used only in Theorem C2 (2) |
