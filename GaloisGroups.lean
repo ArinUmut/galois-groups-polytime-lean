@@ -29,3 +29,4 @@ import GaloisGroups.TowerOrder
 import GaloisGroups.PropW
 import GaloisGroups.SymbolSeparation
 import GaloisGroups.OddCohomology
+import GaloisGroups.JohnsonTransitive

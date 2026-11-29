@@ -183,3 +183,10 @@ import GaloisGroups
 #print axioms GaloisGroups.isCoboundaryOn_zmultiples_of_odd
 #print axioms GaloisGroups.isCoboundary2_of_odd
 #print axioms GaloisGroups.H2_trivial_eq_zero_of_odd
+
+-- Lemma 3.1 (b): transitivity of S_m and A_m on pairs of k-sets
+#print axioms GaloisGroups.exists_perm_comp_eq
+#print axioms GaloisGroups.exists_perm_smul_pair
+#print axioms GaloisGroups.exists_alternating_smul_pair
+#print axioms GaloisGroups.johnson_pair_alternating
+#print axioms GaloisGroups.exists_alternating_smul_finset

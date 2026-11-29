@@ -65,6 +65,7 @@ describes each file.
 | [`Subdirect.lean`](GaloisGroups/Subdirect.lean) | Lemma 2.8 | `subdirect_structure`: a subdirect product of copies of a nonabelian simple group is a product of diagonals |
 | [`JohnsonPrime.lean`](GaloisGroups/JohnsonPrime.lean) | Lemma 2.9 (b) | `johnson_prime`: `J(m,k)` is prime for the Cartesian product |
 | [`JohnsonOrbital.lean`](GaloisGroups/JohnsonOrbital.lean) | Lemma 3.1 | `top_transitive_of_isPreprimitive`, `exists_even_pair`, `exists_even_finset` |
+| [`JohnsonTransitive.lean`](GaloisGroups/JohnsonTransitive.lean) | Lemma 3.1 (b) | `exists_perm_smul_pair`: `S_m` maps `(S, S')` to `(T, T')` when `|S| = |T|`, `|S'| = |T'|` and `|S ∩ S'| = |T ∩ T'|`; `johnson_pair_alternating`: for `k`-sets with intersections of size `k − 1` and `m ≥ k + 3`, `A_m` does; `exists_alternating_smul_finset`: `A_m` is transitive on `k`-sets for `m ≥ k + 2` |
 | [`CertifySocle.lean`](GaloisGroups/CertifySocle.lean) | Lemma 3.5 | `alternating_le_of_normal`, `commutator_alternating`, `alternating_le_map_commutator` |
 | [`ProjectiveGeometry.lean`](GaloisGroups/ProjectiveGeometry.lean) | Lemmas 4.6, 4.7 | `veblen_young`, `card_line`, `card_affine_line`; `isProjectiveTriple_iff_projective`: coordinatization over `𝔽₂` |
 | [`ProductPrimitive.lean`](GaloisGroups/ProductPrimitive.lean) | Lemma 5.1 | `productAction_isPreprimitive`, `lemma51` |
@@ -108,7 +109,7 @@ lake env lean CheckAxioms.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 144 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 149 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
 
 ## License
