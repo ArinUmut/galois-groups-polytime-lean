@@ -22,3 +22,4 @@ import GaloisGroups.ProductPrimitive
 import GaloisGroups.WOrbits
 import GaloisGroups.TheoremBTests
 import GaloisGroups.PrimeDegreeAverage
+import GaloisGroups.MultiQuadratic

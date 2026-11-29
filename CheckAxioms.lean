@@ -123,3 +123,15 @@ import GaloisGroups
 #print axioms GaloisGroups.one_le_moment_of_not_isSolvable
 #print axioms GaloisGroups.eq_top_of_pow_isSwap
 #print axioms GaloisGroups.alternatingGroup_le_of_pow_isThreeCycle
+
+-- Section 6: Kummer theory of multi-quadratic extensions (order formula, Corollary 6.1)
+#print axioms GaloisGroups.exists_sq_mem_adjoin_iff
+#print axioms GaloisGroups.finrank_adjoin_of_sq_mem_of_notMem
+#print axioms GaloisGroups.exists_sq_mem_adjoin_image_iff
+#print axioms GaloisGroups.exists_sq_mem_adjoin_range_iff
+#print axioms GaloisGroups.finrank_mul_card_relations
+#print axioms GaloisGroups.finrank_mul_card_relationModule
+#print axioms GaloisGroups.finrank_adjoin_range
+#print axioms GaloisGroups.permAct_mem_relationModule
+#print axioms GaloisGroups.relationModule_ne_bot_iff
+#print axioms GaloisGroups.finrank_adjoin_range_eq_two_pow_iff
