@@ -177,3 +177,9 @@ import GaloisGroups
 #print axioms GaloisGroups.symbolMap_injective_iff
 #print axioms GaloisGroups.mem_span_iff_symbol_mem_span
 #print axioms GaloisGroups.mem_span_iff_exists_solution
+
+-- Section 6.5: H^2(C, F_2) = 0 for groups of odd order
+#print axioms GaloisGroups.isCoboundaryOn_of_odd
+#print axioms GaloisGroups.isCoboundaryOn_zmultiples_of_odd
+#print axioms GaloisGroups.isCoboundary2_of_odd
+#print axioms GaloisGroups.H2_trivial_eq_zero_of_odd

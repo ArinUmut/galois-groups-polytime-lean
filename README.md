@@ -81,6 +81,7 @@ describes each file.
 | [`KummerLattice.lean`](GaloisGroups/KummerLattice.lean) | Theorem B | `invariant_lattice`, `symmetric_lattice`, `alternating_lattice`: the invariant subspaces are `0`, `⟨1⟩`, the even-weight space and everything |
 | [`MultiQuadratic.lean`](GaloisGroups/MultiQuadratic.lean) | Section 6, Corollary 6.1 | `finrank_adjoin_range`: `[K(√δ₁, …, √δ_m) : K] = 2^(m − dim R)` for the relation module `R`; `exists_sq_mem_adjoin_range_iff`: square test in a multi-quadratic extension; `relationModule_ne_bot_iff`: for conjugates permuted by a transitive 2-group, `R ≠ 0` iff the norm is a square |
 | [`ShaCyc.lean`](GaloisGroups/ShaCyc.lean) | Theorem 6.4 | `shaCycVanishes_of_cyclic`, `shaCycVanishes_of_elementary`: `Sha_cyc = 0` for cyclic groups and elementary abelian 2-groups; `not_shaCycVanishes_prod`: `Sha_cyc(C_{2^a} × C_{2^b}, 𝔽₂) ≠ 0` for `a ≥ 2`, `b ≥ 1`; `H2π_eq_zero_iff_isCoboundary2` relates the cocycles to Mathlib's `H²` |
+| [`OddCohomology.lean`](GaloisGroups/OddCohomology.lean) | Section 6.5 | `isCoboundaryOn_zmultiples_of_odd`: every 2-cocycle with values in `𝔽₂` is a coboundary on each cyclic subgroup of odd order (`H²(C, 𝔽₂) = 0`); `isCoboundaryOn_of_odd`, `isCoboundary2_of_odd`; `H2_trivial_eq_zero_of_odd`: Mathlib's `H²(G, 𝔽₂)` vanishes for every finite group `G` of odd order |
 | [`PrimeDegree.lean`](GaloisGroups/PrimeDegree.lean) | Theorem C2 | `galoisPrimeDegree` (Galois: a solvable transitive group of prime degree is conjugate into `AGL₁(p)`; proved, no CFSG) and its converse `isSolvable_iff_exists_conj_isAffine`; `certificate_not_solvable'`, `certificate_alternating'`, `phi_nonneg_and_pos_iff`. `exists_mem_two_le_fixCount_of_not_isSolvable` and `one_le_moment_of_not_isSolvable`: every non-solvable transitive group of prime degree contains a certificate element, and the average of `φ` over it is at least `1` (Theorem C2 (3), without Burnside's theorem). `eq_top_of_pow_isSwap`, `alternatingGroup_le_of_pow_isThreeCycle`: CFSG-free certificates of `G = S_p` and `A_p ≤ G` (Jordan) |
 
 ### Hypotheses
@@ -107,7 +108,7 @@ lake env lean CheckAxioms.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 140 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 144 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
 
 ## License
