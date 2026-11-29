@@ -135,3 +135,10 @@ import GaloisGroups
 #print axioms GaloisGroups.permAct_mem_relationModule
 #print axioms GaloisGroups.relationModule_ne_bot_iff
 #print axioms GaloisGroups.finrank_adjoin_range_eq_two_pow_iff
+
+-- Theorem 6.4: classes invisible to cyclic subgroups
+#print axioms GaloisGroups.shaCycVanishes_of_cyclic
+#print axioms GaloisGroups.shaCycVanishes_of_elementary
+#print axioms GaloisGroups.cupCocycle_isCycTrivial
+#print axioms GaloisGroups.not_shaCycVanishes_prod
+#print axioms GaloisGroups.H2π_eq_zero_iff_isCoboundary2
