@@ -24,3 +24,4 @@ import GaloisGroups.TheoremBTests
 import GaloisGroups.PrimeDegreeAverage
 import GaloisGroups.MultiQuadratic
 import GaloisGroups.ShaCyc
+import GaloisGroups.LemmaU

@@ -142,3 +142,17 @@ import GaloisGroups
 #print axioms GaloisGroups.cupCocycle_isCycTrivial
 #print axioms GaloisGroups.not_shaCycVanishes_prod
 #print axioms GaloisGroups.H2π_eq_zero_iff_isCoboundary2
+
+-- Lemma U (uniserial permutation module of W_r) and Theorem 6.2 (a)
+#print axioms GaloisGroups.linearIndependent_bmono
+#print axioms GaloisGroups.finrank_Vspan
+#print axioms GaloisGroups.finrank_Vspan_of_le
+#print axioms GaloisGroups.Vspan_levelFlip_mem
+#print axioms GaloisGroups.Vspan_wreathW_mem
+#print axioms GaloisGroups.flip_invariant_iff_wreathW_invariant
+#print axioms GaloisGroups.exists_eq_Vspan_of_flip_invariant
+#print axioms GaloisGroups.eq_Vspan_finrank_of_flip_invariant
+#print axioms GaloisGroups.eq_bot_or_eq_Vspan
+#print axioms GaloisGroups.eq_Vspan_finrank_of_wreathW_invariant
+#print axioms GaloisGroups.eq_Vspan_finrank_of_ne_bot
+#print axioms GaloisGroups.wreathW_invariant_le_total
