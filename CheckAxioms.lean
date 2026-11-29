@@ -112,3 +112,14 @@ import GaloisGroups
 #print axioms GaloisGroups.sum_phi
 #print axioms GaloisGroups.orbits_three_le
 #print axioms GaloisGroups.sum_phi_ge
+
+-- Theorem C2: the converse of Galois' theorem; certificates without Burnside's theorem or CFSG
+#print axioms GaloisGroups.exists_conj_isAffine_of_normal_comm
+#print axioms GaloisGroups.isSolvable_of_conj_isAffine
+#print axioms GaloisGroups.isSolvable_iff_exists_conj_isAffine
+#print axioms GaloisGroups.sum_fixCount_eq_card
+#print axioms GaloisGroups.exists_mem_two_le_fixCount_of_not_isSolvable
+#print axioms GaloisGroups.sum_phi_fixCount
+#print axioms GaloisGroups.one_le_moment_of_not_isSolvable
+#print axioms GaloisGroups.eq_top_of_pow_isSwap
+#print axioms GaloisGroups.alternatingGroup_le_of_pow_isThreeCycle
