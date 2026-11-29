@@ -12,3 +12,13 @@ import GaloisGroups.JohnsonCliques
 import GaloisGroups.LinkingTest
 import GaloisGroups.QuadraticForms
 import GaloisGroups.OuterPart
+import GaloisGroups.ResolventPoint
+import GaloisGroups.Subdirect
+import GaloisGroups.JohnsonPrime
+import GaloisGroups.JohnsonOrbital
+import GaloisGroups.CertifySocle
+import GaloisGroups.ProjectiveGeometry
+import GaloisGroups.ProductPrimitive
+import GaloisGroups.WOrbits
+import GaloisGroups.TheoremBTests
+import GaloisGroups.PrimeDegreeAverage

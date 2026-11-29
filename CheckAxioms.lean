@@ -68,3 +68,47 @@ import GaloisGroups
 #print axioms GaloisGroups.QuadForm2.basepoint_free
 #print axioms GaloisGroups.eq_comap_map_of_ker_le
 #print axioms GaloisGroups.eq_inf_ker_sup_zpowers
+
+-- Lemma 2.5 (choice of c), Lemma 2.8 (subdirect products), Lemma 2.9 (Johnson graphs are prime),
+-- Lemma 3.1 (Johnson orbital), Lemma 3.5 (normal-subgroup steps)
+#print axioms GaloisGroups.exists_nat_not_root
+#print axioms GaloisGroups.exists_injective_eval
+#print axioms GaloisGroups.prod_eq_top_or_graph
+#print axioms GaloisGroups.subdirect_eq_top
+#print axioms GaloisGroups.subdirect_eq_top_of_not_linked
+#print axioms GaloisGroups.subdirect_structure
+#print axioms GaloisGroups.johnson_not_boxProd
+#print axioms GaloisGroups.johnson_prime
+#print axioms GaloisGroups.johnson_nbhd_dist_two
+#print axioms GaloisGroups.star_meet_of_card_inter
+#print axioms GaloisGroups.top_transitive_of_isPreprimitive
+#print axioms GaloisGroups.exists_even_pair
+#print axioms GaloisGroups.exists_even_finset
+#print axioms GaloisGroups.alternating_le_of_normal
+#print axioms GaloisGroups.commutator_alternating
+#print axioms GaloisGroups.alternating_le_map_commutator
+
+-- Lemmas 4.6, 4.7 (projective and affine geometry; q = 2 coordinatization)
+#print axioms GaloisGroups.onLine_unique
+#print axioms GaloisGroups.exists_third_point
+#print axioms GaloisGroups.veblen_young
+#print axioms GaloisGroups.card_line
+#print axioms GaloisGroups.card_affine_line
+#print axioms GaloisGroups.onLine_affine_line
+#print axioms GaloisGroups.infPt_eq_iff
+#print axioms GaloisGroups.isProjectiveTriple_iff
+#print axioms GaloisGroups.isProjectiveTriple_iff_projective
+
+-- Lemma 5.1 (product action), Proposition W (same orbits), Theorem B (tests), Theorem C2 (3)
+#print axioms GaloisGroups.productAction_isPreprimitive
+#print axioms GaloisGroups.lemma51
+#print axioms GaloisGroups.block_eq_box
+#print axioms GaloisGroups.blockCoords_closed
+#print axioms GaloisGroups.exists_ann_agree
+#print axioms GaloisGroups.same_orbits
+#print axioms GaloisGroups.Vhigh_weight
+#print axioms GaloisGroups.W_same_orbits
+#print axioms GaloisGroups.theoremB_tests_determine
+#print axioms GaloisGroups.sum_phi
+#print axioms GaloisGroups.orbits_three_le
+#print axioms GaloisGroups.sum_phi_ge

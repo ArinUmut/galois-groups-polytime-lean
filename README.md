@@ -50,6 +50,16 @@ fields, Landau's splitting-field algorithm and effective Chebotarev bounds.
 | [`A3Correct.lean`](GaloisGroups/A3Correct.lean) | Theorem A3 | `a3_checks_imply_affine`, `AGL_completion` (in `AGL(V)` the stabilizer of three points fixes exactly `x + y + z`), `a3_output_eq` |
 | [`QuadraticForms.lean`](GaloisGroups/QuadraticForms.lean) | Theorem A4, family (Q) | `card_zeros_shift` (the Arf invariant changes by `Q v`), `completion_iff`, `basepoint_free` |
 | [`OuterPart.lean`](GaloisGroups/OuterPart.lean) | Lemma 3.6, Proposition 4.10 | `eq_comap_map_of_ker_le`: `G = π⁻¹(π G)`. `eq_inf_ker_sup_zpowers`: `G = (G ∩ ker ψ) ⊔ ⟨σ₀⟩` |
+| [`ResolventPoint.lean`](GaloisGroups/ResolventPoint.lean) | Lemma 2.5 | `exists_nat_not_root`, `exists_injective_eval`: a separating integer for the resolvent exists |
+| [`Subdirect.lean`](GaloisGroups/Subdirect.lean) | Lemma 2.8 | `subdirect_structure`: a subdirect product of copies of a nonabelian simple group is a product of diagonals |
+| [`JohnsonPrime.lean`](GaloisGroups/JohnsonPrime.lean) | Lemma 2.9 (b) | `johnson_prime`: `J(m,k)` is prime for the Cartesian product |
+| [`JohnsonOrbital.lean`](GaloisGroups/JohnsonOrbital.lean) | Lemma 3.1 | `top_transitive_of_isPreprimitive`, `exists_even_pair`, `exists_even_finset` |
+| [`CertifySocle.lean`](GaloisGroups/CertifySocle.lean) | Lemma 3.5 | `alternating_le_of_normal`, `commutator_alternating`, `alternating_le_map_commutator` |
+| [`ProjectiveGeometry.lean`](GaloisGroups/ProjectiveGeometry.lean) | Lemmas 4.6, 4.7 | `veblen_young`, `card_line`, `card_affine_line`; `isProjectiveTriple_iff_projective`: coordinatization over `𝔽₂` |
+| [`ProductPrimitive.lean`](GaloisGroups/ProductPrimitive.lean) | Lemma 5.1 | `productAction_isPreprimitive`, `lemma51` |
+| [`WOrbits.lean`](GaloisGroups/WOrbits.lean) | Proposition W | `W_same_orbits`: the two groups have the same orbits on `k`-tuples for `k < N/4` |
+| [`TheoremBTests.lean`](GaloisGroups/TheoremBTests.lean) | Theorem B (b) | `theoremB_tests_determine` |
+| [`PrimeDegreeAverage.lean`](GaloisGroups/PrimeDegreeAverage.lean) | Theorem C2 (3) | `sum_phi`, `orbits_three_le`, `sum_phi_ge` |
 | [`LemmaS.lean`](GaloisGroups/LemmaS.lean) | Lemma S | `lemmaS`: a nonzero invariant subspace of the permutation module of a transitive 2-group contains the all-ones vector |
 | [`H90Descent.lean`](GaloisGroups/H90Descent.lean) | Lemma H90 | `h90_identity`, `h90_square_class` |
 | [`WeightLayer.lean`](GaloisGroups/WeightLayer.lean) | Proposition W | `layer_weight`: every relation of the critical layer has weight `2^r` |
@@ -79,7 +89,7 @@ lake env lean CheckAxioms.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 50 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 87 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
 
 ## License
