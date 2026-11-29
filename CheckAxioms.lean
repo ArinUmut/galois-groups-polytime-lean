@@ -190,3 +190,8 @@ import GaloisGroups
 #print axioms GaloisGroups.exists_alternating_smul_pair
 #print axioms GaloisGroups.johnson_pair_alternating
 #print axioms GaloisGroups.exists_alternating_smul_finset
+
+-- Proposition 1.3: the inequality of the proof
+#print axioms GaloisGroups.sum_prod_range_add_two_le
+#print axioms GaloisGroups.sum_prod_mul_le
+#print axioms GaloisGroups.log_div_sqrt_le_one
