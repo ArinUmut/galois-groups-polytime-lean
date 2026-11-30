@@ -214,3 +214,50 @@ section Core
 open GaloisGroups.E2E.Core
 #assert_computable caddP csubP cmulP stepsP approxP labApproxP qsubP qaddP qmulP qleP distSqP nearestStepP nearestP labelStepP matchLabelP powMulP monoP pairCheckP powQP vdmP parityP mulLinAuxP prodLinP qroundP roundListP primTest factorQP valsS injCheckP candsP resolventTestP transP giantP closeP blockP orbitsWithP tupleOrbP setOrbP stabOrbP symPolySLPP labResP landauQ landauLabP tupleList intPoly hornerR tupleSLP linSLP ratNF fNF assemble bijEquiv stabPoint resVals monicReduceC
 end Core
+
+-- Towers over Q, Theorem B, Proposition 1.3 (`GaloisGroups/E2E/TowersField`)
+section TowersField
+/-- info: GaloisGroups.E2E.TowersField.negList is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.TowersField.negList
+
+/-- info: GaloisGroups.E2E.TowersField.sqPoly is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.TowersField.sqPoly
+
+/-- info: GaloisGroups.E2E.TowersField.squareTestNF is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.TowersField.squareTestNF
+
+/-- info: GaloisGroups.E2E.TowersField.anySq is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.TowersField.anySq
+
+/-- info: GaloisGroups.E2E.TowersField.layerTest is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.TowersField.layerTest
+
+/-- info: GaloisGroups.E2E.TowersField.scanLayers is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.TowersField.scanLayers
+
+/-- info: GaloisGroups.E2E.TowersField.thm62cProg is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.TowersField.thm62cProg
+
+/-- info: GaloisGroups.E2E.TowersField.decodeB is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.TowersField.decodeB
+
+/-- info: GaloisGroups.E2E.TowersField.thmBProg is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.TowersField.thmBProg
+
+/-- info: GaloisGroups.E2E.TowersField.prop13Prog is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.TowersField.prop13Prog
+
+/-- info: GaloisGroups.E2E.TowersField.check13 is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.TowersField.check13
+end TowersField

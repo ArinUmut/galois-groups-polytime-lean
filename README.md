@@ -144,6 +144,7 @@ quadratic towers of Section 6 are in place.
 | [`E2E/NumberTheory/PrimeDegreeCert.lean`](GaloisGroups/E2E/NumberTheory/PrimeDegreeCert.lean), [`C2Bridge.lean`](GaloisGroups/E2E/NumberTheory/C2Bridge.lean), [`C2Final.lean`](GaloisGroups/E2E/NumberTheory/C2Final.lean) | Theorem C2 | `galois_not_solvable_of_certificate` (C2 (1), (2)); `certC2_of_literature`, `c2SpecDelta`: C2 (3) from QRH and the analytic literature |
 | [`E2E/NumberTheory/E3Primes.lean`](GaloisGroups/E2E/NumberTheory/E3Primes.lean), [`Quintic.lean`](GaloisGroups/E2E/NumberTheory/Quintic.lean), [`Eisenstein.lean`](GaloisGroups/E2E/NumberTheory/Eisenstein.lean), [`Distinct.lean`](GaloisGroups/E2E/NumberTheory/Distinct.lean), `Prop12*.lean` | Proposition 1.2 | `e3_primes` (E.3), `exists_quintic_symm` (E.4, a CRT quintic with group `S₅`), `exists_inertia_moves_root` (E.8: inertia moves a root of an Eisenstein polynomial), `isPrimitiveGal_of_blocks`; `prop12_math_full`: under QRH, a monic `f ∈ ℤ[X]` of degree `5^k` with primitive Galois group exists |
 | [`E2E/NumberTheory/ConductorDisc.lean`](GaloisGroups/E2E/NumberTheory/ConductorDisc.lean) | Proposition 1.2, E.3 | `exponent_dvd_discr`: `disc(minpoly γ)` lies in the conductor of `ℤ[γ]` |
+| [`E2E/TowersField/`](GaloisGroups/E2E/TowersField) (17 files) | §6, Theorem B, Proposition 1.3 | quadratic towers over `ℚ` with their labelling; Corollary 6.1, Theorem 6.2 (a)–(c) with the scan and its cost, Corollary 6.3, Proposition W for towers under `Shafarevich`; Theorem B (a) on the field side and (b) with its cost; Proposition 1.3 with the order bound `|Gal(h)| ≤ 2^{2C(k+1)}`, the program `prop13Prog` and its cost; the contracts `TowerSpecs`, `ThmBSpec`, `Prop13Spec` |
 | [`E2E/Classical/Orders.lean`](GaloisGroups/E2E/Classical/Orders.lean) | §4 | `card_GLV`, `card_SLV_mul`, `card_GammaL`, `card_GammaSp_le`; `classicalOrders_proof`: the orders and indices of the classical groups used in Propositions 4.1, 4.5 and 4.8 |
 | [`E2E/Classical/Transitivity.lean`](GaloisGroups/E2E/Classical/Transitivity.lean) | Lemma 4.6 | `PSL_transitive_noncollinear_triples` (`d ≥ 3`), `SL_transitive_independent_pairs` (`a ≥ 3`), `Sp_orbits_pairs` (under `WittSymplectic`) |
 | [`E2E/Classical/Counting.lean`](GaloisGroups/E2E/Classical/Counting.lean) | Lemma 4.6 (Y) | `card_fiber_B`: `#{z : B(u, z − x) = c} = q^{n−1}` for nondegenerate `B` and `u ≠ 0` |
@@ -213,7 +214,7 @@ lake env lean CheckComputable.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 1128 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 1174 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom. `CheckComputable.lean` runs `#assert_computable` on the algorithms of the end-to-end development, and CI fails if one of them is not compiled code.
 
 ## License
