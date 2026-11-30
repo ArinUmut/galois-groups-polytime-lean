@@ -1492,6 +1492,11 @@ import GaloisGroups
 #print axioms GaloisGroups.E2E.NumberTheoryProg.outerProg_correct
 #print axioms GaloisGroups.E2E.NumberTheoryProg.outerProg_cost
 #print axioms GaloisGroups.E2E.NumberTheoryProg.isOuterAlg_outerProg
+#print axioms GaloisGroups.E2E.NumberTheoryProg.outerProg_run_some
+#print axioms GaloisGroups.E2E.NumberTheoryProg.outerProg_p₀_le
+#print axioms GaloisGroups.E2E.NumberTheoryProg.outerProg_labelsOK
+#print axioms GaloisGroups.E2E.NumberTheoryProg.outerProg_cost_p₀
+#print axioms GaloisGroups.E2E.NumberTheoryProg.isOuterAlgA4_outerProg
 
 -- E2E, the final theorems: the paper's theorems and algorithms assembled from all packages
 section FinalTheorems
@@ -1557,4 +1562,6 @@ open GaloisGroups GaloisGroups.E2E
 #print axioms paper_theoremsMain
 #print axioms paperAlgorithmsFinal_correct
 #print axioms paper_theoremsFinal
+#print axioms paper_theoremsOuter
+#print axioms paperAlgorithmsOuter_correct
 end FinalTheorems

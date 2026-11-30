@@ -410,3 +410,5 @@ import GaloisGroups.E2E.Main.TheoremC2
 import GaloisGroups.E2E.Main.QRH
 import GaloisGroups.E2E.Main.Recognition
 import GaloisGroups.E2E.Main.Paper
+import GaloisGroups.E2E.NumberTheoryProg.P49A4
+import GaloisGroups.E2E.Main.Final
