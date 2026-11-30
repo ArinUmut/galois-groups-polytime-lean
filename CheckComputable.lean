@@ -274,3 +274,16 @@ open GaloisGroups.E2E.Geometry
 #assert_computable recogProg
 #assert_computable transvList gensA gseq gensSA gensAA tlistA
 end Geometry
+
+-- The number-theory programs (`GaloisGroups/E2E/NumberTheoryProg`)
+section NumberTheoryProg
+#assert_computable GaloisGroups.E2E.NumberTheoryProg.coeffs GaloisGroups.E2E.NumberTheoryProg.homog GaloisGroups.E2E.NumberTheoryProg.normPoly GaloisGroups.E2E.NumberTheoryProg.cinv GaloisGroups.E2E.NumberTheoryProg.cdiv GaloisGroups.E2E.NumberTheoryProg.cevalZ
+  GaloisGroups.E2E.NumberTheoryProg.t2c GaloisGroups.E2E.NumberTheoryProg.ulist GaloisGroups.E2E.NumberTheoryProg.cubicL GaloisGroups.E2E.NumberTheoryProg.t3l GaloisGroups.E2E.NumberTheoryProg.t3c GaloisGroups.E2E.NumberTheoryProg.aCoef GaloisGroups.E2E.NumberTheoryProg.mCoef GaloisGroups.E2E.NumberTheoryProg.a1Coef GaloisGroups.E2E.NumberTheoryProg.quinticA GaloisGroups.E2E.NumberTheoryProg.quinticY
+  GaloisGroups.E2E.NumberTheoryProg.gammaQ GaloisGroups.E2E.NumberTheoryProg.gammaExp GaloisGroups.E2E.NumberTheoryProg.coordPrec GaloisGroups.E2E.NumberTheoryProg.clampC GaloisGroups.E2E.NumberTheoryProg.coordPt
+  GaloisGroups.E2E.NumberTheoryProg.digitOf GaloisGroups.E2E.NumberTheoryProg.readFun GaloisGroups.E2E.NumberTheoryProg.readoff GaloisGroups.E2E.NumberTheoryProg.actOf GaloisGroups.E2E.NumberTheoryProg.decode
+  GaloisGroups.E2E.NumberTheoryProg.derivAux GaloisGroups.E2E.NumberTheoryProg.derivL GaloisGroups.E2E.NumberTheoryProg.isPrimeB GaloisGroups.E2E.NumberTheoryProg.sepModB GaloisGroups.E2E.NumberTheoryProg.rootModP GaloisGroups.E2E.NumberTheoryProg.goodPrime GaloisGroups.E2E.NumberTheoryProg.primeList
+  GaloisGroups.E2E.NumberTheoryProg.phiE GaloisGroups.E2E.NumberTheoryProg.bound12 GaloisGroups.E2E.NumberTheoryProg.cMax GaloisGroups.E2E.NumberTheoryProg.coordGroups GaloisGroups.E2E.NumberTheoryProg.varOf GaloisGroups.E2E.NumberTheoryProg.phiSLP GaloisGroups.E2E.NumberTheoryProg.findStep GaloisGroups.E2E.NumberTheoryProg.findRes GaloisGroups.E2E.NumberTheoryProg.red12Fin GaloisGroups.E2E.NumberTheoryProg.red12Core GaloisGroups.E2E.NumberTheoryProg.red12Tail GaloisGroups.E2E.NumberTheoryProg.red12
+
+#assert_computable GaloisGroups.E2E.NumberTheoryProg.modBE GaloisGroups.E2E.NumberTheoryProg.remLE GaloisGroups.E2E.NumberTheoryProg.mulMod GaloisGroups.E2E.NumberTheoryProg.powMod GaloisGroups.E2E.NumberTheoryProg.eqMod GaloisGroups.E2E.NumberTheoryProg.frobFun GaloisGroups.E2E.NumberTheoryProg.frobPerm GaloisGroups.E2E.NumberTheoryProg.resStep GaloisGroups.E2E.NumberTheoryProg.resRoots
+  GaloisGroups.E2E.NumberTheoryProg.readingP GaloisGroups.E2E.NumberTheoryProg.scanPrimes GaloisGroups.E2E.NumberTheoryProg.genTest GaloisGroups.E2E.NumberTheoryProg.bound49 GaloisGroups.E2E.NumberTheoryProg.outerOut GaloisGroups.E2E.NumberTheoryProg.outerProg
+end NumberTheoryProg

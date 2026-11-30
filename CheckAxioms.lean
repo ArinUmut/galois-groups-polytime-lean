@@ -1465,3 +1465,30 @@ import GaloisGroups
 #print axioms GaloisGroups.E2E.Geometry.sympPerms_le_closure
 #print axioms GaloisGroups.E2E.Geometry.qPartner_eq
 #print axioms GaloisGroups.E2E.Geometry.qGens_generate
+
+-- E2E, number-theory programs: Propositions 1.2 and 4.9 as computable programs with correctness and cost
+#print axioms GaloisGroups.E2E.NumberTheoryProg.toPoly_pmul
+#print axioms GaloisGroups.E2E.NumberTheoryProg.toPoly_ppow
+#print axioms GaloisGroups.E2E.NumberTheoryProg.peval_eq
+#print axioms GaloisGroups.E2E.NumberTheoryProg.remBE_spec
+#print axioms GaloisGroups.E2E.NumberTheoryProg.euclidBE_spec
+#print axioms GaloisGroups.E2E.NumberTheoryProg.coprimeBE_iff
+#print axioms GaloisGroups.E2E.NumberTheoryProg.crt_spec
+#print axioms GaloisGroups.E2E.NumberTheoryProg.red12Core_correct
+#print axioms GaloisGroups.E2E.NumberTheoryProg.red12Tail_correct
+#print axioms GaloisGroups.E2E.NumberTheoryProg.red12_correct
+#print axioms GaloisGroups.E2E.NumberTheoryProg.primesBelow_of_e3
+#print axioms GaloisGroups.E2E.NumberTheoryProg.red12_cost
+#print axioms GaloisGroups.E2E.NumberTheoryProg.isProp12Alg_red12
+#print axioms GaloisGroups.E2E.NumberTheoryProg.resRoots_ok
+#print axioms GaloisGroups.E2E.NumberTheoryProg.resRoots_ne_none
+#print axioms GaloisGroups.E2E.NumberTheoryProg.frobPerm_eq_galLab
+#print axioms GaloisGroups.E2E.NumberTheoryProg.reading_conj
+#print axioms GaloisGroups.E2E.NumberTheoryProg.twist_mem
+#print axioms GaloisGroups.E2E.NumberTheoryProg.outer_gen
+#print axioms GaloisGroups.E2E.NumberTheoryProg.cheb49
+#print axioms GaloisGroups.E2E.NumberTheoryProg.readingP_isSome
+#print axioms GaloisGroups.E2E.NumberTheoryProg.reading_frob
+#print axioms GaloisGroups.E2E.NumberTheoryProg.outerProg_correct
+#print axioms GaloisGroups.E2E.NumberTheoryProg.outerProg_cost
+#print axioms GaloisGroups.E2E.NumberTheoryProg.isOuterAlg_outerProg
