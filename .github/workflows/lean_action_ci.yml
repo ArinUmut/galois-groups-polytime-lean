@@ -25,3 +25,5 @@ jobs:
             echo "::error::a theorem depends on a non-standard axiom"; exit 1
           fi
           echo "All $(grep -c 'axioms' axioms.txt) audited theorems use only propext, Classical.choice and Quot.sound."
+      - name: Audit computability
+        run: lake env lean CheckComputable.lean

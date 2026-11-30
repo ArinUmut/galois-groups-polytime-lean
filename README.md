@@ -155,6 +155,7 @@ Proposition 1.2, Theorem C2) and the quadratic towers of Section 6 are in place.
 | [`E2E/Three/AffineFull.lean`](GaloisGroups/E2E/Three/AffineFull.lean) | Theorem A3 | `affineThreeTransitiveIsFull_of_five_le`: the hypothesis `AffineThreeTransitiveIsFull V` of `A3Correct.lean` holds for `dim V ≥ 5`; the odd element of `PGL_2(q)` is an involution fixing two points (`exists_odd_of_sharp`) |
 | [`E2E/Three/AlgA3.lean`](GaloisGroups/E2E/Three/AlgA3.lean), [`Checks.lean`](GaloisGroups/E2E/Three/Checks.lean), [`Steps.lean`](GaloisGroups/E2E/Three/Steps.lean) | Algorithm 4.3 | `algA3`: Algorithm 4.3 as a program with oracle queries; `algA3_correct`: it returns generators of `G` on every input |
 | [`E2E/Three/Cost.lean`](GaloisGroups/E2E/Three/Cost.lean) | Theorem A3 | `algA3_cost`: with polynomial cost bounds for the subroutines (stabilizer and tuple orbits, giant test, Landau), the cost of Algorithm 4.3 is polynomial in the input size; `a3BranchSpec_proof`: the contract `A3BranchSpec` |
+| [`E2E/Three/Spec2.lean`](GaloisGroups/E2E/Three/Spec2.lean) | Theorem A3 | `algA3_isA3BranchAlg`: the named program `algA3` meets the contract `IsA3BranchAlg`; `thmA3Prog_isTheoremA3Alg`: Theorem A3 for the named program `thmA3Prog` |
 
 The interface in `GaloisGroups/E2E/Interface/` fixes the common definitions and the final statements:
 
@@ -205,12 +206,13 @@ The build needs [elan](https://github.com/leanprover/elan). It uses Lean `v4.36.
 lake exe cache get
 lake build
 lake env lean CheckAxioms.lean
+lake env lean CheckComputable.lean
 ```
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 884 main theorems. Each of them depends only on `propext`,
-`Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
+`CheckAxioms.lean` prints the axioms of 893 main theorems. Each of them depends only on `propext`,
+`Classical.choice` and `Quot.sound`, and CI fails on any other axiom. `CheckComputable.lean` runs `#assert_computable` on the algorithms of the end-to-end development, and CI fails if one of them is not compiled code.
 
 ## License
 

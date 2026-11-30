@@ -163,3 +163,4 @@ import GaloisGroups.E2E.NumberTheory.Prop12Arith
 import GaloisGroups.E2E.NumberTheory.Prop12Exists
 import GaloisGroups.E2E.NumberTheory.Prop12Full
 import GaloisGroups.E2E.NumberTheory.Readings
+import GaloisGroups.E2E.Three.Spec2

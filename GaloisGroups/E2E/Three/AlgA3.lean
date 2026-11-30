@@ -52,8 +52,15 @@ variable (stab : (f : ℤ[X]) → List (ℚ × ℚ) → ℕ → GProg (List (Lis
   (giant : (f : ℤ[X]) → List (ℚ × ℚ) → GProg (Bool × Bool))
   (landau : (f : ℤ[X]) → List (ℚ × ℚ) → ℕ → GProg (Option (List (Perm (Fin f.natDegree)))))
 
-/-- Steps 3 (transport to all triples), 4 and 5, for a given completion `w₀` of `(z₀, z₁, z₂)`. -/
-noncomputable def step4 (f : ℤ[X]) (a : List (ℚ × ℚ)) (z₀ z₁ z₂ w₀ : Fin f.natDegree) :
+/-- Steps 3 (transport to all triples), 4 and 5, for a given completion `w₀` of `(z₀, z₁, z₂)`.
+
+Uncharged local steps:
+* `CheckAt` in each of the `n³` charged iterations of the check loop: a bounded number of evaluations
+  of `w = complTable o4 z₀ z₁ z₂ w₀`, each a search over the `n` labels with a scan of the orbit
+  list `o4`, `O(n · Σ_B |B|)` comparisons of labels per evaluation;
+* `aglGens` when the checks pass: see its docstring (`O(n³ d)` evaluations of `w`);
+* the `if` on the Boolean `ok`: constant. -/
+def step4 (f : ℤ[X]) (a : List (ℚ × ℚ)) (z₀ z₁ z₂ w₀ : Fin f.natDegree) :
     GProg (Option (List (Perm (Fin f.natDegree)))) := do
   let o4 ← tup f a 4
   let ok ← stepAll (allTriples f.natDegree) fun t =>
@@ -61,8 +68,14 @@ noncomputable def step4 (f : ℤ[X]) (a : List (ℚ × ℚ)) (z₀ z₁ z₂ w�
   if ok then pure (some (aglGens z₀ (complTable o4 z₀ z₁ z₂ w₀)))
   else landau f a (f.natDegree ^ 4)
 
-/-- Steps 3–5. -/
-noncomputable def step34 (f : ℤ[X]) (a : List (ℚ × ℚ)) (h3 : 3 ≤ f.natDegree) :
+/-- Steps 3–5.
+
+Uncharged local steps:
+* `fixedTest o3 i j` in each of the `(n-3)²` charged iterations: a scan of the orbit list `o3`,
+  `O(Σ_B |B|)` comparisons;
+* `selectFlags`, the length test and `headD`: `O(n)` list operations;
+* `toFinMod`: one division with remainder. -/
+def step34 (f : ℤ[X]) (a : List (ℚ × ℚ)) (h3 : 3 ≤ f.natDegree) :
     GProg (Option (List (Perm (Fin f.natDegree)))) := do
   let o3 ← stab f a 3
   let flags ← (List.range' 3 (f.natDegree - 3)).mapM fun i =>
@@ -73,8 +86,15 @@ noncomputable def step34 (f : ℤ[X]) (a : List (ℚ × ℚ)) (h3 : 3 ≤ f.natD
         ((selectFlags (List.range' 3 (f.natDegree - 3)) flags).headD 0))
   else landau f a (f.natDegree ^ 4)
 
-/-- **Algorithm 4.3.** -/
-noncomputable def algA3 (f : ℤ[X]) (a : List (ℚ × ℚ)) :
+/-- **Algorithm 4.3.**
+
+Uncharged local steps:
+* `transTest o t i` in each of the `2n` charged iterations of step 1: a scan of the orbit list of
+  `stab` for `t = 1, 2`, `O(Σ_B |B|)` comparisons;
+* the tests `n < 3`, `t1 && t2`, `n ≤ 24` and on the Boolean answers of `giant`: constant;
+* `giantGens`: forming the `n(n-1)/2` transpositions or their `(n(n-1)/2)²` products;
+* steps 3–5: see `step34` and `step4`. -/
+def algA3 (f : ℤ[X]) (a : List (ℚ × ℚ)) :
     GProg (Option (List (Perm (Fin f.natDegree)))) :=
   if h3 : f.natDegree < 3 then landau f a f.natDegree.factorial else do
     let o1 ← stab f a 1

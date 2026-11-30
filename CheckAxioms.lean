@@ -677,7 +677,6 @@ import GaloisGroups
 #print axioms GaloisGroups.E2E.classicalTransitivity
 #print axioms GaloisGroups.E2E.outerQuotientSpec
 
-
 -- E2E, three-transitive branch: Proposition 4.1 (D.1)
 #print axioms GaloisGroups.E2E.affine_coords
 #print axioms GaloisGroups.E2E.map_eq_AGL_of
@@ -704,6 +703,17 @@ import GaloisGroups
 #print axioms GaloisGroups.E2E.algA3_correct
 #print axioms GaloisGroups.E2E.algA3_cost
 #print axioms GaloisGroups.E2E.a3BranchSpec_proof
+#print axioms GaloisGroups.E2E.mem_stdGens
+#print axioms GaloisGroups.E2E.mem_swapGens
+#print axioms GaloisGroups.E2E.mem_dswapGens
+#print axioms GaloisGroups.E2E.greedyBasis_spec
+#print axioms GaloisGroups.E2E.encode_bijective
+#print axioms GaloisGroups.E2E.encEquiv?_spec
+
+-- E2E, three-transitive branch: Contracts2 and Statements2
+#print axioms GaloisGroups.E2E.algA3_isA3BranchAlg
+#print axioms GaloisGroups.E2E.threeTrans_map_iff
+#print axioms GaloisGroups.E2E.thmA3Prog_isTheoremA3Alg
 
 -- E2E, Cameron branch, Galois side
 #print axioms GaloisGroups.ProductStructure.toPerm_mem_Wp

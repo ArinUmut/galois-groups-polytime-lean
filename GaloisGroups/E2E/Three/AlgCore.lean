@@ -34,17 +34,55 @@ def StdGen (g : Perm (Fin d → ZMod 2)) : Prop :=
   (∃ i : Fin d, g = Equiv.addRight (Pi.single i 1)) ∨
     ∃ (i j : Fin d) (h : i ≠ j), g = elemTransv (ZMod 2) d h 1
 
-/-- The list of the generators `StdGen d` (`d + d(d-1)` elements). -/
-noncomputable def stdGens : List (Perm (Fin d → ZMod 2)) := by
-  classical exact (Finset.univ.filter (StdGen d)).toList
+variable {d} in
+/-- The elementary transvection `x ↦ x + x_j e_i` of `𝔽₂^d` (`i ≠ j`), as a permutation with its
+inverse `x ↦ x - x_j e_i` written out. -/
+def transvPerm {i j : Fin d} (h : i ≠ j) : Perm (Fin d → ZMod 2) where
+  toFun x := x + x j • Pi.single i 1
+  invFun x := x - x j • Pi.single i 1
+  left_inv x := by
+    have hj : (x + x j • Pi.single i 1 : Fin d → ZMod 2) j = x j := by
+      simp [Pi.single_apply, Ne.symm h]
+    simp only [hj, add_sub_cancel_right]
+  right_inv x := by
+    have hj : (x - x j • Pi.single i 1 : Fin d → ZMod 2) j = x j := by
+      simp [Pi.single_apply, Ne.symm h]
+    simp only [hj, sub_add_cancel]
 
-theorem mem_stdGens {g : Perm (Fin d → ZMod 2)} : g ∈ stdGens d ↔ StdGen d g := by
-  classical
-  unfold stdGens
-  rw [Finset.mem_toList, Finset.mem_filter]
-  exact ⟨fun h => h.2, fun h => ⟨Finset.mem_univ _, h⟩⟩
+/-- The list of the generators `StdGen d` (`d + d(d-1)` elements): the translations by the unit
+vectors and the elementary transvections. -/
+def stdGens : List (Perm (Fin d → ZMod 2)) :=
+  (List.finRange d).map (fun i => Equiv.addRight (Pi.single i 1)) ++
+    (List.finRange d).flatMap fun i => (List.finRange d).filterMap fun j =>
+      if h : i ≠ j then some (transvPerm h) else none
 
 variable {d}
+
+theorem transvPerm_eq {i j : Fin d} (h : i ≠ j) : transvPerm h = elemTransv (ZMod 2) d h 1 :=
+  Equiv.ext fun x => by
+    rw [elemTransv_apply, one_mul]
+    rfl
+
+variable (d) in
+theorem mem_stdGens {g : Perm (Fin d → ZMod 2)} : g ∈ stdGens d ↔ StdGen d g := by
+  unfold stdGens StdGen
+  constructor
+  · intro hg
+    rcases List.mem_append.1 hg with hg | hg
+    · obtain ⟨i, -, rfl⟩ := List.mem_map.1 hg
+      exact Or.inl ⟨i, rfl⟩
+    · obtain ⟨i, -, hi⟩ := List.mem_flatMap.1 hg
+      obtain ⟨j, -, hj⟩ := List.mem_filterMap.1 hi
+      by_cases h : i ≠ j
+      · rw [dif_pos h] at hj
+        exact Or.inr ⟨i, j, h, (Option.some.inj hj).symm.trans (transvPerm_eq h)⟩
+      · rw [dif_neg h] at hj
+        exact absurd hj (by simp)
+  · rintro (⟨i, rfl⟩ | ⟨i, j, h, rfl⟩)
+    · exact List.mem_append_left _ (List.mem_map.2 ⟨i, List.mem_finRange _, rfl⟩)
+    · refine List.mem_append_right _ (List.mem_flatMap.2 ⟨i, List.mem_finRange _,
+        List.mem_filterMap.2 ⟨j, List.mem_finRange _, ?_⟩⟩)
+      rw [dif_pos h, transvPerm_eq]
 
 theorem elemTransv_zero {i j : Fin d} (h : i ≠ j) : elemTransv (ZMod 2) d h 0 = 1 :=
   Equiv.ext fun x => by rw [elemTransv_apply]; simp
@@ -111,28 +149,51 @@ variable {n : ℕ}
 /-- `g` is a product of two transpositions. -/
 def DSwap (g : Perm (Fin n)) : Prop := ∃ a b c e : Fin n, a ≠ b ∧ c ≠ e ∧ g = swap a b * swap c e
 
-/-- All transpositions. -/
-noncomputable def swapGens (n : ℕ) : List (Perm (Fin n)) := by
-  classical exact (Finset.univ.filter fun g : Perm (Fin n) => g.IsSwap).toList
+/-- All transpositions `(a b)`, `a < b` (`n(n-1)/2` elements). -/
+def swapGens (n : ℕ) : List (Perm (Fin n)) :=
+  (List.finRange n).flatMap fun a => ((List.finRange n).filter fun b => decide (a < b)).map (swap a)
 
-/-- All products of two transpositions. -/
-noncomputable def dswapGens (n : ℕ) : List (Perm (Fin n)) := by
-  classical exact (Finset.univ.filter (DSwap (n := n))).toList
+/-- All products of two transpositions (`(n(n-1)/2)²` elements). -/
+def dswapGens (n : ℕ) : List (Perm (Fin n)) :=
+  (swapGens n).flatMap fun s => (swapGens n).map (s * ·)
+
+theorem mem_swapGens {g : Perm (Fin n)} : g ∈ swapGens n ↔ g.IsSwap := by
+  unfold swapGens
+  constructor
+  · intro hg
+    obtain ⟨a, -, ha⟩ := List.mem_flatMap.1 hg
+    obtain ⟨b, hb, rfl⟩ := List.mem_map.1 ha
+    have hab : a < b := by simpa using (List.mem_filter.1 hb).2
+    exact ⟨a, b, ne_of_lt hab, rfl⟩
+  · rintro ⟨a, b, hab, rfl⟩
+    rcases lt_or_gt_of_ne hab with h | h
+    · exact List.mem_flatMap.2 ⟨a, List.mem_finRange _, List.mem_map.2 ⟨b,
+        List.mem_filter.2 ⟨List.mem_finRange _, by simpa using h⟩, rfl⟩⟩
+    · rw [Equiv.swap_comm]
+      exact List.mem_flatMap.2 ⟨b, List.mem_finRange _, List.mem_map.2 ⟨a,
+        List.mem_filter.2 ⟨List.mem_finRange _, by simpa using h⟩, rfl⟩⟩
+
+theorem mem_dswapGens {g : Perm (Fin n)} : g ∈ dswapGens n ↔ DSwap g := by
+  unfold dswapGens DSwap
+  constructor
+  · intro hg
+    obtain ⟨s, hs, ht⟩ := List.mem_flatMap.1 hg
+    obtain ⟨t, ht', rfl⟩ := List.mem_map.1 ht
+    obtain ⟨a, b, hab, rfl⟩ := mem_swapGens.1 hs
+    obtain ⟨c, e, hce, rfl⟩ := mem_swapGens.1 ht'
+    exact ⟨a, b, c, e, hab, hce, rfl⟩
+  · rintro ⟨a, b, c, e, hab, hce, rfl⟩
+    exact List.mem_flatMap.2 ⟨_, mem_swapGens.2 ⟨a, b, hab, rfl⟩,
+      List.mem_map.2 ⟨_, mem_swapGens.2 ⟨c, e, hce, rfl⟩, rfl⟩⟩
 
 theorem closure_swapGens : Subgroup.closure {g | g ∈ swapGens n} = ⊤ := by
-  classical
   rw [← Perm.closure_isSwap]
   congr 1
   ext g
-  unfold swapGens
-  simp
+  exact mem_swapGens
 
 theorem closure_dswapGens : Subgroup.closure {g | g ∈ dswapGens n} = alternatingGroup (Fin n) := by
-  classical
-  have hmem : ∀ g, g ∈ dswapGens n ↔ DSwap g := fun g => by
-    unfold dswapGens
-    rw [Finset.mem_toList, Finset.mem_filter]
-    exact ⟨fun h => h.2, fun h => ⟨Finset.mem_univ _, h⟩⟩
+  have hmem : ∀ g, g ∈ dswapGens n ↔ DSwap g := fun g => mem_dswapGens
   apply le_antisymm
   · rw [Subgroup.closure_le]
     intro g hg
@@ -163,7 +224,7 @@ theorem closure_dswapGens : Subgroup.closure {g | g ∈ dswapGens n} = alternati
       exact (hmem _).2 ⟨a, b, c, e, hab, hce, rfl⟩
 
 /-- Generators of a giant: all transpositions for `S_n`, all products of two for `A_n`. -/
-noncomputable def giantGens (n : ℕ) (isSym : Bool) : List (Perm (Fin n)) :=
+def giantGens (n : ℕ) (isSym : Bool) : List (Perm (Fin n)) :=
   if isSym then swapGens n else dswapGens n
 
 theorem genGroup_giantGens (hn : 2 ≤ n) (G : Subgroup (Perm (Fin n))) (hg : IsGiant G) (b : Bool)
