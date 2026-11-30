@@ -261,3 +261,16 @@ section TowersField
 #guard_msgs in
 #assert_computable GaloisGroups.E2E.TowersField.check13
 end TowersField
+
+-- The geometry recognition (`GaloisGroups/E2E/Geometry`)
+section Geometry
+open GaloisGroups.E2E.Geometry
+#assert_computable recogLocal
+#assert_computable cstarNEB lineSizeB affK projK isPow2 y2Found y2Gens qPartner qGen qGens
+#assert_computable vyB
+#assert_computable affGens foundT passY
+#assert_computable checkG gramB gramN bformC gensSY gensAY
+#assert_computable check2 gens2 perm2 labelOf2 gramM cc coordsY2 complB sizeAt
+#assert_computable recogProg
+#assert_computable transvList gensA gseq gensSA gensAA tlistA
+end Geometry

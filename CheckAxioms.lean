@@ -1323,3 +1323,145 @@ import GaloisGroups
 #print axioms GaloisGroups.E2E.TowersField.thmBSpec_wp8b
 #print axioms GaloisGroups.E2E.TowersField.theoremB_wp8b
 #print axioms GaloisGroups.E2E.TowersField.prop13Spec_wp8b
+
+-- E2E, geometry recognition: Proposition 4.5 (D.10)
+#print axioms GaloisGroups.E2E.Geometry.affine_coords'
+#print axioms GaloisGroups.E2E.Geometry.prop45_affine
+#print axioms GaloisGroups.E2E.Geometry.prop45_almostSimple
+#print axioms GaloisGroups.E2E.Geometry.prop45
+
+-- E2E, geometry recognition: Lemma 4.6 (D.11, D.12)
+#print axioms GaloisGroups.E2E.Geometry.sNum_indep
+#print axioms GaloisGroups.E2E.Geometry.cstar_iff_of
+#print axioms GaloisGroups.E2E.Geometry.cstar_iff_P
+#print axioms GaloisGroups.E2E.Geometry.cstar_iff_L
+#print axioms GaloisGroups.E2E.Geometry.cstar_iff_Y
+#print axioms GaloisGroups.E2E.Geometry.cstar_empty_Y2
+
+-- E2E, geometry recognition: Lemma 4.7 (D.13): von Staudt, coordinates, frames, completeness
+#print axioms GaloisGroups.E2E.Geometry.span_proj
+#print axioms GaloisGroups.E2E.Geometry.vsAdd_std
+#print axioms GaloisGroups.E2E.Geometry.vsMul_std
+#print axioms GaloisGroups.E2E.Geometry.coordWith_std
+#print axioms GaloisGroups.E2E.Geometry.frame_transitive
+#print axioms GaloisGroups.E2E.Geometry.coord_complete
+#print axioms GaloisGroups.E2E.Geometry.dim_eq
+
+-- E2E, geometry recognition: Field transport; Proposition 4.8, case (P) (D.15)
+#print axioms GaloisGroups.E2E.Geometry.tr_pmap_PSL
+#print axioms GaloisGroups.E2E.Geometry.tr_pmap_PGammaL
+#print axioms GaloisGroups.E2E.Geometry.tr_projPerm_PSL
+#print axioms GaloisGroups.E2E.Geometry.isLineIso_P
+#print axioms GaloisGroups.E2E.Geometry.coordMap_eq
+#print axioms GaloisGroups.E2E.Geometry.recognizeP
+#print axioms GaloisGroups.E2E.Geometry.recognizeP_le
+#print axioms GaloisGroups.E2E.Geometry.exists_tableIso
+#print axioms GaloisGroups.E2E.Geometry.recogP_correct
+
+-- E2E, geometry recognition: Lemma 4.7, affine case; Proposition 4.8, case (L) (D.16); the combined recognition
+#print axioms GaloisGroups.E2E.Geometry.spanL_aff
+#print axioms GaloisGroups.E2E.Geometry.parTo_iff
+#print axioms GaloisGroups.E2E.Geometry.isLineIso_psiHat
+#print axioms GaloisGroups.E2E.Geometry.affMap_eq
+#print axioms GaloisGroups.E2E.Geometry.tr_vmap_ASL
+#print axioms GaloisGroups.E2E.Geometry.tr_ASL_of_AGL
+#print axioms GaloisGroups.E2E.Geometry.exists_affFrame
+#print axioms GaloisGroups.E2E.Geometry.recogL_correct
+#print axioms GaloisGroups.E2E.Geometry.vy_proj
+#print axioms GaloisGroups.E2E.Geometry.not_vy_aff
+#print axioms GaloisGroups.E2E.Geometry.recog_P
+#print axioms GaloisGroups.E2E.Geometry.recog_L
+#print axioms GaloisGroups.E2E.Geometry.recog_le_P
+#print axioms GaloisGroups.E2E.Geometry.recog_le_L
+
+-- E2E, geometry recognition: The quotient A/S in the families (P) and (L) (form of RecognitionSpec')
+#print axioms GaloisGroups.E2E.Geometry.goodPair_tr
+#print axioms GaloisGroups.E2E.Geometry.normal_of_le
+#print axioms GaloisGroups.E2E.Geometry.goodPair_PSL
+#print axioms GaloisGroups.E2E.Geometry.recog_good_P
+#print axioms GaloisGroups.E2E.Geometry.recog_good_L
+
+-- E2E, geometry recognition: Proposition 4.8, family (Y), q ≥ 3 (D.16); the recognition for (P), (L), (Y)
+#print axioms GaloisGroups.E2E.Geometry.bilin_prop
+#print axioms GaloisGroups.E2E.Geometry.tr_lin_Sp
+#print axioms GaloisGroups.E2E.Geometry.tr_affine_conj
+#print axioms GaloisGroups.E2E.Geometry.tr_vmap_ASp
+#print axioms GaloisGroups.E2E.Geometry.orth_eq_of_inv
+#print axioms GaloisGroups.E2E.Geometry.prop_of_inv
+#print axioms GaloisGroups.E2E.Geometry.orthInv_of_le
+#print axioms GaloisGroups.E2E.Geometry.no_form_L
+#print axioms GaloisGroups.E2E.Geometry.recogAff_L
+#print axioms GaloisGroups.E2E.Geometry.recogAff_Y
+#print axioms GaloisGroups.E2E.Geometry.recogPLY_P
+#print axioms GaloisGroups.E2E.Geometry.recogPLY_L
+#print axioms GaloisGroups.E2E.Geometry.recogPLY_Y
+#print axioms GaloisGroups.E2E.Geometry.recogPLY_le_Y
+
+-- E2E, geometry recognition: WP-5 stand-ins derived from WP-0's Contracts
+#print axioms GaloisGroups.E2E.Geometry.pGammaL2OrderBound_of_contract
+#print axioms GaloisGroups.E2E.Geometry.exists_galoisField
+#print axioms GaloisGroups.E2E.Geometry.slTransIndepPairs_of_contract
+#print axioms GaloisGroups.E2E.Geometry.pslTransNoncollinear_of_contract
+
+-- E2E, geometry recognition: WP-5 results replacing the stand-ins
+#print axioms GaloisGroups.E2E.Geometry.gammaLOrderBound
+#print axioms GaloisGroups.E2E.Geometry.pGammaL2OrderBound
+#print axioms GaloisGroups.E2E.Geometry.hyperplanePointIso
+#print axioms GaloisGroups.E2E.Geometry.slTransIndepPairs
+#print axioms GaloisGroups.E2E.Geometry.pslTransNoncollinear
+#print axioms GaloisGroups.E2E.Geometry.spTransPairs_of_witt
+
+-- E2E, geometry recognition: Quotient in (Y)
+#print axioms GaloisGroups.E2E.Geometry.goodPair_affine
+#print axioms GaloisGroups.E2E.Geometry.goodPair_ASp
+#print axioms GaloisGroups.E2E.Geometry.recogPLY_good_Y
+
+-- E2E, geometry recognition: Family (Q) and (Y) with q = 2
+#print axioms GaloisGroups.E2E.Geometry.exists_two
+#print axioms GaloisGroups.E2E.Geometry.zeroSum_affine
+#print axioms GaloisGroups.E2E.Geometry.mem_Sp2dOmega_of_blocks
+#print axioms GaloisGroups.E2E.Geometry.witt_pair
+#print axioms GaloisGroups.E2E.Geometry.cstar_empty_Q
+#print axioms GaloisGroups.E2E.Geometry.compSets_iff
+#print axioms GaloisGroups.E2E.Geometry.mem_AGL_of_planes
+#print axioms GaloisGroups.E2E.Geometry.recogY2_correct
+#print axioms GaloisGroups.E2E.Geometry.recogQ_correct
+
+-- E2E, geometry recognition: The computable layer: affine branch (L), (Y) with q >= 3, (Y) with q = 2, dispatcher, program
+#print axioms GaloisGroups.E2E.Geometry.compP_correct
+#print axioms GaloisGroups.E2E.Geometry.compL_correct
+#print axioms GaloisGroups.E2E.Geometry.even_finrank
+#print axioms GaloisGroups.E2E.Geometry.sseq_partial
+#print axioms GaloisGroups.E2E.Geometry.sseq_li
+#print axioms GaloisGroups.E2E.Geometry.zr_spec
+#print axioms GaloisGroups.E2E.Geometry.exists_coordPack
+#print axioms GaloisGroups.E2E.Geometry.gramB_spec
+#print axioms GaloisGroups.E2E.Geometry.checkG_complete
+#print axioms GaloisGroups.E2E.Geometry.compY_sound
+#print axioms GaloisGroups.E2E.Geometry.compY_complete
+#print axioms GaloisGroups.E2E.Geometry.compY_correct
+#print axioms GaloisGroups.E2E.Geometry.compL_reject
+#print axioms GaloisGroups.E2E.Geometry.compAff_L
+#print axioms GaloisGroups.E2E.Geometry.genGroup_gensSY
+#print axioms GaloisGroups.E2E.Geometry.genGroup_gensAY
+#print axioms GaloisGroups.E2E.Geometry.GammaSp_eq_closure
+#print axioms GaloisGroups.E2E.Geometry.complB_iff
+#print axioms GaloisGroups.E2E.Geometry.exists_coordPack2
+#print axioms GaloisGroups.E2E.Geometry.genGroup_gens2
+#print axioms GaloisGroups.E2E.Geometry.comp2_sound
+#print axioms GaloisGroups.E2E.Geometry.comp2_complete
+#print axioms GaloisGroups.E2E.Geometry.vyB_iff
+#print axioms GaloisGroups.E2E.Geometry.lineSizeB_eq
+#print axioms GaloisGroups.E2E.Geometry.recogLocal_L
+#print axioms GaloisGroups.E2E.Geometry.recogLocal_P
+#print axioms GaloisGroups.E2E.Geometry.recogLocal_Y3
+#print axioms GaloisGroups.E2E.Geometry.recogLocal_Y2
+#print axioms GaloisGroups.E2E.Geometry.recogLocal_Q
+#print axioms GaloisGroups.E2E.Geometry.classify
+#print axioms GaloisGroups.E2E.Geometry.recogProg_correct
+#print axioms GaloisGroups.E2E.Geometry.exists_three
+#print axioms GaloisGroups.E2E.Geometry.omegaZ_transv
+#print axioms GaloisGroups.E2E.Geometry.isComplG_iff_sum
+#print axioms GaloisGroups.E2E.Geometry.sympPerms_le_closure
+#print axioms GaloisGroups.E2E.Geometry.qPartner_eq
+#print axioms GaloisGroups.E2E.Geometry.qGens_generate

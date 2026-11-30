@@ -154,6 +154,7 @@ quadratic towers of Section 6 are in place.
 | [`E2E/Classical/QuadForms.lean`](GaloisGroups/E2E/Classical/QuadForms.lean), [`QuadFormsAction.lean`](GaloisGroups/E2E/Classical/QuadFormsAction.lean) | Proposition 4.8 (Q) | the forms polarizing to `B` are `Q₀ + λ_v`; `card_omegaPlus`, `card_omegaMinus`: `|Ω^±| = 2^{d−1}(2^d ± 1)`; `omegaAct_injective`: `Sp_{2d}(2)` acts faithfully on `Ω^ε` for `d ≥ 2` |
 | [`E2E/Classical/Hyperplanes.lean`](GaloisGroups/E2E/Classical/Hyperplanes.lean) | Proposition 4.5 | `hyperplane_action_iso`: the actions of `PSL` and `PΓL` on hyperplanes and on points are isomorphic |
 | [`E2E/Classical/ContractsWP5.lean`](GaloisGroups/E2E/Classical/ContractsWP5.lean) | §4 | the contracts `ClassicalOrders`, `ClassicalTransitivity`, `OuterQuotientSpec`, `ElementOrderBound`, `QuadFormFacts` |
+| [`E2E/Geometry/`](GaloisGroups/E2E/Geometry) (116 files) | Proposition 4.5, Lemmas 4.6, 4.7, Proposition 4.8 | the geometry-recovery branch: `prop45`; Lemma 4.7 with the von Staudt coordinates, frames and completeness, also in the affine case; Proposition 4.8 in the families (P) and (L) with the quotient `A/S`; the recognition programs `recogLocal` and `recogProg` with `recogProg_correct`, in the form of `RecognitionSpec'` |
 | [`E2E/Three/Prop41.lean`](GaloisGroups/E2E/Three/Prop41.lean), [`Hering.lean`](GaloisGroups/E2E/Three/Hering.lean), [`Affine.lean`](GaloisGroups/E2E/Three/Affine.lean) | Proposition 4.1 | `prop41`: a 3-transitive non-giant group of degree `n > 24` is `AGL_d(2)` or satisfies `PSL_2(q) ≤ G ≤ PΓL_2(q)` with `|G| ≤ n⁴`, under Burnside's theorem, `HeringEven` and the list of 3-transitive almost simple groups |
 | [`E2E/Three/AffineFull.lean`](GaloisGroups/E2E/Three/AffineFull.lean) | Theorem A3 | `affineThreeTransitiveIsFull_of_five_le`: the hypothesis `AffineThreeTransitiveIsFull V` of `A3Correct.lean` holds for `dim V ≥ 5`; the odd element of `PGL_2(q)` is an involution fixing two points (`exists_odd_of_sharp`) |
 | [`E2E/Three/AlgA3.lean`](GaloisGroups/E2E/Three/AlgA3.lean), [`Checks.lean`](GaloisGroups/E2E/Three/Checks.lean), [`Steps.lean`](GaloisGroups/E2E/Three/Steps.lean) | Algorithm 4.3 | `algA3`: Algorithm 4.3 as a program with oracle queries; `algA3_correct`: it returns generators of `G` on every input |
@@ -214,7 +215,7 @@ lake env lean CheckComputable.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 1174 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 1292 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom. `CheckComputable.lean` runs `#assert_computable` on the algorithms of the end-to-end development, and CI fails if one of them is not compiled code.
 
 ## License
