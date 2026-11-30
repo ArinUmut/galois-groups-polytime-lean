@@ -92,7 +92,8 @@ The directory `GaloisGroups/E2E/` is the end-to-end development. Its aim is a pr
 of the paper in which only the cited literature is assumed; each cited result is a hypothesis (`Prop`)
 whose docstring names the source. The labelled Galois groups, the precision argument, Section 3
 with the correctness of the Cameron branch, the classical groups of Section 4, Theorem A3 with its
-algorithm and cost, and the quadratic towers of Section 6 are in place.
+algorithm and cost, the number theory (Frobenius elements, Proposition 4.9, the mathematics of
+Proposition 1.2, Theorem C2) and the quadratic towers of Section 6 are in place.
 
 | File | Paper | Main results |
 |---|---|---|
@@ -135,6 +136,12 @@ algorithm and cost, and the quadratic towers of Section 6 are in place.
 | [`E2E/Towers/ShaWr.lean`](GaloisGroups/E2E/Towers/ShaWr.lean) | Theorem 6.4 (1) | `sha_W`: `Ш_cyc(W_r) = 0`, under `AdemMilgramDetection` and `KunnethDetection` |
 | [`E2E/Towers/ShaQ8.lean`](GaloisGroups/E2E/Towers/ShaQ8.lean) | Theorem 6.4 (2) | `sha_Q8`: `Ш_cyc(Q_8) = H²(Q_8, 𝔽₂)`, without cohomological input |
 | [`E2E/Towers/LiBound.lean`](GaloisGroups/E2E/Towers/LiBound.lean), [`PrimeCert.lean`](GaloisGroups/E2E/Towers/PrimeCert.lean) | Theorem C2 (3) | `certC2_exists`: a prime `q ∤ D`, `q ≤ (δ⁻¹ p log D)^{C/δ}`, with `2 ≤ fix(Frob_q) ≤ p − 1`, under `FSWComponents` and `DiscComponents` |
+| [`E2E/NumberTheory/FrobCycle.lean`](GaloisGroups/E2E/NumberTheory/FrobCycle.lean), [`FrobLab.lean`](GaloisGroups/E2E/NumberTheory/FrobLab.lean), [`Dedekind.lean`](GaloisGroups/E2E/NumberTheory/Dedekind.lean), [`Reduction.lean`](GaloisGroups/E2E/NumberTheory/Reduction.lean), [`Unramified.lean`](GaloisGroups/E2E/NumberTheory/Unramified.lean) | §2, §4.2 | `frobCycleType`: for `p ∤ disc f` a Frobenius label exists in the labelled Galois group, and its cycle type is the multiset of degrees of the irreducible factors of `f mod p`; reduction modulo a prime is a bijection on the roots |
+| [`E2E/NumberTheory/ChebConseq.lean`](GaloisGroups/E2E/NumberTheory/ChebConseq.lean), [`ScanQuot.lean`](GaloisGroups/E2E/NumberTheory/ScanQuot.lean), [`ScanBound.lean`](GaloisGroups/E2E/NumberTheory/ScanBound.lean), [`DiscBound.lean`](GaloisGroups/E2E/NumberTheory/DiscBound.lean) | Lemma 2.11, Proposition 4.9 | `serre_bound_poly`; `chebScanQuot`: under QRH, every element of `G/N` is a Frobenius class at a prime `p ≤ K(m+n+s+2)^{K/δ}`, `m = |G/N|` |
+| [`E2E/NumberTheory/Readings.lean`](GaloisGroups/E2E/NumberTheory/Readings.lean), [`HenselLabels.lean`](GaloisGroups/E2E/NumberTheory/HenselLabels.lean) | Proposition 4.9 | the Frobenius readings modulo `p`, the final formula `G = ⟨ν⁻¹(C_m) ∩ A₁, σ₀⟩`; `p`-adic labels by Hensel lifting |
+| [`E2E/NumberTheory/PrimeDegreeCert.lean`](GaloisGroups/E2E/NumberTheory/PrimeDegreeCert.lean), [`C2Bridge.lean`](GaloisGroups/E2E/NumberTheory/C2Bridge.lean), [`C2Final.lean`](GaloisGroups/E2E/NumberTheory/C2Final.lean) | Theorem C2 | `galois_not_solvable_of_certificate` (C2 (1), (2)); `certC2_of_literature`, `c2SpecDelta`: C2 (3) from QRH and the analytic literature |
+| [`E2E/NumberTheory/E3Primes.lean`](GaloisGroups/E2E/NumberTheory/E3Primes.lean), [`Quintic.lean`](GaloisGroups/E2E/NumberTheory/Quintic.lean), [`Eisenstein.lean`](GaloisGroups/E2E/NumberTheory/Eisenstein.lean), [`Distinct.lean`](GaloisGroups/E2E/NumberTheory/Distinct.lean), `Prop12*.lean` | Proposition 1.2 | `e3_primes` (E.3), `exists_quintic_symm` (E.4, a CRT quintic with group `S₅`), `exists_inertia_moves_root` (E.8: inertia moves a root of an Eisenstein polynomial), `isPrimitiveGal_of_blocks`; `prop12_math_full`: under QRH, a monic `f ∈ ℤ[X]` of degree `5^k` with primitive Galois group exists |
+| [`E2E/NumberTheory/ConductorDisc.lean`](GaloisGroups/E2E/NumberTheory/ConductorDisc.lean) | Proposition 1.2, E.3 | `exponent_dvd_discr`: `disc(minpoly γ)` lies in the conductor of `ℤ[γ]` |
 | [`E2E/Classical/Orders.lean`](GaloisGroups/E2E/Classical/Orders.lean) | §4 | `card_GLV`, `card_SLV_mul`, `card_GammaL`, `card_GammaSp_le`; `classicalOrders_proof`: the orders and indices of the classical groups used in Propositions 4.1, 4.5 and 4.8 |
 | [`E2E/Classical/Transitivity.lean`](GaloisGroups/E2E/Classical/Transitivity.lean) | Lemma 4.6 | `PSL_transitive_noncollinear_triples` (`d ≥ 3`), `SL_transitive_independent_pairs` (`a ≥ 3`), `Sp_orbits_pairs` (under `WittSymplectic`) |
 | [`E2E/Classical/Counting.lean`](GaloisGroups/E2E/Classical/Counting.lean) | Lemma 4.6 (Y) | `card_fiber_B`: `#{z : B(u, z − x) = c} = q^{n−1}` for nondegenerate `B` and `u ≠ 0` |
@@ -202,7 +209,7 @@ lake env lean CheckAxioms.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 710 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 884 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
 
 ## License
