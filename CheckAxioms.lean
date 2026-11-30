@@ -791,3 +791,66 @@ import GaloisGroups
 #print axioms GaloisGroups.orbitGraph_eq_gammaJ
 #print axioms GaloisGroups.cameronProg_complete
 #print axioms GaloisGroups.cameronBranchCorrect
+
+-- E2E, cost model: SLP.lean
+#print axioms GaloisGroups.E2E.SLPGate.eval_map
+#print axioms GaloisGroups.E2E.SLP.values_map
+#print axioms GaloisGroups.E2E.SLP.eval_map
+#print axioms GaloisGroups.E2E.SLP.eval_relabel
+#print axioms GaloisGroups.E2E.SLP.aeval_toMvPolynomial
+#print axioms GaloisGroups.E2E.SLP.eval_toMvPolynomial
+#print axioms GaloisGroups.E2E.SLP.toMvPolynomial_relabel
+#print axioms GaloisGroups.E2E.abs_roundGrid_sub
+#print axioms GaloisGroups.E2E.norm_toC_roundC_sub
+#print axioms GaloisGroups.E2E.norm_mul_sub_mul_le
+#print axioms GaloisGroups.E2E.SLP.gate_err
+#print axioms GaloisGroups.E2E.SLP.scan_err
+#print axioms GaloisGroups.E2E.SLP.norm_evalApprox_sub_eval_le
+#print axioms GaloisGroups.E2E.SLP.abs_le_two_pow_bitLen
+#print axioms GaloisGroups.E2E.SLP.scan_mag
+#print axioms GaloisGroups.E2E.SLP.norm_values_le
+#print axioms GaloisGroups.E2E.SLP.norm_evalApprox_sub_eval_le_of_size
+#print axioms GaloisGroups.E2E.SLP.scan_mag_deg
+#print axioms GaloisGroups.E2E.SLP.norm_values_le_deg
+#print axioms GaloisGroups.E2E.SLP.norm_evalApprox_sub_eval_le_of_deg
+#print axioms GaloisGroups.E2E.SLP.den_roundGrid_dvd
+#print axioms GaloisGroups.E2E.SLP.den_dvd_of_mem_approxValues
+
+-- E2E, cost model: Contracts2.lean
+#print axioms GaloisGroups.E2E.slpVal_eq_exprVal
+#print axioms GaloisGroups.E2E.slpVal_relabel
+#print axioms GaloisGroups.E2E.slpVal_relabel_eq_exprVal_rename
+#print axioms GaloisGroups.E2E.genGroup_eq_and_card_of_elements
+#print axioms GaloisGroups.E2E.run_landauCap_of_le
+#print axioms GaloisGroups.E2E.cost_landauCap_le
+#print axioms GaloisGroups.E2E.stabOrbitsSpec_of
+#print axioms GaloisGroups.E2E.resolventOrbitsSpec_of
+#print axioms GaloisGroups.E2E.resolventTupleOrbitsSpec_of
+#print axioms GaloisGroups.E2E.giantTestSpec_of
+#print axioms GaloisGroups.E2E.giantTestRelSpec_of
+#print axioms GaloisGroups.E2E.symPolySpec_of
+#print axioms GaloisGroups.E2E.matchLabelSpec_of
+#print axioms GaloisGroups.E2E.landauLabSpec_of
+#print axioms GaloisGroups.E2E.landauLabRelSpec_of
+#print axioms GaloisGroups.E2E.primitivityTestSpec_of
+#print axioms GaloisGroups.E2E.cameronBranchSpec_of
+#print axioms GaloisGroups.E2E.a3BranchSpec_of
+#print axioms GaloisGroups.E2E.recognitionSpec'_of
+#print axioms GaloisGroups.E2E.outerSpec_of
+#print axioms GaloisGroups.E2E.thmBSpec_of
+
+-- E2E, cost model: Statements2.lean
+#print axioms GaloisGroups.E2E.isTheoremAAlg_of
+#print axioms GaloisGroups.E2E.theoremA_of
+#print axioms GaloisGroups.E2E.primitiveAlgorithmSized_of
+#print axioms GaloisGroups.E2E.theorem11_of
+#print axioms GaloisGroups.E2E.theoremA3_of
+#print axioms GaloisGroups.E2E.theoremA4_of
+#print axioms GaloisGroups.E2E.prop12_of
+#print axioms GaloisGroups.E2E.prop13_of
+#print axioms GaloisGroups.E2E.theoremB_of
+#print axioms GaloisGroups.E2E.PaperAlgorithms.statements
+
+-- E2E, cost model: computable definitions of the package
+
+-- E2E, cost model: the approximate evaluation runs: `X_0^2 - 2` at `1.4142` with precision `2^{-20}`

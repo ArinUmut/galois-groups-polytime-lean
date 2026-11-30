@@ -163,6 +163,11 @@ The interface in `GaloisGroups/E2E/Interface/` fixes the common definitions and 
 | [`Contracts.lean`](GaloisGroups/E2E/Interface/Contracts.lean) | the statements that one part of the development provides to another |
 | [`Statements.lean`](GaloisGroups/E2E/Interface/Statements.lean) | the final statements `TheoremA`, `Theorem11`, `TheoremA3`, `TheoremA4`, `Prop12`, `Prop13`, `Theorem64`, `TheoremB`, `TheoremC2` |
 | [`Sanity.lean`](GaloisGroups/E2E/Interface/Sanity.lean) | checks of the definitions on small cases, e.g. `card_PSL_F2_three` (`PSL_3(2)` has 168 elements) and `card_kset_five_two` |
+| [`Computable.lean`](GaloisGroups/E2E/Interface/Computable.lean), [`ComputableTest.lean`](GaloisGroups/E2E/Interface/ComputableTest.lean) | `#assert_computable`: fails unless a definition is compiled code, so that every algorithm of the development is a genuine algorithm; tests with choice, classical `if`, `noncomputable section` and overrides |
+| [`SLP.lean`](GaloisGroups/E2E/Interface/SLP.lean) | straight-line programs over `ℤ` with size, depth and degree; evaluation in commutative rings; a computable rounded evaluation in `ℚ × ℚ` with an explicit error bound |
+| [`Contracts2.lean`](GaloisGroups/E2E/Interface/Contracts2.lean), [`Statements2.lean`](GaloisGroups/E2E/Interface/Statements2.lean) | the contracts and final statements as predicates on named programs, with expressions sized as straight-line programs |
+
+Running times are stated in the oracle model: oracle calls and loop steps are counted, every program is checked to be computable with `#assert_computable`, and each program lists its uncharged local steps in its docstring.
 
 ### Hypotheses
 
@@ -197,7 +202,7 @@ lake env lean CheckAxioms.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 657 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 710 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
 
 ## License

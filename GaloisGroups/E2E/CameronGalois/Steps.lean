@@ -1,5 +1,6 @@
 import Mathlib
 import GaloisGroups.E2E.Interface.Contracts
+import GaloisGroups.E2E.Interface.Contracts2
 
 /-!
 # Step specifications used by Algorithm 3.7 (requests for WP-1 contracts)
@@ -27,12 +28,6 @@ namespace GaloisGroups.E2E
 open Polynomial Equiv
 
 noncomputable section
-
-/-- Approximations `b` label the values `v` (`b_i` strictly closer to `v_i` than to every other
-`v_j`), as in `LabelledBy`. -/
-def ApproxLabels {N : ℕ} (b : List (ℚ × ℚ)) (v : Fin N → ℂ) : Prop :=
-  b.length = N ∧ ∀ i j : Fin N, i ≠ j →
-    ‖toC (b.getD i (0, 0)) - v i‖ < ‖toC (b.getD i (0, 0)) - v j‖
 
 /-- **Labelled resolvents** (B.6–B.8, Lemma 2.5; request to WP-1). For integral expressions
 `E_0, …, E_{N-1}` in the labelled roots of `f` whose multiset of values is `G`-stable: the program

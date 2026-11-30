@@ -124,3 +124,8 @@ import GaloisGroups.E2E.CameronGalois.Orbitals
 import GaloisGroups.E2E.CameronGalois.BranchProg
 import GaloisGroups.E2E.CameronGalois.BranchComplete
 import GaloisGroups.E2E.CameronGalois.Main
+import GaloisGroups.E2E.Interface.Computable
+import GaloisGroups.E2E.Interface.ComputableTest
+import GaloisGroups.E2E.Interface.SLP
+import GaloisGroups.E2E.Interface.Contracts2
+import GaloisGroups.E2E.Interface.Statements2
