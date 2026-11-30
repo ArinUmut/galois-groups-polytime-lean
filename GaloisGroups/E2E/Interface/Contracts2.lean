@@ -16,15 +16,14 @@ every such contract at cost `0`. The revision follows the computability audit of
 * a branch program that calls subroutines takes them as parameters (as `algA3` does), and its
   contract assumes `IsXAlg` of the parameters.
 
-Answer sizes. `Level0Spec O` bounds the cost of each query by the size of the query, but no
-specification bounds the size of an answer, and later queries are built from answers (approximating
-the roots of a factor returned by `factorQ`, of the field `μM` returned by Landau). So the cost
-clauses are stated under the additional hypothesis `AnsSizeBound O` (answers of size polynomial in
-the query; the cited subroutines write at most as many symbols as their running time), and the
-correctness clauses under `Level0Spec O` alone:
-`∀ O, Level0Spec O → correct ∧ (AnsSizeBound O → ∃ K, cost ≤ …)`. With `SizeHyp`
-(`Level0Spec O → AnsSizeBound O` for all `O`) each predicate gives the contract of `Contracts.lean`
-(`xSpec_of`), which checks that the correctness and cost clauses are those of `Contracts.lean`.
+Answer sizes. Later queries are built from answers (approximating the roots of a factor returned by
+`factorQ`, of the field `μM` returned by Landau), so cost bounds need a bound on the sizes of the
+answers, `AnsSizeBound O` (answers of size polynomial in the query; the cited subroutines write at
+most as many symbols as their running time). It is the field `ansBound` of `Level0Spec`
+(`E2E.Interface.Oracles`). The predicates below keep the premise `AnsSizeBound O` in their cost
+clauses, `∀ O, Level0Spec O → correct ∧ (AnsSizeBound O → ∃ K, cost ≤ …)`, and `sizeHyp`
+discharges it; each predicate gives the contract of `Contracts.lean` (`xSpec_of`), which checks
+that the correctness and cost clauses are those of `Contracts.lean`.
 
 Expressions given by straight-line programs are measured by `size + deg` (`SLP.size`,
 `SLP.deg`): the size alone does not bound the values (`n` squarings give `2^{2^n}`), the degree does
@@ -36,8 +35,8 @@ A program that depends on a constant of the literature (the Chebotarev bound und
 
 Contents.
 
-* Answer sizes: `landauOutSize`, `ansSize`, `AnsSizeBound` (the definitions of WP-1b's
-  `CostLib.lean`), `SizeHyp`.
+* Answer sizes: `SizeHyp` and its proof `sizeHyp` (`landauOutSize`, `ansSize`, `AnsSizeBound` are
+  in `E2E.Interface.Oracles`).
 * Straight-line expressions: `slpVal`, `slpMeasure`, `slpVal_eq_exprVal`, `slpVal_relabel`,
   `slpVal_relabel_eq_exprVal_rename`.
 * `IsSymPolySLPAlg` (`SymPolySpec` with expressions given as SLPs, output size and cost polynomial in
@@ -63,36 +62,11 @@ noncomputable section
 
 /-! ### Answer sizes -/
 
-/-- Size of a Landau output. -/
-def landauOutSize (out : LandauOut) : ℕ :=
-  polySize out.μM + listSize out.embK + (out.roots.map listSize).sum +
-    permListSize out.roots.length out.perms
-
-/-- Size of an oracle answer. -/
-def ansSize : (q : Query) → q.Ans → ℕ
-  | .approxRoots _ _, a => approxListSize a
-  | .factorQ _, l => ((l : List ℤ[X]).map polySize).sum + 1
-  | .factorNF _ _, l => ((l : List NFPoly).map NFPoly.size).sum + 1
-  | .landau _ _ _, o => match (o : Option LandauOut) with
-    | none => 1
-    | some out => landauOutSize out
-  | .subfieldChain _, l => ((l : List (List ℚ)).map listSize).sum + 1
-  | .cartesianFactor _, _ => 1
-  | .finiteField _ _, g => polySize (g : ℤ[X])
-  | .ffRoots _ _ _, l => ((l : List ℤ[X]).map polySize).sum + 1
-  | .factorRefine _, l => ((l : List ℕ).map fun a => Nat.size a + 1).sum + 1
-  | .prim _, _ => 1
-
-/-- **Answer sizes.** Every answer has size at most `K (size q + 2)^K`. A subroutine running in
-time `T` writes at most `T` symbols, so the running times cited for `Level0Spec` bound the answer
-sizes; it is a separate hypothesis because `Level0Spec` bounds the cost of a query, not the size of
-its answer. -/
-def AnsSizeBound (O : GOracle) : Prop :=
-  ∃ K : ℕ, ∀ q : Query, ansSize q (O.ans q) ≤ K * (q.size + 2) ^ K
-
-/-- Every oracle meeting `Level0Spec` has answers of polynomial size. Used only to compare the
-revised predicates with the contracts of `Contracts.lean`. -/
+/-- Every oracle meeting `Level0Spec` has answers of polynomial size. -/
 def SizeHyp : Prop := ∀ O : GOracle, Level0Spec O → AnsSizeBound O
+
+/-- `SizeHyp` holds: the answer-size bound is the field `ansBound` of `Level0Spec`. -/
+theorem sizeHyp : SizeHyp := fun _ hO => hO.ansBound
 
 /-! ### Straight-line expressions in the labelled roots -/
 

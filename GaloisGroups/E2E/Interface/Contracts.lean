@@ -32,7 +32,11 @@ Contracts by providing package:
 * WP-5 (classical groups): `ClassicalOrders`, `SpOrder`, `ClassicalTransitivity`,
   `OuterQuotientSpec`, `ElementOrderBound`, `QuadFormFacts`.
 * WP-6 (recognition): `RecognitionSpec'` (with `Prop45Hyp`).
-* WP-7 (number theory): `FrobCycleType`, `ChebScan`, `OuterSpec`, `Prop12Spec`, `C2Spec`.
+* WP-7 (number theory): `FrobCycleType`, `OuterSpec`, `Prop12Spec`, `C2Spec`, `C2SpecQRH`. (The
+  prime scan B.32 is WP-7's `chebScanQuot`, in the quotient form that the paper uses; the earlier
+  contract `ChebScan`, which asked for a Frobenius prime of polynomial size for every element of
+  `G`, is removed: for `G = S_n` and the identity it asks for a completely split prime below
+  `poly(n, s)`, which [FSW26] does not give.)
 * WP-8 (towers, Theorem B, cohomology, Proposition 1.3): `ShaCycSpec`, `ThmBSpec`, `Prop13Spec`.
 -/
 
@@ -69,9 +73,6 @@ theorem LabelledBy.unique {F : Type*} [Field F] [Algebra F ℂ] {m : ℕ} {p : F
   rw [hj] at h1
   rw [hk] at h2
   exact lt_asymm h1 h2
-
-/-- Size of a list of approximations. -/
-def approxListSize (a : List (ℚ × ℚ)) : ℕ := (a.map approxSize).sum + 1
 
 /-- Input size of a program on `f` with root approximations `a`. -/
 def inSize (f : ℤ[X]) (a : List (ℚ × ℚ)) : ℕ := polySize f + approxListSize a
@@ -372,15 +373,6 @@ def FrobCycleType : Prop :=
           (UniqueFactorizationMonoid.normalizedFactors (f.map (Int.castRingHom (ZMod p)))).map
             natDegree
 
-/-- (B.32) Under `QRH δ` and the analytic literature, every element of `G` is conjugate in `G` to a
-Frobenius element at a prime `p ∤ disc f` with `p ≤ K (n + s + 2)^{K/δ}`. -/
-def ChebScan : Prop :=
-  ∀ δ : ℝ, 0 < δ → δ ≤ 1 / 2 → QRH δ → AnalyticLiterature →
-    ∃ K : ℕ, ∀ (f : ℤ[X]) (ℓ : Labelling f), f.Monic → Irreducible f →
-      ∀ π ∈ GalLab f ℓ, ∃ p : ℕ, p.Prime ∧ ¬ (p : ℤ) ∣ f.discr ∧
-        (p : ℝ) ≤ K * ((f.natDegree + polySize f + 2 : ℕ) : ℝ) ^ ((K : ℝ) / δ) ∧
-        ∃ τ ∈ GalLab f ℓ, IsFrobLab ℓ p (τ * π * τ⁻¹)
-
 /-- The output of the twisted branch of Theorem A4 (Proposition 4.9): generators, and residue labels
 `r_i ∈ 𝔽_{p_0}[x]/(m)` given by representatives in `ℤ[X]`. -/
 structure OuterOut (n : ℕ) where
@@ -433,6 +425,20 @@ def rootCountMod (f : ℤ[X]) (q : ℕ) [Fact q.Prime] : ℕ :=
 `q ∤ disc f` with `2 ≤ #{roots of f in 𝔽_q} ≤ p - 1` and `q ≤ (δ^{-1} p log|disc f|)^{C/δ}`. -/
 def C2Spec : Prop :=
   ∃ C : ℝ, ∀ δ : ℝ, 0 < δ → δ ≤ 1 / 2 → QRH δ → AnalyticLiterature →
+    ∀ (f : ℤ[X]) (ℓ : Labelling f), f.Monic → Irreducible f → f.natDegree.Prime →
+      ¬ Group.IsSolvable (GalLab f ℓ) →
+        ∃ (q : ℕ) (_ : Fact q.Prime), ¬ (q : ℤ) ∣ f.discr ∧ 2 ≤ rootCountMod f q ∧
+          rootCountMod f q ≤ f.natDegree - 1 ∧
+          (q : ℝ) ≤ (δ⁻¹ * f.natDegree * Real.log |(f.discr : ℝ)|) ^ (C / δ)
+
+/-- (Theorem C2 (3), with the exponent constant `C` chosen after `δ`) Under QRH, if `G` is not
+solvable (prime degree `p`), there is a certificate `q ∤ disc f` with
+`2 ≤ #{roots of f in 𝔽_q} ≤ p - 1` and `q ≤ (δ^{-1} p log|disc f|)^{C/δ}`. `FSWChebotarev δ` gives
+the constant of [FSW26] (a) after `δ`, and `C` grows with that constant, so `C` is quantified after
+`δ` here; `C2Spec` (with `C` before `δ`) follows when the constant of [FSW26] (a) is absolute
+(WP-7's `c2Spec_of_uniform`). -/
+def C2SpecQRH : Prop :=
+  ∀ δ : ℝ, 0 < δ → δ ≤ 1 / 2 → QRH δ → AnalyticLiterature → ∃ C : ℝ,
     ∀ (f : ℤ[X]) (ℓ : Labelling f), f.Monic → Irreducible f → f.natDegree.Prime →
       ¬ Group.IsSolvable (GalLab f ℓ) →
         ∃ (q : ℕ) (_ : Fact q.Prime), ¬ (q : ℤ) ∣ f.discr ∧ 2 ≤ rootCountMod f q ∧

@@ -176,6 +176,47 @@ def HeringTheorem : Prop :=
             Nat.card G₀ ≤ (2 ^ f) ^ 6 * ((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1) * (2 ^ f - 1) * f) ∨
           p ^ m ≤ 3481
 
+/-- **Hering's theorem, characteristic 2** [Her74, Her85], see [Lie87, Appendix 1] and
+[Cam99, Appendix 1] (CFSG). Let `G₀ ≤ GL_m(2)` be transitive on the nonzero vectors of `V = 𝔽₂^m`.
+Then for some `q = 2^f` and `a` with `fa = m` and an `𝔽_q`-structure `ι : V ≃+ 𝔽_q^a`:
+
+* `a = 1` and `G₀ ≤ ΓL_1(q)`;
+* `a ≥ 2` and `SL_a(q) ≤ G₀ ≤ ΓL_a(q)`;
+* `a ≥ 4` even and `Sp_a(q) ≤ G₀ ≤ ΓSp_a(q)` for a nondegenerate alternating form;
+* `a = 6` and `G₂(q)' ⊴ G₀ ≤ ΓL_6(q)`; recorded as `G₀ ≤ ΓL_6(q)` together with
+  `|G₀| ∣ q⁶(q⁶-1)(q²-1)(q-1)f`, the order of the normalizer `(𝔽_q^× × G₂(q)).f` of `G₂(q)'` in
+  `ΓL_6(q)`;
+* `m = 4` and `G₀ ≅ A_6` or `A_7` (recorded by `m = 4`).
+
+The extraspecial and the remaining exceptional classes of Hering's list have `p` odd. This is the
+case `p = 2` of `HeringTheorem` with the `G₂` class and the exceptional class stated as in the
+source; it implies that case (`heringTheorem_two_of_even` in `E2E.Main`). It is the three-transitive
+package's `HeringEven`, with the same body. (check: [Lie87, Appendix 1], classes (A1)–(A4) and
+(A9)–(A11).) -/
+def HeringTheoremEven : Prop :=
+  ∀ (m : ℕ) (G₀ : Subgroup (Perm (Fin m → ZMod 2))),
+    G₀ ≤ GLV (ZMod 2) (Fin m → ZMod 2) →
+    (∀ v w : Fin m → ZMod 2, v ≠ 0 → w ≠ 0 → ∃ g ∈ G₀, g v = w) →
+      ∃ f a : ℕ, 1 ≤ f ∧ 1 ≤ a ∧ f * a = m ∧
+        ∃ ι : (Fin m → ZMod 2) ≃+ (Fin a → GaloisField 2 f),
+          (a = 1 ∧ G₀.map (permCongrHom ι.toEquiv).toMonoidHom ≤
+              GammaL (GaloisField 2 f) (Fin a → GaloisField 2 f)) ∨
+          (2 ≤ a ∧ SLV (GaloisField 2 f) (Fin a → GaloisField 2 f) ≤
+              G₀.map (permCongrHom ι.toEquiv).toMonoidHom ∧
+            G₀.map (permCongrHom ι.toEquiv).toMonoidHom ≤
+              GammaL (GaloisField 2 f) (Fin a → GaloisField 2 f)) ∨
+          (4 ≤ a ∧ Even a ∧
+            ∃ B : LinearMap.BilinForm (GaloisField 2 f) (Fin a → GaloisField 2 f),
+              B.IsAlt ∧ B.Nondegenerate ∧
+              Sp (GaloisField 2 f) (Fin a → GaloisField 2 f) B ≤
+                G₀.map (permCongrHom ι.toEquiv).toMonoidHom ∧
+              G₀.map (permCongrHom ι.toEquiv).toMonoidHom ≤
+                GammaSp (GaloisField 2 f) (Fin a → GaloisField 2 f) B) ∨
+          (a = 6 ∧ G₀.map (permCongrHom ι.toEquiv).toMonoidHom ≤
+              GammaL (GaloisField 2 f) (Fin a → GaloisField 2 f) ∧
+            Nat.card G₀ ∣ (2 ^ f) ^ 6 * ((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1) * (2 ^ f - 1) * f) ∨
+          m = 4
+
 /-- **Cameron–Kantor** [CK79]: a subgroup of `PΓL_d(q)`, `d ≥ 3`, that is `2`-transitive on the
 points contains `PSL_d(q)`, unless `(d, q) = (4, 2)` and `G ≅ A_7` (recorded here by
 `|G| = 2520`). -/
@@ -393,6 +434,7 @@ structure Literature : Prop where
   twoTransitiveList : TwoTransitiveAlmostSimpleList
   threeTransitive : ThreeTransitiveAlmostSimple
   hering : HeringTheorem
+  heringEven : HeringTheoremEven
   cameronKantor : CameronKantor
   ftpgProjective : FTPGProjective
   ftpgAffine : FTPGAffine

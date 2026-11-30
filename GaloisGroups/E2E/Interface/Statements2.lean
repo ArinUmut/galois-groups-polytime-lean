@@ -110,10 +110,10 @@ theorem theoremA3_of {prog : TheoremA3Prog} (h : IsTheoremA3Alg prog) (hS : Size
 /-- Programs for Theorem A4. -/
 abbrev TheoremA4Prog : Type := (f : ℤ[X]) → GProg (A4Out f.natDegree)
 
-/-- The clauses of Theorem A4 for one program. -/
+/-- The clauses of Theorem A4 for one program (monic input, see `TheoremA4`). -/
 def TheoremA4Clauses (prog : TheoremA4Prog) : Prop :=
   ∀ O : GOracle, Level0Spec O →
-    (Literature → AnalyticLiterature → ∀ f, InputOK f →
+    (Literature → AnalyticLiterature → ∀ f, InputOK f → f.Monic →
       (((prog f).run O).twoTransitive = true ↔ IsKTransitiveGal f 2) ∧
       (IsKTransitiveGal f 2 →
         (((prog f).run O).residue = none → ∃ ℓ : Labelling f,

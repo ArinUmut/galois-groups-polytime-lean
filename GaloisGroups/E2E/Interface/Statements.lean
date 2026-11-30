@@ -85,12 +85,14 @@ structure A4Out (n : ℕ) where
 
 /-- **Theorem A4.** Assume QRH. A `poly(n, s)` algorithm decides whether `G` is 2-transitive and,
 if it is, computes `G` on labelled roots: on residue labels for an explicit prime `p_0` of polynomial
-size in the cases of Proposition 4.9, on complex labels otherwise. -/
+size in the cases of Proposition 4.9, on complex labels otherwise. The input is monic: residue labels
+are images of the roots in `ℤ[α_1, …, α_n]` (`rootRing f`), which needs integral roots; a
+non-monic `f` is first replaced by `a_n^{n-1} f(x/a_n)` (B.1). -/
 def TheoremA4 : Prop :=
   ∀ δ : ℝ, 0 < δ → δ ≤ 1 / 2 → QRH δ →
     ∃ prog : (f : ℤ[X]) → GProg (A4Out f.natDegree),
       ∀ O : GOracle, Level0Spec O →
-        (Literature → AnalyticLiterature → ∀ f, InputOK f →
+        (Literature → AnalyticLiterature → ∀ f, InputOK f → f.Monic →
           (((prog f).run O).twoTransitive = true ↔ IsKTransitiveGal f 2) ∧
           (IsKTransitiveGal f 2 →
             (((prog f).run O).residue = none → ∃ ℓ : Labelling f,
@@ -133,7 +135,8 @@ def IsC2Certificate (f : ℤ[X]) (q : ℕ) [Fact q.Prime] : Prop :=
 
 /-- **Theorem C2.** For `f` of prime degree `p`: (1) a certificate proves that `G` is not solvable;
 (2) for `p ∉ {11, 23}` not of the form `(ℓ^d - 1)/(ℓ - 1)`, a certificate proves `A_p ≤ G` (under
-[JZ23]); (3) under QRH a certificate exists below `(δ^{-1} p log|disc f|)^{C/δ}`. -/
+[JZ23]); (3) under QRH a certificate exists below `(δ^{-1} p log|disc f|)^{C/δ}`, with `C` chosen
+after `δ` (`C2SpecQRH`; the constant of [FSW26] (a) in `FSWChebotarev δ` may depend on `δ`). -/
 def TheoremC2 : Prop :=
   (∀ (f : ℤ[X]) (ℓ : Labelling f) (q : ℕ) [Fact q.Prime], f.Monic → Irreducible f →
     f.natDegree.Prime → IsC2Certificate f q → ¬ Group.IsSolvable (GalLab f ℓ)) ∧
@@ -141,7 +144,7 @@ def TheoremC2 : Prop :=
     Irreducible f → f.natDegree.Prime → f.natDegree ≠ 11 → f.natDegree ≠ 23 →
     (∀ l d : ℕ, IsPrimePow l → 2 ≤ d → f.natDegree * (l - 1) ≠ l ^ d - 1) →
     IsC2Certificate f q → IsGiant (GalLab f ℓ)) ∧
-  C2Spec
+  C2SpecQRH
 
 end
 

@@ -11,7 +11,9 @@ types `Query.Ans`; all programs of the E2E development are `GProg α = Prog Quer
 against an oracle `O : GOracle`. `Level0Spec O` collects the literature specifications of the
 answers and the cost hypothesis `O.cost q ≤ K (size q + 2)^K` (one exponent `K` for all queries, as
 the literature gives `O(1)` exponents; the size of a Landau query contains the bound `b`, and the
-sizes of the finite-field queries contain `p` in unary, as in the cited running times).
+sizes of the finite-field queries contain `p` in unary, as in the cited running times), together
+with the bound `AnsSizeBound O` on the sizes of the answers (`ansSize`), which the same running
+times give.
 
 Each specification constrains the answers only on the inputs for which the source makes a claim
 (monic, separable, valid presentation, …); elsewhere the oracle is arbitrary.
@@ -189,6 +191,37 @@ def ansRefine (l : List ℕ) : List ℕ := O.ans (.factorRefine l)
 
 end Answers
 
+/-! ### Answer sizes -/
+
+/-- Size of a list of approximations. -/
+def approxListSize (a : List (ℚ × ℚ)) : ℕ := (a.map approxSize).sum + 1
+
+/-- Size of a Landau output. -/
+def landauOutSize (out : LandauOut) : ℕ :=
+  polySize out.μM + listSize out.embK + (out.roots.map listSize).sum +
+    permListSize out.roots.length out.perms
+
+/-- Size of an oracle answer. -/
+def ansSize : (q : Query) → q.Ans → ℕ
+  | .approxRoots _ _, a => approxListSize a
+  | .factorQ _, l => ((l : List ℤ[X]).map polySize).sum + 1
+  | .factorNF _ _, l => ((l : List NFPoly).map NFPoly.size).sum + 1
+  | .landau _ _ _, o => match (o : Option LandauOut) with
+    | none => 1
+    | some out => landauOutSize out
+  | .subfieldChain _, l => ((l : List (List ℚ)).map listSize).sum + 1
+  | .cartesianFactor _, _ => 1
+  | .finiteField _ _, g => polySize (g : ℤ[X])
+  | .ffRoots _ _ _, l => ((l : List ℤ[X]).map polySize).sum + 1
+  | .factorRefine _, l => ((l : List ℕ).map fun a => Nat.size a + 1).sum + 1
+  | .prim _, _ => 1
+
+/-- **Answer sizes.** Every answer has size at most `K (size q + 2)^K`. A subroutine running in
+time `T` writes at most `T` symbols, so the polynomial running times of the cited subroutines bound
+the sizes of their answers; `Level0Spec` contains this bound as the field `ansBound`. -/
+def AnsSizeBound (O : GOracle) : Prop :=
+  ∃ K : ℕ, ∀ q : Query, ansSize q (O.ans q) ≤ K * (q.size + 2) ^ K
+
 /-! ### Specifications -/
 
 variable (O : GOracle)
@@ -288,7 +321,9 @@ def FactorRefinementSpec : Prop :=
         a = (List.zipWith (· ^ ·) (ansRefine O l) e).prod
 
 /-- **The level-0 specification**: all oracle answers meet the literature specifications, the
-primitive operations are answered exactly, and every query costs at most `K (size + 2)^K`. -/
+primitive operations are answered exactly, every query costs at most `K (size + 2)^K`, and every
+answer has size at most `K (size + 2)^K` (the cited subroutines run in polynomial time, and a
+subroutine writes at most as many symbols as its running time). -/
 structure Level0Spec : Prop where
   pan : PanSpec O
   lll : LLLSpec O
@@ -301,6 +336,7 @@ structure Level0Spec : Prop where
   factorRefinement : FactorRefinementSpec O
   prim : ∀ o : PrimOp, (O.ans (.prim o) : PrimOp.Ans o) = o.eval
   cost : ∃ K : ℕ, ∀ q : Query, O.cost q ≤ K * (q.size + 2) ^ K
+  ansBound : AnsSizeBound O
 
 end
 

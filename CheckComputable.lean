@@ -287,3 +287,12 @@ section NumberTheoryProg
 #assert_computable GaloisGroups.E2E.NumberTheoryProg.modBE GaloisGroups.E2E.NumberTheoryProg.remLE GaloisGroups.E2E.NumberTheoryProg.mulMod GaloisGroups.E2E.NumberTheoryProg.powMod GaloisGroups.E2E.NumberTheoryProg.eqMod GaloisGroups.E2E.NumberTheoryProg.frobFun GaloisGroups.E2E.NumberTheoryProg.frobPerm GaloisGroups.E2E.NumberTheoryProg.resStep GaloisGroups.E2E.NumberTheoryProg.resRoots
   GaloisGroups.E2E.NumberTheoryProg.readingP GaloisGroups.E2E.NumberTheoryProg.scanPrimes GaloisGroups.E2E.NumberTheoryProg.genTest GaloisGroups.E2E.NumberTheoryProg.bound49 GaloisGroups.E2E.NumberTheoryProg.outerOut GaloisGroups.E2E.NumberTheoryProg.outerProg
 end NumberTheoryProg
+
+-- The final theorems (`GaloisGroups/E2E/Main`)
+section FinalTheorems
+open GaloisGroups GaloisGroups.E2E
+#assert_computable divApprox prepP algA3Main capLandau aglOrder stepA6 stepA5 stepA4 stepA3 coreA
+  algAWith algA4With paperAlgorithms recogMain groupOrderP algAMain paperAlgorithmsMain
+  paperAlgorithmsFinal
+#assert_computable TowersField.thmBProg TowersField.prop13Prog TowersField.check13
+end FinalTheorems
