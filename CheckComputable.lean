@@ -29,3 +29,188 @@ def thmA3Inst : TheoremA3Prog :=
 -- loops and tables
 #assert_computable stepAll transTest fixedTest selectFlags allTriples toFinMod complTable sameOrb4
   inBlock4 quadEmb
+
+-- The Cameron branch (`GaloisGroups/E2E/CameronGalois`)
+open GaloisGroups GaloisGroups.E2E
+
+/-- info: GaloisGroups.cameronProg is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.cameronProg
+
+/-- info: GaloisGroups.structProg is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.structProg
+
+/-- info: GaloisGroups.structList is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.structList
+
+/-- info: GaloisGroups.repStruct is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.repStruct
+
+/-- info: GaloisGroups.sortByR is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.sortByR
+
+/-- info: GaloisGroups.askFHS is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.askFHS
+
+/-- info: GaloisGroups.pairList is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.pairList
+
+/-- info: GaloisGroups.orbitGraphData is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.orbitGraphData
+
+/-- info: GaloisGroups.pairEmb is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.pairEmb
+
+/-- info: GaloisGroups.structOfC is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.structOfC
+
+/-- info: GaloisGroups.coordIso is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.coordIso
+
+/-- info: GaloisGroups.coordInv is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.coordInv
+
+/-- info: GaloisGroups.factorIsoC is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.factorIsoC
+
+/-- info: GaloisGroups.recF is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.recF
+
+/-- info: GaloisGroups.johnsonIsoC is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.johnsonIsoC
+
+/-- info: GaloisGroups.isoOfCheckC is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.isoOfCheckC
+
+/-- info: GaloisGroups.psiInv is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.psiInv
+
+/-- info: GaloisGroups.famList is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.famList
+
+/-- info: GaloisGroups.famEquiv is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.famEquiv
+
+/-- info: GaloisGroups.outGens is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.outGens
+
+/-- info: GaloisGroups.threeCycleList is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.threeCycleList
+
+/-- info: GaloisGroups.threeCyclesL is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.threeCyclesL
+
+/-- info: GaloisGroups.tripleList is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.tripleList
+
+/-- info: GaloisGroups.liftSign is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.liftSign
+
+/-- info: GaloisGroups.permOfInj is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.permOfInj
+
+/-- info: GaloisGroups.injInv is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.injInv
+
+/-- info: GaloisGroups.signPerm is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.signPerm
+
+/-- info: GaloisGroups.thetaSLP is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.thetaSLP
+
+/-- info: GaloisGroups.etaSLP is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.etaSLP
+
+/-- info: GaloisGroups.uSLP is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.uSLP
+
+/-- info: GaloisGroups.wList is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.wList
+
+/-- info: GaloisGroups.E2E.SExpr.toSLP is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.SExpr.toSLP
+
+/-- info: GaloisGroups.E2E.SExpr.emit is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.SExpr.emit
+
+/-- info: GaloisGroups.E2E.firstSomeM is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.E2E.firstSomeM
+
+/-- info: GaloisGroups.optBind is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.optBind
+
+/-- info: GaloisGroups.tagSome is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.tagSome
+
+/-- info: GaloisGroups.askFactorQ is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.askFactorQ
+
+/-- info: GaloisGroups.blockTup is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.blockTup
+
+/-- info: GaloisGroups.blockTup5 is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.blockTup5
+
+/-- info: GaloisGroups.toEmb is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.toEmb
+
+/-- info: GaloisGroups.tA is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.tA
+
+/-- info: GaloisGroups.uEnum is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.uEnum
+
+/-- info: GaloisGroups.blockEnum is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.blockEnum
+
+/-- info: GaloisGroups.signEnum is computable -/
+#guard_msgs in
+#assert_computable GaloisGroups.signEnum
+
+-- The algebraic-numerical core (`GaloisGroups/E2E/Core`)
+section Core
+open GaloisGroups.E2E.Core
+#assert_computable caddP csubP cmulP stepsP approxP labApproxP qsubP qaddP qmulP qleP distSqP nearestStepP nearestP labelStepP matchLabelP powMulP monoP pairCheckP powQP vdmP parityP mulLinAuxP prodLinP qroundP roundListP primTest factorQP valsS injCheckP candsP resolventTestP transP giantP closeP blockP orbitsWithP tupleOrbP setOrbP stabOrbP symPolySLPP labResP landauQ landauLabP tupleList intPoly hornerR tupleSLP linSLP ratNF fNF assemble bijEquiv stabPoint resVals monicReduceC
+end Core

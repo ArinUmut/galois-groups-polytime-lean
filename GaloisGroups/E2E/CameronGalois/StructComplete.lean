@@ -43,17 +43,16 @@ variable {f : ℤ[X]} (ℓ : Labelling f) {Γ : SimpleGraph (Fin f.natDegree)}
   (S : ProductStructure Γ)
 
 /-- **Completeness of `structProg`**: if `A_m^r ≤ pull G`, it returns an output. -/
-theorem structProg_complete {O : GOracle} {progT : TupProg} {progR : ResProg}
-    {progL progS : LanProg}
-    (hT : TupSpecO O progT) (hR : ResSpecO O progR) (hL : LanSpecO O progL)
-    (hS : LanSepSpecO O progS) (hLLL : LLLSpec O) (hIM : ImrichMillerPower)
+theorem structProg_complete {O : GOracle} {progT : TupProg} {progR : ResProg} {progL : LanProg}
+    (hT : TupSpecO O progT) (hR : ResSpecO O progR) (hL : LanSepSpecO O progL)
+    (hLLL : LLLSpec O) (hIM : ImrichMillerPower)
     {a : List (ℚ × ℚ)} (hgood : GoodInput f a ℓ)
     [MulAction.IsPreprimitive (galPermGroup (fQ f) ℂ ℓ) (Fin f.natDegree)]
     (hG : ∀ g ∈ galPermGroup (fQ f) ℂ ℓ, ∀ ω ω', Γ.Adj (g ω) (g ω') ↔ Γ.Adj ω ω')
     (hk : 1 ≤ S.k) (hm : 2 * S.k < S.m) (h5 : 5 ≤ S.m) (hr : 0 < S.r)
     (hSix : SixTransitiveGiant)
     (hbase : Wr.altBase S.m S.r ≤ S.pull (galPermGroup (fQ f) ℂ ℓ)) :
-    ∃ gens, (structProg S progT progR progL progS a).run O = some gens := by
+    ∃ gens, (structProg S progT progR progL a).run O = some gens := by
   have hinj := S.toPerm_injective hk (by omega)
   have hle := S.le_range_toPerm hIM hk hm _ hG
   have hsep : (fQ f).Separable := (irreducible_map_rat hgood.1.isPrimitive hgood.2.1).separable
@@ -68,14 +67,18 @@ theorem structProg_complete {O : GOracle} {progT : TupProg} {progR : ResProg}
     simp only [exprVal_thetaFun] at hij
     exact (blockEnum S).injective (hθg ((algebraMap _ ℂ).injective hij))
   obtain ⟨x₀, hx₀⟩ := run_ne_none_iff.1 fun hnone =>
-    ((hR f a ℓ _ _ hgood (thetaFun_stable ℓ S hinj hle c₀g)).1.1 hnone) hvg
+    ((resSpec_of_poly hR hgood (thetaSLP S c₀g) (thetaFun S c₀g) (toMvPolynomial_thetaSLP S c₀g)
+      (thetaFun_stable ℓ S hinj hle c₀g)).1.1 hnone) hvg
   obtain ⟨⟨c₀, H, b⟩, h0⟩ := firstSomeM_isSome
-    (g := fun c₀ => tagSome c₀ (progR f a (S.r * S.m) (thetaFun S c₀))) (List.mem_range.2 (by omega : c₀g < 2 * f.natDegree * (S.r * S.m).choose 2 + 2))
-    (by rw [run_tagSome, hx₀]; rfl : (tagSome c₀g (progR f a _ (thetaFun S c₀g))).run O = some (c₀g, x₀))
+    (g := fun c₀ => tagSome c₀ (progR f a (S.r * S.m) (thetaSLP S c₀)))
+    (List.mem_range.2 (by omega : c₀g < 2 * f.natDegree * (S.r * S.m).choose 2 + 2))
+    (by rw [run_tagSome, hx₀]; rfl :
+      (tagSome c₀g (progR f a _ (thetaSLP S c₀g))).run O = some (c₀g, x₀))
   obtain ⟨c₀', -, h0'⟩ := firstSomeM_eq_some h0
   obtain ⟨hc, hRrun⟩ := tagSome_eq_some h0'
   subst hc
-  have hRθ := hR f a ℓ _ (thetaFun S c₀) hgood (thetaFun_stable ℓ S hinj hle c₀)
+  have hRθ := resSpec_of_poly hR hgood (thetaSLP S c₀) (thetaFun S c₀)
+    (toMvPolynomial_thetaSLP S c₀) (thetaFun_stable ℓ S hinj hle c₀)
   have hvθ : Function.Injective fun j => exprVal ℓ (thetaFun S c₀ j) := by
     by_contra hni
     rw [← hRθ.1] at hni
@@ -92,15 +95,18 @@ theorem structProg_complete {O : GOracle} {progT : TupProg} {progR : ResProg}
     simp only [exprVal_etaFun ℓ S hc₀] at hij
     exact hηg ((algebraMap _ ℂ).injective hij)
   obtain ⟨x₁, hx₁⟩ := run_ne_none_iff.1 fun hnone =>
-    ((hR f a ℓ _ _ hgood (etaFun_stable (c₁ := c₁g) ℓ S hinj hle hc₀)).1.1 hnone) hvηg
+    ((resSpec_of_poly hR hgood (etaSLP S c₀ c₁g) (etaFun S c₀ c₁g) (toMvPolynomial_etaSLP S c₀ c₁g)
+      (etaFun_stable (c₁ := c₁g) ℓ S hinj hle hc₀)).1.1 hnone) hvηg
   obtain ⟨⟨c₁, Hη, bη⟩, h1⟩ := firstSomeM_isSome
-    (g := fun c₁ => tagSome c₁ (progR f a S.r (etaFun S c₀ c₁))) (List.mem_range.2 (by omega : c₁g < 2 * S.m * S.r.choose 2 + 2))
+    (g := fun c₁ => tagSome c₁ (progR f a S.r (etaSLP S c₀ c₁)))
+    (List.mem_range.2 (by omega : c₁g < 2 * S.m * S.r.choose 2 + 2))
     (by rw [run_tagSome, hx₁]; rfl :
-      (tagSome c₁g (progR f a _ (etaFun S c₀ c₁g))).run O = some (c₁g, x₁))
+      (tagSome c₁g (progR f a _ (etaSLP S c₀ c₁g))).run O = some (c₁g, x₁))
   obtain ⟨c₁', -, h1'⟩ := firstSomeM_eq_some h1
   obtain ⟨hc', hRrun'⟩ := tagSome_eq_some h1'
   subst hc'
-  have hRη := hR f a ℓ _ (etaFun S c₀ c₁) hgood (etaFun_stable (c₁ := c₁) ℓ S hinj hle hc₀)
+  have hRη := resSpec_of_poly hR hgood (etaSLP S c₀ c₁) (etaFun S c₀ c₁)
+    (toMvPolynomial_etaSLP S c₀ c₁) (etaFun_stable (c₁ := c₁) ℓ S hinj hle hc₀)
   have hvη : Function.Injective fun c => exprVal ℓ (etaFun S c₀ c₁ c) := by
     by_contra hni
     rw [← hRη.1] at hni
@@ -116,8 +122,6 @@ theorem structProg_complete {O : GOracle} {progT : TupProg} {progR : ResProg}
   have hirrHη := irreducible_Heta ℓ S hinj hle hc₀ hc₁ hHη hsep hr htop
   have hgoodH : GoodInput H b (hLab ℓ S hc₀ hH) :=
     ⟨monic_of_prod hH, hirrH, labelledBy_of_approx hvθ hH hb⟩
-  have hgoodHη : GoodInput Hη bη (etaLab ℓ S hc₀ hc₁ hHη) :=
-    ⟨monic_of_prod hHη, hirrHη, labelledBy_of_approx hvη hHη hbη⟩
   have hAt : ∀ K : Subgroup (Perm (Fin S.m)),
       alternatingGroup (Fin S.m) ≤ K ↔ TupleTrans K (tA S.m) := by
     intro K
@@ -128,7 +132,8 @@ theorem structProg_complete {O : GOracle} {progT : TupProg} {progR : ResProg}
   have hdeg := natDegree_of_prod hH
   have hcond : ((askFactorQ H).run O).length = 1 ∧ ((askFactorQ Hη).run O).length = 1 ∧
       TestA S H (tA S.m) ((progT H b (tA S.m)).run O) ∧ TestB S H ((progT H b 5).run O) := by
-    refine ⟨?_, ?_, ⟨hdeg, fun c x y => ?_⟩, ⟨hdeg, fun c c' hcc' x y y' => ?_⟩⟩
+    refine ⟨?_, ?_, (testA_iff S _ _ _).2 ⟨hdeg, fun c x y => ?_⟩,
+      (testB_iff S _ _).2 ⟨hdeg, fun c c' hcc' x y y' => ?_⟩⟩
     · rw [run_askFactorQ]
       exact factorQ_length_eq_one hLLL (monic_of_prod hH) hirrH
     · rw [run_askFactorQ]
@@ -141,16 +146,20 @@ theorem structProg_complete {O : GOracle} {progT : TupProg} {progR : ResProg}
       exact (condB_iff_orbits ℓ S hinj hle hc₀ hH hsep hm0).1 hCB c c' hcc' x y y'
   split_ifs with hc
   -- Landau for `Hη`, then for `H`
-  obtain ⟨gη, hgη, hgenη⟩ := (hL Hη bη _ _ hgoodHη (Nat.one_le_iff_ne_zero.2
-    (Nat.factorial_ne_zero _))).1 (card_galLab_eta_le ℓ S hc₀ hc₁ hHη)
+  obtain ⟨gη, hgη, -, hcardη⟩ := lanSep_elements hL (ℓ := etaLab ℓ S hc₀ hc₁ hHη)
+    (monic_of_prod hHη) (separable_of_prod hvη hHη) (labelledBy_of_approx hvη hHη hbη)
+    (Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero _)) (card_galLab_eta_le ℓ S hc₀ hc₁ hHη)
   rw [run_optBind_of_eq_some hgη]
   simp only [Prog.run_bind]
+  have hcap : gη.length ≤ S.r.factorial := hcardη ▸ card_galLab_eta_le ℓ S hc₀ hc₁ hHη
+  rw [run_landauCap_of_le progL hcap]
   have hlt := (condC_iff_cards ℓ S hinj hle hc₀ hc₁ hH hHη hsep hm0).1 hCC
-  have hoC : (progL H b (Nat.card (genGroup gη))).run O = none :=
-    (hL H b _ _ hgoodH Nat.card_pos).2 (by rw [hgenη]; exact hlt)
-  split_ifs with hc2
-  swap
-  · exact absurd hoC hc2
+  have hoC : (progL H b gη.length).run O = none :=
+    (hL H b (hLab ℓ S hc₀ hH) _ (monic_of_prod hH) (separable_of_prod hvθ hH)
+      (labelledBy_of_approx hvθ hH hb) (by rw [← hcardη]; exact Nat.card_pos)).2
+      (by rw [← hcardη]; exact hlt)
+  rw [hoC]
+  dsimp only
   -- the top quotient
   set D := coordSetting (fQ f) ℂ ℓ S hinj hle hc₀ hc₁
   obtain ⟨lg, hlg, hug⟩ := exists_lambda_le D.η D.η_inj D.sqrtDc D.sqrtDc_ne_zero
@@ -159,11 +168,14 @@ theorem structProg_complete {O : GOracle} {progT : TupProg} {progR : ResProg}
     simp only [exprVal_uFun ℓ S hinj hle hc₀ hc₁] at hij
     exact (uEnum S.r).injective (hug ((algebraMap _ ℂ).injective hij))
   obtain ⟨x₂, hx₂⟩ := run_ne_none_iff.1 fun hnone =>
-    ((hR f a ℓ _ _ hgood (uFun_stable ℓ S hinj hle hc₀ hc₁ (lg : ℤ))).1.1 hnone) hvUg
+    ((resSpec_of_poly hR hgood (uSLP S c₀ c₁ (lg : ℤ)) (uFun S c₀ c₁ (lg : ℤ))
+      (toMvPolynomial_uSLP S c₀ c₁ _) (uFun_stable ℓ S hinj hle hc₀ hc₁ (lg : ℤ))).1.1 hnone) hvUg
   obtain ⟨⟨U, bU⟩, hU0⟩ := firstSomeM_isSome
-    (g := fun l : ℕ => progR f a (S.r * 2) (uFun S c₀ c₁ l)) (List.mem_range.2 (by omega : lg < (2 * S.r) ^ 2 + 1)) hx₂
+    (g := fun l : ℕ => progR f a (S.r * 2) (uSLP S c₀ c₁ l))
+    (List.mem_range.2 (by omega : lg < (2 * S.r) ^ 2 + 1)) hx₂
   obtain ⟨l, -, hUrun⟩ := firstSomeM_eq_some hU0
-  have hRU := hR f a ℓ _ (uFun S c₀ c₁ l) hgood (uFun_stable ℓ S hinj hle hc₀ hc₁ l)
+  have hRU := resSpec_of_poly hR hgood (uSLP S c₀ c₁ l) (uFun S c₀ c₁ l)
+    (toMvPolynomial_uSLP S c₀ c₁ l) (uFun_stable ℓ S hinj hle hc₀ hc₁ l)
   have hvU : Function.Injective fun j => exprVal ℓ (uFun S c₀ c₁ l j) := by
     by_contra hni
     rw [← hRU.1] at hni
@@ -172,9 +184,9 @@ theorem structProg_complete {O : GOracle} {progT : TupProg} {progR : ResProg}
   obtain ⟨hU, hbU⟩ := hRU.2 U bU hUrun
   rw [run_optBind_of_eq_some hU0]
   dsimp only
-  obtain ⟨gU, hgU, -⟩ := (hS U bU (uLab ℓ S l hU hvU) _ (monic_of_prod hU)
+  obtain ⟨gU, hgU, -⟩ := lanSep_elements hL (ℓ := uLab ℓ S l hU hvU) (monic_of_prod hU)
     (separable_of_prod hvU hU) (labelledBy_of_approx hvU hU hbU)
-    (Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (by positivity) (Nat.factorial_ne_zero _)))).1
+    (Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (by positivity) (Nat.factorial_ne_zero _)))
     (card_galLab_U_le ℓ S hinj hle hc₀ hc₁ l hU hvU hsep)
   rw [run_optBind_of_eq_some hgU]
   exact ⟨_, rfl⟩

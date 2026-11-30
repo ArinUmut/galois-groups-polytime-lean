@@ -16,8 +16,6 @@ namespace GaloisGroups
 
 open Equiv E2E
 
-open scoped Classical
-
 /-- The pair `(i, j)` as an injective `2`-tuple. -/
 def pairEmb {n : ℕ} (i j : Fin n) (h : i ≠ j) : Fin 2 ↪ Fin n :=
   ⟨![i, j], by
@@ -30,7 +28,7 @@ def pairEmb {n : ℕ} (i j : Fin n) (h : i ≠ j) : Fin 2 ↪ Fin n :=
 
 /-- The orbital graph of the pair `x₀`: `i ~ j` iff `(i, j)` lies in the orbit of `x₀` (read
 symmetrically by `GraphData.toGraph`). -/
-noncomputable def orbitGraphData {n : ℕ} (orb : List (List (Fin 2 ↪ Fin n))) (x₀ : Fin 2 ↪ Fin n) :
+def orbitGraphData {n : ℕ} (orb : List (List (Fin 2 ↪ Fin n))) (x₀ : Fin 2 ↪ Fin n) :
     GraphData :=
   ⟨n, fun i j => if h : i ≠ j then decide (SameBlock orb x₀ (pairEmb i j h)) else false⟩
 

@@ -9,7 +9,7 @@ import GaloisGroups.E2E.Cameron.Orbital
 `m ≥ 5`, Algorithm 3.7 returns an output. The orbit of a pair of adjacent vertices of `Γ_J` gives the
 orbital graph `Γ_J` (`orbitGraph_eq_gammaJ`, from Lemma 3.1 (b), `gammaJ_orbital`); it is connected,
 so the factorization oracle [FHS85] returns a prime factorization, on which Proposition 3.3 succeeds
-with parameters `(m, k, r)` (`structureAlg_complete`, under Sabidussi's theorem); for this structure
+with parameters `(m, k, r)` (`structOfC_complete`, under Sabidussi's theorem); for this structure
 `A_m^r ≤ pull G` (`cameronBranch_passes`), so `structProg` returns an output
 (`structProg_complete`).
 -/
@@ -18,10 +18,6 @@ namespace GaloisGroups
 
 open Polynomial Equiv E2E
 
-/-- The covering part of `ResolventTupleOrbitsSpec` for the oracle `O`: every tuple lies in a block. -/
-def TupCovO (O : GOracle) (progT : TupProg) : Prop :=
-  ∀ (f : ℤ[X]) a (ℓ : Labelling f) t, GoodInput f a ℓ →
-    ∀ x : Fin t ↪ Fin f.natDegree, ∃ B ∈ (progT f a t).run O, x ∈ B
 
 variable {Ω : Type}
 
@@ -92,15 +88,17 @@ theorem orbitGraph_eq_gammaJ {orb : List (List (Fin 2 ↪ Fin f.natDegree))}
     exact ⟨hij.ne, Or.inl ((hedge i j hij.ne).2 hij)⟩
 
 /-- **Theorem 3.8, second claim**: on a primitive Cameron group of type `(m, k, r)` with `m ≥ 5`,
-Algorithm 3.7 returns an output. -/
-theorem cameronProg_complete {O : GOracle} {progT : TupProg} {progR : ResProg}
-    {progL progS : LanProg}
-    (hT : TupSpecO O progT) (hTc : TupCovO O progT) (hR : ResSpecO O progR)
-    (hL : LanSpecO O progL) (hS : LanSepSpecO O progS) (hLLL : LLLSpec O) (hFHS : FHSSpec O)
-    (hSix : SixTransitiveGiant) (hIM : ImrichMillerPower) (hSab : SabidussiUnique)
+Algorithm 3.7 returns an output; the structure found on the orbital graph `Γ_J` has parameters
+`(m, k, r)` and lies in the sorted list (`cameronProg_complete_struct`). -/
+theorem cameronProg_complete_struct {O : GOracle} {progT : TupProg} {progR : ResProg}
+    {progL : LanProg}
+    (hT : TupSpecO O progT) (hR : ResSpecO O progR) (hL : LanSepSpecO O progL) (hLLL : LLLSpec O)
+    (hFHS : FHSSpec O) (hSix : SixTransitiveGiant) (hIM : ImrichMillerPower)
+    (hSab : SabidussiUnique)
     {a : List (ℚ × ℚ)} (hgood : GoodInput f a ℓ) (hprim : IsPrimitiveGal f)
     {m k r : ℕ} (hCam : E2E.IsCameron (GalLab f ℓ) m k r) (h5 : 5 ≤ m) :
-    ∃ gens, (cameronProg progT progR progL progS f a).run O = some gens := by
+    ∃ p ∈ sortByR ((structList ((progT f a 2).run O)).run O), p.2.r = r ∧
+      ∃ gens, (structProg (f := f) p.2 progT progR progL a).run O = some gens := by
   haveI : MulAction.IsPreprimitive (GalLab f ℓ) (Fin f.natDegree) := (isPrimitiveGal_iff ℓ).1 hprim
   haveI : MulAction.IsPreprimitive (galPermGroup (fQ f) ℂ ℓ) (Fin f.natDegree) :=
     (isPrimitiveGal_iff ℓ).1 hprim
@@ -118,25 +116,17 @@ theorem cameronProg_complete {O : GOracle} {progT : TupProg} {progR : ResProg}
     change (johnsonPow (Fin m) k r).Adj (ι₀ (ι₀.symm x)) (ι₀ (ι₀.symm y))
     simpa using hxy
   set orb := (progT f a 2).run O with horb
-  obtain ⟨B, hB, heB⟩ := hTc f a ℓ 2 hgood (pairEmb _ _ hω.ne)
-  obtain ⟨x₀, hx₀⟩ : ∃ x₀, B.head? = some x₀ := by
-    cases B with
-    | nil => exact absurd heB (by simp)
-    | cons b _ => exact ⟨b, rfl⟩
-  have hsame : SameBlock orb x₀ (pairEmb _ _ hω.ne) := ⟨B, hB, List.mem_of_mem_head? hx₀, heB⟩
+  set x₀ := pairEmb _ _ hω.ne
+  have hsame : SameBlock orb x₀ x₀ :=
+    (hT f a ℓ 2 hgood x₀ x₀).2 ⟨1, (GalLab f ℓ).one_mem, Function.Embedding.ext fun _ => rfl⟩
   have hΓ := orbitGraph_eq_gammaJ (hT f a ℓ 2 hgood) ι₀ hk hm h5 hbase0 htop0 htt hω hsame
   -- the factorization and Proposition 3.3
   have hconn : (orbitGraphData orb x₀).toGraph.Connected := by
     rw [hΓ]
     exact gammaJ_connected ι₀ (by omega)
   obtain ⟨hprime, e, he⟩ := hFHS (orbitGraphData orb x₀) hconn
-  have hsome : ∃ S, structOf (orbitGraphData orb x₀) (ansFHS O (orbitGraphData orb x₀)) = some S ∧
-      S.m = m ∧ S.k = k ∧ S.r = r := by
-    unfold structOf
-    rw [dif_pos ⟨hprime, e, he⟩]
-    exact structureAlg_complete hSab hconn ((isoOfEq hΓ).trans (gammaJIso ι₀)) hk hm h5 h11
-      (by omega) _
-  obtain ⟨S, hSsome, hSm, hSk, hSr⟩ := hsome
+  obtain ⟨S, hSsome, hSm, hSk, hSr⟩ := structOfC_complete hSab hconn hprime he
+    ((isoOfEq hΓ).trans (gammaJIso ι₀)) hk hm h5 h11 (by omega)
   have hpass : Wr.altBase S.m S.r ≤ S.pull (galPermGroup (fQ f) ℂ ℓ) := by
     obtain ⟨m', k', r', ιS⟩ := S
     dsimp only at hSm hSk hSr ⊢
@@ -145,16 +135,25 @@ theorem cameronProg_complete {O : GOracle} {progT : TupProg} {progR : ResProg}
   have hG : ∀ g ∈ galPermGroup (fQ f) ℂ ℓ, ∀ ω ω',
       (orbitGraphData orb x₀).toGraph.Adj (g ω) (g ω') ↔ (orbitGraphData orb x₀).toGraph.Adj ω ω' :=
     fun g hg ω ω' => orbitGraph_invariant (G := GalLab f ℓ) (hT f a ℓ 2 hgood) x₀ g hg ω ω'
-  obtain ⟨gens, hgens⟩ := structProg_complete ℓ S hT hR hL hS hLLL hIM hgood hG
+  have hgens := structProg_complete ℓ S hT hR hL hLLL hIM hgood hG
     (hSk ▸ hk) (by rw [hSk, hSm]; exact hm) (hSm ▸ h5) (by rw [hSr]; omega) hSix hpass
-  have hmem : (⟨x₀, S⟩ : Σ x, ProductStructure (orbitGraphData orb x).toGraph) ∈
-      sortByR ((structList orb).run O) := by
-    rw [sortByR, List.mem_mergeSort]
-    simp only [structList, Prog.run_map, Prog.run_mapM, List.mem_filterMap, List.mem_map, id]
-    refine ⟨_, ⟨x₀, ⟨B, hB, hx₀⟩, rfl⟩, ?_⟩
-    simp only [repStruct, Prog.run_bind, run_askFHS, Prog.run_pure', hSsome, Option.map_some]
+  refine ⟨⟨x₀, S⟩, ?_, hSr, hgens⟩
+  rw [sortByR, List.mem_mergeSort]
+  exact mem_structList_iff.2 hSsome
+
+/-- **Theorem 3.8, second claim**: on a primitive Cameron group of type `(m, k, r)` with `m ≥ 5`,
+Algorithm 3.7 returns an output. -/
+theorem cameronProg_complete {O : GOracle} {progT : TupProg} {progR : ResProg} {progL : LanProg}
+    (hT : TupSpecO O progT) (hR : ResSpecO O progR) (hL : LanSepSpecO O progL) (hLLL : LLLSpec O)
+    (hFHS : FHSSpec O) (hSix : SixTransitiveGiant) (hIM : ImrichMillerPower)
+    (hSab : SabidussiUnique)
+    {a : List (ℚ × ℚ)} (hgood : GoodInput f a ℓ) (hprim : IsPrimitiveGal f)
+    {m k r : ℕ} (hCam : E2E.IsCameron (GalLab f ℓ) m k r) (h5 : 5 ≤ m) :
+    ∃ gens, (cameronProg progT progR progL f a).run O = some gens := by
+  obtain ⟨p, hp, -, gens, hgens⟩ :=
+    cameronProg_complete_struct hT hR hL hLLL hFHS hSix hIM hSab hgood hprim hCam h5
   unfold cameronProg
   simp only [Prog.run_bind]
-  exact firstSomeM_isSome hmem hgens
+  exact firstSomeM_isSome hp hgens
 
 end GaloisGroups

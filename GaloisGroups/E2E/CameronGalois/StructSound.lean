@@ -23,29 +23,51 @@ def TupSpecO (O : GOracle) (progT : TupProg) : Prop :=
   ∀ (f : ℤ[X]) a (ℓ : Labelling f) t, GoodInput f a ℓ → ∀ x y : Fin t ↪ Fin f.natDegree,
     ((∃ B ∈ (progT f a t).run O, x ∈ B ∧ y ∈ B) ↔ ∃ π ∈ GalLab f ℓ, x.trans π.toEmbedding = y)
 
-/-- The correctness part of `LabelledResolventSpec` for the oracle `O`. -/
+/-- The correctness part of `IsLabelledResolventAlg` for the oracle `O`. -/
 def ResSpecO (O : GOracle) (progR : ResProg) : Prop :=
-  ∀ (f : ℤ[X]) a (ℓ : Labelling f) (N : ℕ) (E : Fin N → MvPolynomial (Fin f.natDegree) ℤ),
-    GoodInput f a ℓ →
-    (∀ π ∈ GalLab f ℓ, (Finset.univ.val.map fun j => exprVal ℓ (MvPolynomial.rename π (E j))) =
-      Finset.univ.val.map fun j => exprVal ℓ (E j)) →
-    ((progR f a N E).run O = none ↔ ¬ Function.Injective fun j => exprVal ℓ (E j)) ∧
+  ∀ (f : ℤ[X]) a (ℓ : Labelling f) (N : ℕ) (E : Fin N → SLP f.natDegree), GoodInput f a ℓ →
+    (∀ π ∈ GalLab f ℓ,
+      (Finset.univ.val.map fun j => slpVal ℓ ((E j).relabel π)) =
+        Finset.univ.val.map fun j => slpVal ℓ (E j)) →
+    ((progR f a N E).run O = none ↔ ¬ Function.Injective fun j => slpVal ℓ (E j)) ∧
     ∀ H b, (progR f a N E).run O = some (H, b) →
-      H.map (Int.castRingHom ℂ) = ∏ j, (X - C (exprVal ℓ (E j))) ∧
-      ApproxLabels b fun j => exprVal ℓ (E j)
+      H.map (Int.castRingHom ℂ) = ∏ j, (X - C (slpVal ℓ (E j))) ∧
+      ApproxLabels b fun j => slpVal ℓ (E j)
 
-/-- The correctness part of `LandauLabSpec` for the oracle `O`. -/
-def LanSpecO (O : GOracle) (progL : LanProg) : Prop :=
-  ∀ (f : ℤ[X]) a (ℓ : Labelling f) b, GoodInput f a ℓ → 1 ≤ b →
-    (Nat.card (GalLab f ℓ) ≤ b → ∃ gens, (progL f a b).run O = some gens ∧ genGroup gens = GalLab f ℓ) ∧
-    (b < Nat.card (GalLab f ℓ) → (progL f a b).run O = none)
+/-- The correctness part of `IsLandauLabSepAlg` for the oracle `O`. -/
+def LanSepSpecO (O : GOracle) (progL : LanProg) : Prop :=
+  ∀ g a (ℓ : Labelling g) b, g.Monic → (fQ g).Separable → LabelledBy (fQ g) a ℓ → 1 ≤ b →
+    (Nat.card (GalLab g ℓ) ≤ b → ∃ els, (progL g a b).run O = some els ∧ els.Nodup ∧
+      ∀ π, π ∈ els ↔ π ∈ GalLab g ℓ) ∧
+    (b < Nat.card (GalLab g ℓ) → (progL g a b).run O = none)
 
-/-- The correctness part of `LandauLabSepSpec` for the oracle `O`. -/
-def LanSepSpecO (O : GOracle) (progS : LanProg) : Prop :=
-  ∀ (g : ℤ[X]) a (ℓ : Labelling g) b, g.Monic → (fQ g).Separable → LabelledBy (fQ g) a ℓ → 1 ≤ b →
-    (Nat.card (GalLab g ℓ) ≤ b → ∃ gens, (progS g a b).run O = some gens ∧ genGroup gens = GalLab g ℓ) ∧
-    (b < Nat.card (GalLab g ℓ) → (progS g a b).run O = none)
+/-- The labelled-resolvent specification for straight-line programs `P` with polynomials `Q`. -/
+theorem resSpec_of_poly {O : GOracle} {progR : ResProg} (hR : ResSpecO O progR) {f : ℤ[X]}
+    {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hgood : GoodInput f a ℓ) {N : ℕ}
+    (P : Fin N → SLP f.natDegree) (Q : Fin N → MvPolynomial (Fin f.natDegree) ℤ)
+    (hPQ : ∀ j, (P j).toMvPolynomial = Q j)
+    (hst : ∀ π ∈ GalLab f ℓ, (Finset.univ.val.map fun j => exprVal ℓ (MvPolynomial.rename π (Q j))) =
+      Finset.univ.val.map fun j => exprVal ℓ (Q j)) :
+    ((progR f a N P).run O = none ↔ ¬ Function.Injective fun j => exprVal ℓ (Q j)) ∧
+    ∀ H b, (progR f a N P).run O = some (H, b) →
+      H.map (Int.castRingHom ℂ) = ∏ j, (X - C (exprVal ℓ (Q j))) ∧
+      ApproxLabels b fun j => exprVal ℓ (Q j) := by
+  have hv : ∀ j, slpVal ℓ (P j) = exprVal ℓ (Q j) := fun j => by rw [slpVal_eq_exprVal, hPQ]
+  have hrel : ∀ (π : Perm (Fin f.natDegree)) j,
+      slpVal ℓ ((P j).relabel π) = exprVal ℓ (MvPolynomial.rename π (Q j)) := fun π j => by
+    rw [slpVal_relabel_eq_exprVal_rename, hPQ]
+  have h := hR f a ℓ N P hgood (fun π hπ => by simp only [hrel, hv]; exact hst π hπ)
+  simp only [hv] at h
+  exact h
 
+/-- Landau returning the elements: their list generates `G` and its length is `|G|`. -/
+theorem lanSep_elements {O : GOracle} {progL : LanProg} (hL : LanSepSpecO O progL) {g : ℤ[X]}
+    {a : List (ℚ × ℚ)} {ℓ : Labelling g} {b : ℕ} (hmon : g.Monic) (hsep : (fQ g).Separable)
+    (hlab : LabelledBy (fQ g) a ℓ) (hb : 1 ≤ b) (hcard : Nat.card (GalLab g ℓ) ≤ b) :
+    ∃ els, (progL g a b).run O = some els ∧ genGroup els = GalLab g ℓ ∧
+      Nat.card (GalLab g ℓ) = els.length := by
+  obtain ⟨els, hrun, hnd, hmem⟩ := (hL g a ℓ b hmon hsep hlab hb).1 hcard
+  exact ⟨els, hrun, genGroup_eq_and_card_of_elements hnd hmem⟩
 theorem irreducible_of_factorQ {O : GOracle} (hLLL : LLLSpec O) {H : ℤ[X]} (hmon : H.Monic)
     (h : (ansFactorQ O H).length = 1) : Irreducible H := by
   obtain ⟨hirr, hprod⟩ := hLLL H hmon
@@ -97,16 +119,16 @@ theorem tagSome_eq_some {α β : Type} {O : GOracle} {x y : α} {p : GProg (Opti
     exact ⟨h.1.symm, by rw [h.2]⟩
 
 /-- **Soundness of `structProg`**: every output generates `G`. -/
-theorem structProg_sound {O : GOracle} {progT : TupProg} {progR : ResProg} {progL progS : LanProg}
-    (hT : TupSpecO O progT) (hR : ResSpecO O progR) (hL : LanSpecO O progL)
-    (hS : LanSepSpecO O progS) (hLLL : LLLSpec O) (hSix : SixTransitiveGiant)
+theorem structProg_sound {O : GOracle} {progT : TupProg} {progR : ResProg} {progL : LanProg}
+    (hT : TupSpecO O progT) (hR : ResSpecO O progR) (hL : LanSepSpecO O progL)
+    (hLLL : LLLSpec O) (hSix : SixTransitiveGiant)
     (hAut : AutAlternating) (hIM : ImrichMillerPower) {a : List (ℚ × ℚ)}
     (hgood : GoodInput f a ℓ)
     [MulAction.IsPreprimitive (galPermGroup (fQ f) ℂ ℓ) (Fin f.natDegree)]
     (hG : ∀ g ∈ galPermGroup (fQ f) ℂ ℓ, ∀ ω ω', Γ.Adj (g ω) (g ω') ↔ Γ.Adj ω ω')
     (hk : 1 ≤ S.k) (hm : 2 * S.k < S.m) (h5 : 5 ≤ S.m) (hr : 0 < S.r)
     {gens : List (Perm (Fin f.natDegree))}
-    (h : (structProg S progT progR progL progS a).run O = some gens) :
+    (h : (structProg S progT progR progL a).run O = some gens) :
     genGroup gens = GalLab f ℓ := by
   have hinj := S.toPerm_injective hk (by omega)
   have hle := S.le_range_toPerm hIM hk hm _ hG
@@ -119,7 +141,8 @@ theorem structProg_sound {O : GOracle} {progT : TupProg} {progR : ResProg} {prog
   obtain ⟨c₀', -, h0'⟩ := firstSomeM_eq_some h0
   obtain ⟨hc, hRrun⟩ := tagSome_eq_some h0'
   subst hc
-  have hRθ := hR f a ℓ _ (thetaFun S c₀) hgood (thetaFun_stable ℓ S hinj hle c₀)
+  have hRθ := resSpec_of_poly hR hgood (thetaSLP S c₀) (thetaFun S c₀)
+    (toMvPolynomial_thetaSLP S c₀) (thetaFun_stable ℓ S hinj hle c₀)
   have hvθ : Function.Injective fun j => exprVal ℓ (thetaFun S c₀ j) := by
     by_contra hni
     rw [← hRθ.1] at hni
@@ -134,7 +157,8 @@ theorem structProg_sound {O : GOracle} {progT : TupProg} {progR : ResProg} {prog
   obtain ⟨c₁', -, h1'⟩ := firstSomeM_eq_some h1
   obtain ⟨hc', hRrun'⟩ := tagSome_eq_some h1'
   subst hc'
-  have hRη := hR f a ℓ _ (etaFun S c₀ c₁) hgood (etaFun_stable (c₁ := c₁) ℓ S hinj hle hc₀)
+  have hRη := resSpec_of_poly hR hgood (etaSLP S c₀ c₁) (etaFun S c₀ c₁)
+    (toMvPolynomial_etaSLP S c₀ c₁) (etaFun_stable (c₁ := c₁) ℓ S hinj hle hc₀)
   have hvη : Function.Injective fun c => exprVal ℓ (etaFun S c₀ c₁ c) := by
     by_contra hni
     rw [← hRη.1] at hni
@@ -149,6 +173,8 @@ theorem structProg_sound {O : GOracle} {progT : TupProg} {progR : ResProg} {prog
   · exact absurd h (by simp)
   obtain ⟨hfH, hfHη, hA, hB⟩ := hcond
   rw [run_askFactorQ] at hfH hfHη
+  rw [testA_iff] at hA
+  rw [testB_iff] at hB
   -- inputs for the WP-1 contracts
   have hirrH := irreducible_of_factorQ hLLL (monic_of_prod hH) hfH
   have hirrHη := irreducible_of_factorQ hLLL (monic_of_prod hHη) hfHη
@@ -181,27 +207,36 @@ theorem structProg_sound {O : GOracle} {progT : TupProg} {progR : ResProg} {prog
   -- condition (c)
   rw [run_optBind_eq_some] at h
   obtain ⟨gη, hgη, h⟩ := h
-  obtain ⟨gη', hgη', hgenη⟩ := (hL Hη bη _ _ hgoodHη (Nat.one_le_iff_ne_zero.2
-    (Nat.factorial_ne_zero _))).1 (card_galLab_eta_le ℓ S hc₀ hc₁ hHη)
+  obtain ⟨gη', hgη', -, hcardη⟩ := lanSep_elements hL (ℓ := etaLab ℓ S hc₀ hc₁ hHη) (monic_of_prod hHη)
+    (separable_of_prod hvη hHη) (labelledBy_of_approx hvη hHη hbη)
+    (Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero _)) (card_galLab_eta_le ℓ S hc₀ hc₁ hHη)
   rw [hgη', Option.some.injEq] at hgη
   subst hgη
   simp only [Prog.run_bind] at h
-  split_ifs at h with hoC
-  swap
-  · exact absurd h (by simp)
+  have hcap : gη'.length ≤ S.r.factorial := hcardη ▸ card_galLab_eta_le ℓ S hc₀ hc₁ hHη
+  rw [run_landauCap_of_le progL hcap] at h
+  cases hoC : (progL H b gη'.length).run O with
+  | some _ =>
+    rw [hoC] at h
+    exact absurd h (by simp)
+  | none =>
+  rw [hoC] at h
   have hCC : CondC (S.pull (galPermGroup (fQ f) ℂ ℓ)) := by
-    rw [condC_iff_cards ℓ S hinj hle hc₀ hc₁ hH hHη hsep hm0, ← hgenη]
+    rw [condC_iff_cards ℓ S hinj hle hc₀ hc₁ hH hHη hsep hm0, hcardη]
     by_contra hle'
-    obtain ⟨g', hg', -⟩ := (hL H b _ _ hgoodH Nat.card_pos).1 (not_lt.1 hle')
-    rw [hoC] at hg'
-    exact absurd hg' (by simp)
+    obtain ⟨els, hels, -⟩ := (hL H b (hLab ℓ S hc₀ hH) _ (monic_of_prod hH) (separable_of_prod hvθ hH)
+      (labelledBy_of_approx hvθ hH hb) (by rw [← hcardη]; exact Nat.card_pos)).1 (not_lt.1 hle')
+    rw [hoC] at hels
+    exact absurd hels (by simp)
   have hbase : Wr.altBase S.m S.r ≤ S.pull (galPermGroup (fQ f) ℂ ℓ) :=
     (S.certify_iff_of_primitive hIM hAut hk hm h5 hr _ hG).2 ⟨hCA, hCB, hCC⟩
   -- the top quotient
+  dsimp only at h
   rw [run_optBind_eq_some] at h
   obtain ⟨⟨U, bU⟩, hU0, h⟩ := h
   obtain ⟨l, -, hUrun⟩ := firstSomeM_eq_some hU0
-  have hRU := hR f a ℓ _ (uFun S c₀ c₁ l) hgood (uFun_stable ℓ S hinj hle hc₀ hc₁ l)
+  have hRU := resSpec_of_poly hR hgood (uSLP S c₀ c₁ l) (uFun S c₀ c₁ l)
+    (toMvPolynomial_uSLP S c₀ c₁ l) (uFun_stable ℓ S hinj hle hc₀ hc₁ l)
   have hvU : Function.Injective fun j => exprVal ℓ (uFun S c₀ c₁ l j) := by
     by_contra hni
     rw [← hRU.1] at hni
@@ -211,9 +246,9 @@ theorem structProg_sound {O : GOracle} {progT : TupProg} {progR : ResProg} {prog
   dsimp only at h
   rw [run_optBind_eq_some] at h
   obtain ⟨gU, hgU, h⟩ := h
-  obtain ⟨gU', hgU', hgenU⟩ := (hS U bU (uLab ℓ S l hU hvU) _ (monic_of_prod hU)
+  obtain ⟨gU', hgU', hgenU, -⟩ := lanSep_elements hL (ℓ := uLab ℓ S l hU hvU) (monic_of_prod hU)
     (separable_of_prod hvU hU) (labelledBy_of_approx hvU hU hbU)
-    (Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (by positivity) (Nat.factorial_ne_zero _)))).1
+    (Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (by positivity) (Nat.factorial_ne_zero _)))
     (card_galLab_U_le ℓ S hinj hle hc₀ hc₁ l hU hvU hsep)
   rw [hgU', Option.some.injEq] at hgU
   subst hgU

@@ -8,6 +8,7 @@ import GaloisGroups.E2E.CameronGalois.TopGalois
 * `firstSomeM g l`: run `g` on the items of `l` in order and return the first `some`; `run_firstSomeM`
   (its result is `List.findSome?`), `firstSomeM_eq_some` and `firstSomeM_isSome`, and the cost bound
   `cost_firstSomeM_le` (at most `|l|` times the largest body cost).
+* `injInv`, `permOfInj`: an injective map `Fin r → Fin r` as a permutation, inverse by search.
 * `signPerm`, `liftSign`: a lift `C₂ ≀ S_r → S_m ≀ S_r` defined on permutations of the `2r` symbols,
   without reference to `G`; `signHom_liftSign`: on the image of `symHom`, it is a section of
   `signHom` (for `m ≥ 2`).
@@ -105,21 +106,45 @@ theorem sign_signPerm {m : ℕ} (hm : 2 ≤ m) (ε : ℤˣ) : Perm.sign (signPer
   · simp
   · rw [dif_pos ⟨hm, by decide⟩, Perm.sign_swap (by simp [Fin.ext_iff])]
 
-open Classical in
+/-- The preimage of `d` under an injective map `Fin r → Fin r`, by a search. -/
+def injInv {r : ℕ} (g : Fin r → Fin r) (h : ∀ a b, g a = g b → a = b) (d : Fin r) : Fin r :=
+  ((List.finRange r).find? fun c => decide (g c = d)).get (by
+    rw [List.find?_isSome]
+    obtain ⟨c, hc⟩ := (Finite.injective_iff_surjective.1 fun a b => h a b) d
+    exact ⟨c, List.mem_finRange c, by simpa using hc⟩)
+
+theorem apply_injInv {r : ℕ} (g : Fin r → Fin r) (h : ∀ a b, g a = g b → a = b) (d : Fin r) :
+    g (injInv g h d) = d := by
+  unfold injInv
+  have hs : ((List.finRange r).find? fun c => decide (g c = d)).isSome := by
+    rw [List.find?_isSome]
+    obtain ⟨c, hc⟩ := (Finite.injective_iff_surjective.1 fun a b => h a b) d
+    exact ⟨c, List.mem_finRange c, by simpa using hc⟩
+  have := List.find?_some (Option.eq_some_of_isSome hs)
+  simpa using this
+
+/-- An injective map `Fin r → Fin r` as a permutation, with the inverse found by search. -/
+def permOfInj {r : ℕ} (g : Fin r → Fin r) (h : ∀ a b, g a = g b → a = b) : Perm (Fin r) where
+  toFun := g
+  invFun := injInv g h
+  left_inv c := h _ _ (apply_injInv g h (g c))
+  right_inv d := apply_injInv g h d
+
+theorem permOfInj_apply {r : ℕ} (g : Fin r → Fin r) (h : ∀ a b, g a = g b → a = b) (c : Fin r) :
+    permOfInj g h c = g c := rfl
+
 /-- A lift to `S_m ≀ S_r` of a permutation of the `2r` symbols. -/
-noncomputable def liftSign (m : ℕ) {r : ℕ} (π : Perm (Fin r × ℤˣ)) : Wr m r :=
-  if h : Function.Bijective fun c => (π (c, 1)).1 then
-    ⟨fun d => signPerm m (π ((Equiv.ofBijective _ h).symm d, 1)).2, Equiv.ofBijective _ h⟩
+def liftSign (m : ℕ) {r : ℕ} (π : Perm (Fin r × ℤˣ)) : Wr m r :=
+  if h : ∀ a b, (π (a, 1)).1 = (π (b, 1)).1 → a = b then
+    ⟨fun d => signPerm m (π ((permOfInj _ h).symm d, 1)).2, permOfInj _ h⟩
   else 1
 
 /-- **`liftSign` is a section of `signHom`** on the image of `C₂ ≀ S_r`. -/
 theorem signHom_liftSign {m r : ℕ} (hm : 2 ≤ m) (s : SWr r) :
     Wr.signHom m r (liftSign m (SWr.symHom r s)) = s := by
-  have hb : Function.Bijective fun c => (SWr.symHom r s (c, 1)).1 := by
-    have : (fun c => (SWr.symHom r s (c, 1)).1) = s.right := rfl
-    rw [this]
-    exact s.right.bijective
-  have hτ : Equiv.ofBijective _ hb = s.right := Equiv.ext fun _ => rfl
+  have hb : ∀ a b, (SWr.symHom r s (a, 1)).1 = (SWr.symHom r s (b, 1)).1 → a = b :=
+    fun a b hab => s.right.injective hab
+  have hτ : permOfInj _ hb = s.right := Equiv.ext fun _ => rfl
   unfold liftSign
   rw [dif_pos hb]
   refine SemidirectProduct.ext (funext fun d => ?_) ?_
