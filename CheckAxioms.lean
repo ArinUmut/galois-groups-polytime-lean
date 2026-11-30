@@ -1546,6 +1546,10 @@ open GaloisGroups GaloisGroups.E2E
 #print axioms run_groupOrderP
 #print axioms cost_groupOrderP
 #print axioms isOrderAlg_groupOrderP
+#print axioms chainTest_cost
+#print axioms chainTest_claim
+#print axioms giantRel_run_iff
+#print axioms giantRel_isAlg
 #print axioms paperAlgorithms_correct
 #print axioms paper_statements
 #print axioms paper_theorems

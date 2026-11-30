@@ -293,6 +293,6 @@ section FinalTheorems
 open GaloisGroups GaloisGroups.E2E
 #assert_computable divApprox prepP algA3Main capLandau aglOrder stepA6 stepA5 stepA4 stepA3 coreA
   algAWith algA4With paperAlgorithms recogMain groupOrderP algAMain paperAlgorithmsMain
-  paperAlgorithmsFinal
+  paperAlgorithmsFinal chainTest giantRelP askFactorNF
 #assert_computable TowersField.thmBProg TowersField.prop13Prog TowersField.check13
 end FinalTheorems

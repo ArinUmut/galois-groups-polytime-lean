@@ -161,7 +161,7 @@ quadratic towers of Section 6 are in place.
 | [`E2E/Three/AlgA3.lean`](GaloisGroups/E2E/Three/AlgA3.lean), [`Checks.lean`](GaloisGroups/E2E/Three/Checks.lean), [`Steps.lean`](GaloisGroups/E2E/Three/Steps.lean) | Algorithm 4.3 | `algA3`: Algorithm 4.3 as a program with oracle queries; `algA3_correct`: it returns generators of `G` on every input |
 | [`E2E/Three/Cost.lean`](GaloisGroups/E2E/Three/Cost.lean) | Theorem A3 | `algA3_cost`: with polynomial cost bounds for the subroutines (stabilizer and tuple orbits, giant test, Landau), the cost of Algorithm 4.3 is polynomial in the input size; `a3BranchSpec_proof`: the contract `A3BranchSpec` |
 | [`E2E/Three/Spec2.lean`](GaloisGroups/E2E/Three/Spec2.lean) | Theorem A3 | `algA3_isA3BranchAlg`: the named program `algA3` meets the contract `IsA3BranchAlg`; `thmA3Prog_isTheoremA3Alg`: Theorem A3 for the named program `thmA3Prog` |
-| [`E2E/Main/`](GaloisGroups/E2E/Main) (19 files) | all results | the assembly: `paper_theoremsFinal` and `paperAlgorithmsFinal_correct` ([`Paper.lean`](GaloisGroups/E2E/Main/Paper.lean)) state the paper's theorems for the named programs, with every package's results discharging the contracts: Theorems A, 1.1, A3, A4, B, 6.4 and C2 and Propositions 1.2 and 1.3; the recognition contract for the geometry program `recogMain` ([`Recognition.lean`](GaloisGroups/E2E/Main/Recognition.lean)); the Schreier–Sims program `groupOrderP` for the order of `G` (`GroupOrder*.lean`) |
+| [`E2E/Main/`](GaloisGroups/E2E/Main) (24 files) | all results | the assembly: `paper_theoremsFinal` and `paperAlgorithmsFinal_correct` ([`Paper.lean`](GaloisGroups/E2E/Main/Paper.lean)) state the paper's theorems for the named programs, with every package's results discharging the contracts: Theorems A, 1.1, A3, A4, B, 6.4 and C2 and Propositions 1.2 and 1.3; the recognition contract for the geometry program `recogMain` ([`Recognition.lean`](GaloisGroups/E2E/Main/Recognition.lean)); the Schreier–Sims program `groupOrderP` for the order of `G` (`GroupOrder*.lean`); Theorem 2.4 over a number field, the program `giantRelP` with `giantRel_isAlg` (`GiantRel*.lean`) |
 
 The interface in `GaloisGroups/E2E/Interface/` fixes the common definitions and the final statements:
 
@@ -202,7 +202,8 @@ Running times are stated in the oracle model: oracle calls and loop steps are co
 | `FSWComponents`, `DiscComponents` | effective Chebotarev under QRH (Frei–Sofos–Widmer) and Serre's discriminant bound, for the components of the 2- and 3-point algebras |
 | `WittSymplectic`, `SymplecticTransvectionsGenerate` | Witt's theorem for alternating forms, and generation of `Sp(V, B)` by symplectic transvections (Artin, *Geometric Algebra*, ch. III) |
 | `HeringTheoremEven` (`HeringEven` in `Three/Hering.lean`) | Hering's theorem in characteristic 2, with the `G₂(q)'` class given by the order of its normalizer in `ΓL_6(q)` |
-| `IsOuterAlgA4`, `IsGiantTestRelAlg`, `IsSqTestAlg`, `IsChainPresAlg` | four subroutine contracts assumed by the final theorems: the outer step of Proposition 4.9 in the form Theorem A4 uses, Theorem 2.4 over a number field, the square tests of Theorem B (b), and the layer presentations of the Landau–Miller chain in Proposition 1.3 |
+| `CitedSqTestAlg`, `CitedChainPresAlg`, `IsRootStageAlg` | standard number-field computations on top of the cited factorization (H. Cohen, *A Course in Computational Algebraic Number Theory*, GTM 138; [Len83, Lan85]): the square tests of Theorem B (b), the layer presentations of the Landau–Miller chain in Proposition 1.3, and the presentation of `K(α)` in the stabilizer chain of Theorem 2.4 ([`Cited.lean`](GaloisGroups/E2E/Main/Cited.lean), [`GiantRelProg.lean`](GaloisGroups/E2E/Main/GiantRelProg.lean)) |
+| `IsOuterAlgA4` | the outer step of Proposition 4.9 in the form Theorem A4 uses, a subroutine contract of the final theorems |
 
 ## Building
 
@@ -218,7 +219,7 @@ lake env lean CheckComputable.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 1374 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 1378 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom. `CheckComputable.lean` runs `#assert_computable` on the algorithms of the end-to-end development, and CI fails if one of them is not compiled code.
 
 ## License

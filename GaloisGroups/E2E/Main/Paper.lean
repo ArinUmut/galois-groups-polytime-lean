@@ -6,6 +6,8 @@ import GaloisGroups.E2E.Main.TheoremC2
 import GaloisGroups.E2E.Main.QRH
 import GaloisGroups.E2E.Main.GroupOrder
 import GaloisGroups.E2E.Main.Recognition
+import GaloisGroups.E2E.Main.Cited
+import GaloisGroups.E2E.Main.GiantRel
 import GaloisGroups.E2E.NumberTheoryProg.P12Cost3
 
 /-!
@@ -32,8 +34,10 @@ of the contract.
 * `isOrderAlg_groupOrderP`: the Schreier–Sims program `groupOrderP` meets `IsOrderAlg`, and
   `algAMain`, `paperAlgorithmsMain`, `paperAlgorithmsMain_correct`, `paper_theoremsMain` are the
   statements above with `ord := groupOrderP`;
-* `paperAlgorithmsFinal_correct`, `paper_theoremsFinal`: with `ord := groupOrderP` and WP-7c's
-  `red := red12` (`isProp12Alg_red12`).
+* `paperAlgorithmsFinal_correct`, `paper_theoremsFinal`: with `ord := groupOrderP`, WP-7c's
+  `red := red12` (`isProp12Alg_red12`) and the relative giant test `giantRel := giantRelP stage`
+  (`giantRel_isAlg`). The remaining hypotheses are `IsOuterAlgA4 outer` and the cited computations
+  `CitedSqTestAlg sq`, `CitedChainPresAlg pres`, `IsRootStageAlg stage` (`Main/Cited`).
 -/
 
 namespace GaloisGroups.E2E
@@ -125,26 +129,29 @@ theorem paper_theoremsMain {outer : ℕ → OuterProg} {red : ℕ → PrimProg �
       Theorem64 ∧ TheoremC2 :=
   paper_theorems isOrderAlg_groupOrderP houter hred hsq hpres hgr
 
-/-- **The named programs of the paper**, with `ord := groupOrderP` and `red := red12`. -/
+/-- **The named programs of the paper**, with `ord := groupOrderP`, `red := red12` and
+`giantRel := giantRelP stage`. -/
 def paperAlgorithmsFinal (outer : ℕ → OuterProg) (sq : TowersField.SqTestProg)
-    (pres : TowersField.ChainPresProg) (giantRel : NFData → NFPoly → GProg Bool) : PaperAlgorithms :=
-  paperAlgorithmsMain outer NumberTheoryProg.red12 sq pres giantRel
+    (pres : TowersField.ChainPresProg) (stage : RootStageProg) : PaperAlgorithms :=
+  paperAlgorithmsMain outer NumberTheoryProg.red12 sq pres (giantRelP stage)
 
 /-- **All algorithmic statements of the paper** for `paperAlgorithmsFinal`. -/
 theorem paperAlgorithmsFinal_correct {outer : ℕ → OuterProg} {sq : TowersField.SqTestProg}
-    {pres : TowersField.ChainPresProg} {giantRel : NFData → NFPoly → GProg Bool}
-    (houter : IsOuterAlgA4 outer) (hsq : TowersField.IsSqTestAlg sq)
-    (hpres : TowersField.IsChainPresAlg pres) (hgr : IsGiantTestRelAlg giantRel) :
-    (paperAlgorithmsFinal outer sq pres giantRel).Correct :=
-  paperAlgorithmsMain_correct houter NumberTheoryProg.isProp12Alg_red12 hsq hpres hgr
+    {pres : TowersField.ChainPresProg} {stage : RootStageProg}
+    (houter : IsOuterAlgA4 outer) (hsq : CitedSqTestAlg sq)
+    (hpres : CitedChainPresAlg pres) (hstage : IsRootStageAlg stage) :
+    (paperAlgorithmsFinal outer sq pres stage).Correct :=
+  paperAlgorithmsMain_correct houter NumberTheoryProg.isProp12Alg_red12 hsq hpres
+    (giantRel_isAlg hstage)
 
-/-- **The final statements** with `ord := groupOrderP` and `red := red12`. -/
+/-- **The final statements** with `ord := groupOrderP`, `red := red12` and the relative giant test
+`giantRelP stage`. -/
 theorem paper_theoremsFinal {outer : ℕ → OuterProg} {sq : TowersField.SqTestProg}
-    {pres : TowersField.ChainPresProg} {giantRel : NFData → NFPoly → GProg Bool}
-    (houter : IsOuterAlgA4 outer) (hsq : TowersField.IsSqTestAlg sq)
-    (hpres : TowersField.IsChainPresAlg pres) (hgr : IsGiantTestRelAlg giantRel) :
+    {pres : TowersField.ChainPresProg} {stage : RootStageProg}
+    (houter : IsOuterAlgA4 outer) (hsq : CitedSqTestAlg sq)
+    (hpres : CitedChainPresAlg pres) (hstage : IsRootStageAlg stage) :
     (TheoremA ∧ Theorem11 ∧ TheoremA3 ∧ TheoremA4 ∧ Prop12 ∧ Prop13 ∧ TheoremB) ∧
       Theorem64 ∧ TheoremC2 :=
-  paper_theoremsMain houter NumberTheoryProg.isProp12Alg_red12 hsq hpres hgr
+  paper_theoremsMain houter NumberTheoryProg.isProp12Alg_red12 hsq hpres (giantRel_isAlg hstage)
 
 end GaloisGroups.E2E
