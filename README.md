@@ -90,9 +90,9 @@ describes each file.
 
 The directory `GaloisGroups/E2E/` is the end-to-end development. Its aim is a proof of every statement
 of the paper in which only the cited literature is assumed; each cited result is a hypothesis (`Prop`)
-whose docstring names the source. The labelled Galois groups, the precision argument, the group
-theory of Section 3, the classical groups of Section 4, Theorem A3 with its algorithm and cost, and
-the quadratic towers of Section 6 are in place.
+whose docstring names the source. The labelled Galois groups, the precision argument, Section 3
+with the correctness of the Cameron branch, the classical groups of Section 4, Theorem A3 with its
+algorithm and cost, and the quadratic towers of Section 6 are in place.
 
 | File | Paper | Main results |
 |---|---|---|
@@ -119,6 +119,11 @@ the quadratic towers of Section 6 are in place.
 | [`E2E/Cameron/TopTransitive.lean`](GaloisGroups/E2E/Cameron/TopTransitive.lean) | Lemma 3.1 (a), Theorem 3.8 | `topTransitive_pull`; `cameronBranch_correct_of_primitive`: for primitive `G`, an output of the branch equals `G` |
 | [`E2E/Cameron/Orbital.lean`](GaloisGroups/E2E/Cameron/Orbital.lean) | Lemma 3.1 (b) | `gammaJ_orbital`: a Cameron group is transitive on the ordered edges of `Γ_J` |
 | [`E2E/Cameron/MarotiArith.lean`](GaloisGroups/E2E/Cameron/MarotiArith.lean) | §3, Theorem A step 6 | `large_order_giant_or_cameron`: under `MarotiTheorem`, a primitive group of degree `n > 24` with `|G| ≥ n^{1+⌊log₂ n⌋}` is a giant or a Cameron group with `m ≥ 5` |
+| [`E2E/CameronGalois/Action.lean`](GaloisGroups/E2E/CameronGalois/Action.lean), [`Instance.lean`](GaloisGroups/E2E/CameronGalois/Instance.lean), [`Exprs.lean`](GaloisGroups/E2E/CameronGalois/Exprs.lean), [`ExprsTop.lean`](GaloisGroups/E2E/CameronGalois/ExprsTop.lean) | §3.3 | `G ≤ Aut Γ` permutes the sets `W_{c,x}` and embeds in `S_m ≀ S_r`; `θ_{c,x}`, `η_c`, `u_{c,±}` as integral expressions in the roots, equivariant, with `c₀`, `c₁` within the paper's bounds |
+| [`E2E/CameronGalois/CertifyGalois.lean`](GaloisGroups/E2E/CameronGalois/CertifyGalois.lean), [`OrbitTests.lean`](GaloisGroups/E2E/CameronGalois/OrbitTests.lean), [`Certificate.lean`](GaloisGroups/E2E/CameronGalois/Certificate.lean), [`Certificate2.lean`](GaloisGroups/E2E/CameronGalois/Certificate2.lean) | Lemma 3.5 | the Galois translations: `lTop_eq_fixedField` (`L_top = L^N`), `condA_iff`, `condB_iff`, `condC_iff`; the conditions as orbit conditions of `Gal(h)` and an order comparison (`condC_iff_cards`) |
+| [`E2E/CameronGalois/TopGalois.lean`](GaloisGroups/E2E/CameronGalois/TopGalois.lean), [`OutGens.lean`](GaloisGroups/E2E/CameronGalois/OutGens.lean) | Lemma 3.6 | `√D_c ↦ sgn(σ)√D_{τc}`, the choice of `λ`, `U ∈ K[X]`, `Gal(U) = π(G)` inside `C₂ ≀ S_r`; the output list generates `G` |
+| [`E2E/CameronGalois/StructProg.lean`](GaloisGroups/E2E/CameronGalois/StructProg.lean), [`BranchProg.lean`](GaloisGroups/E2E/CameronGalois/BranchProg.lean), [`StructSound.lean`](GaloisGroups/E2E/CameronGalois/StructSound.lean), [`StructComplete.lean`](GaloisGroups/E2E/CameronGalois/StructComplete.lean), [`BranchComplete.lean`](GaloisGroups/E2E/CameronGalois/BranchComplete.lean) | Algorithm 3.7, Theorem 3.8 | `cameronProg`: Algorithm 3.7 as a program with oracle queries; every output generates `G` for primitive `G`, and every primitive Cameron group with `m ≥ 5` gets an output |
+| [`E2E/CameronGalois/Main.lean`](GaloisGroups/E2E/CameronGalois/Main.lean) | Theorem 3.8 | `cameronBranchCorrect`: the correctness part of the contract `CameronBranchSpec`, from the core contracts and the step specifications `LabelledResolventSpec`, `LandauLabSepSpec` |
 | [`E2E/Towers/Kummer2.lean`](GaloisGroups/E2E/Towers/Kummer2.lean) | Corollary 6.1 | `kummer_quadratic_duality`: for finite Galois `L/F` with `2 ≠ 0`, `(Fˣ ∩ L^{×2})/F^{×2} ≃* Hom(Gal(L/F), {±1})`, from Mathlib's Hilbert 90 |
 | [`E2E/Towers/Wreath.lean`](GaloisGroups/E2E/Towers/Wreath.lean) | §6 | the iterated wreath product `W_r`, `card_wreathW`; `abelianization_W`: `Hom(W_r, {±1})` has `2^r` elements, spanned by the level parities |
 | [`E2E/Towers/TowerGalois.lean`](GaloisGroups/E2E/Towers/TowerGalois.lean) | §6.1 | `tower_gal_le_W`: the Galois group of a quadratic tower lies in `W_r`; `tower_order`: `|G_j| = |G_{j−1}|·2^{2^{j−1} − dim R_j}` |
@@ -192,7 +197,7 @@ lake env lean CheckAxioms.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 572 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 657 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom.
 
 ## License
