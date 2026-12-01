@@ -42,13 +42,11 @@ The paper also proves the following:
 
 ## What is formalized
 
-The Lean development proves the case analysis of Theorems A and A4, several lemmas in full and steps of
-other proofs. The lemmas proved in full include Lemma 2.8, Lemma 4.2, Lemma 5.1 (in a more general
-form), Lemma S, Lemma U, Lemma H90 and Galois's theorem on solvable groups of prime degree. The classification
-theorems, the number-theoretic subroutines and the correctness of the branches of the algorithms enter
-as explicit hypotheses (`Prop`s), never as axioms. The subroutines are factorization over number
-fields, Landau's splitting-field algorithm and effective Chebotarev bounds. Section 7.2 of the paper
-describes each file.
+The Lean development proves every statement of the paper. The classification theorems and the
+number-theoretic subroutines enter as explicit hypotheses (`Prop`s), never as axioms; the subroutines
+are factorization over number fields, Landau's splitting-field algorithm and effective Chebotarev
+bounds. Running times are proved in the oracle model. Section 7.2 of the paper describes the
+development file by file.
 
 | File | Paper | Main results |
 |---|---|---|
@@ -88,7 +86,7 @@ describes each file.
 
 ### End-to-end development
 
-[`E2E.md`](E2E.md) maps the statements of the paper to their Lean names and lists the hypotheses of the final theorems `paper_theoremsOuter` and `paperAlgorithmsOuter_correct`.
+[`E2E.md`](E2E.md) maps the statements of the paper to their Lean names and lists the hypotheses of the final theorems `paper_theoremsMain` and `paperAlgorithmsMain_correct`.
 
 The directory `GaloisGroups/E2E/` is the end-to-end development. Its aim is a proof of every statement
 of the paper in which only the cited literature is assumed; each cited result is a hypothesis (`Prop`)
@@ -147,6 +145,7 @@ quadratic towers of Section 6 are in place.
 | [`E2E/NumberTheory/E3Primes.lean`](GaloisGroups/E2E/NumberTheory/E3Primes.lean), [`Quintic.lean`](GaloisGroups/E2E/NumberTheory/Quintic.lean), [`Eisenstein.lean`](GaloisGroups/E2E/NumberTheory/Eisenstein.lean), [`Distinct.lean`](GaloisGroups/E2E/NumberTheory/Distinct.lean), `Prop12*.lean` | Proposition 1.2 | `e3_primes` (E.3), `exists_quintic_symm` (E.4, a CRT quintic with group `S₅`), `exists_inertia_moves_root` (E.8: inertia moves a root of an Eisenstein polynomial), `isPrimitiveGal_of_blocks`; `prop12_math_full`: under QRH, a monic `f ∈ ℤ[X]` of degree `5^k` with primitive Galois group exists |
 | [`E2E/NumberTheory/ConductorDisc.lean`](GaloisGroups/E2E/NumberTheory/ConductorDisc.lean) | Proposition 1.2, E.3 | `exponent_dvd_discr`: `disc(minpoly γ)` lies in the conductor of `ℤ[γ]` |
 | [`E2E/NumberTheoryProg/`](GaloisGroups/E2E/NumberTheoryProg) (42 files) | Proposition 1.2, Proposition 4.9 | both algorithms as computable programs with correctness and cost: `isProp12Alg_red12`, the construction of Proposition 1.2 by prime search, CRT and norm polynomials, with cost `2^{K(n+1)}(s+2)^K`; `isOuterAlg_outerProg`, Proposition 4.9 under the contract `OuterSubsSpec`, with cost `K(s+2)^K`; `isOuterAlgA4_outerProg`, the same program in the form Theorem A4 uses, with labellings compatible with the residue labels and a polynomial bound on `p₀` |
+| [`E2E/OuterSubs/`](GaloisGroups/E2E/OuterSubs) (129 files) | Proposition 4.9 | the model and coordinatization programs of Proposition 4.9: `modelMain` returns the model data `(S, e, ψ)` from the recognition output, `coordMain` the residue coordinates at every scanned prime; the good-prime clauses for the families (P), (L), (Y), (Y2) and (Q); `isOuterAlgA4_main`: the program `outerProg modelMain coordMain` meets `IsOuterAlgA4`, with the generation of the symplectic group by transvections (`SymplecticTransvectionsGenerate`) as the only geometric hypothesis |
 | [`E2E/TowersField/`](GaloisGroups/E2E/TowersField) (17 files) | §6, Theorem B, Proposition 1.3 | quadratic towers over `ℚ` with their labelling; Corollary 6.1, Theorem 6.2 (a)–(c) with the scan and its cost, Corollary 6.3, Proposition W for towers under `Shafarevich`; Theorem B (a) on the field side and (b) with its cost; Proposition 1.3 with the order bound `|Gal(h)| ≤ 2^{2C(k+1)}`, the program `prop13Prog` and its cost; the contracts `TowerSpecs`, `ThmBSpec`, `Prop13Spec` |
 | [`E2E/Classical/Orders.lean`](GaloisGroups/E2E/Classical/Orders.lean) | §4 | `card_GLV`, `card_SLV_mul`, `card_GammaL`, `card_GammaSp_le`; `classicalOrders_proof`: the orders and indices of the classical groups used in Propositions 4.1, 4.5 and 4.8 |
 | [`E2E/Classical/Transitivity.lean`](GaloisGroups/E2E/Classical/Transitivity.lean) | Lemma 4.6 | `PSL_transitive_noncollinear_triples` (`d ≥ 3`), `SL_transitive_independent_pairs` (`a ≥ 3`), `Sp_orbits_pairs` (under `WittSymplectic`) |
@@ -163,7 +162,7 @@ quadratic towers of Section 6 are in place.
 | [`E2E/Three/AlgA3.lean`](GaloisGroups/E2E/Three/AlgA3.lean), [`Checks.lean`](GaloisGroups/E2E/Three/Checks.lean), [`Steps.lean`](GaloisGroups/E2E/Three/Steps.lean) | Algorithm 4.3 | `algA3`: Algorithm 4.3 as a program with oracle queries; `algA3_correct`: it returns generators of `G` on every input |
 | [`E2E/Three/Cost.lean`](GaloisGroups/E2E/Three/Cost.lean) | Theorem A3 | `algA3_cost`: with polynomial cost bounds for the subroutines (stabilizer and tuple orbits, giant test, Landau), the cost of Algorithm 4.3 is polynomial in the input size; `a3BranchSpec_proof`: the contract `A3BranchSpec` |
 | [`E2E/Three/Spec2.lean`](GaloisGroups/E2E/Three/Spec2.lean) | Theorem A3 | `algA3_isA3BranchAlg`: the named program `algA3` meets the contract `IsA3BranchAlg`; `thmA3Prog_isTheoremA3Alg`: Theorem A3 for the named program `thmA3Prog` |
-| [`E2E/Main/`](GaloisGroups/E2E/Main) (25 files) | all results | the assembly: `paper_theoremsFinal` and `paperAlgorithmsFinal_correct` ([`Paper.lean`](GaloisGroups/E2E/Main/Paper.lean)) state the paper's theorems for the named programs, with every package's results discharging the contracts: Theorems A, 1.1, A3, A4, B, 6.4 and C2 and Propositions 1.2 and 1.3; the recognition contract for the geometry program `recogMain` ([`Recognition.lean`](GaloisGroups/E2E/Main/Recognition.lean)); the Schreier–Sims program `groupOrderP` for the order of `G` (`GroupOrder*.lean`); Theorem 2.4 over a number field, the program `giantRelP` with `giantRel_isAlg` (`GiantRel*.lean`); `paper_theoremsOuter` and `paperAlgorithmsOuter_correct` ([`Final.lean`](GaloisGroups/E2E/Main/Final.lean)), the final statements with the outer program of Proposition 4.9 |
+| [`E2E/Main/`](GaloisGroups/E2E/Main) (25 files) | all results | the assembly: `paper_theoremsFinal` and `paperAlgorithmsFinal_correct` ([`Paper.lean`](GaloisGroups/E2E/Main/Paper.lean)) state the paper's theorems for the named programs, with every package's results discharging the contracts: Theorems A, 1.1, A3, A4, B, 6.4 and C2 and Propositions 1.2 and 1.3; the recognition contract for the geometry program `recogMain` ([`Recognition.lean`](GaloisGroups/E2E/Main/Recognition.lean)); the Schreier–Sims program `groupOrderP` for the order of `G` (`GroupOrder*.lean`); Theorem 2.4 over a number field, the program `giantRelP` with `giantRel_isAlg` (`GiantRel*.lean`); `paper_theoremsMain` and `paperAlgorithmsMain_correct` ([`Final.lean`](GaloisGroups/E2E/Main/Final.lean)), the final statements for the outer program `outerProg modelMain coordMain` of [`E2E/OuterSubs`](GaloisGroups/E2E/OuterSubs), with `hSG` and the cited computations as hypotheses; `paper_theoremsOuter` and `paperAlgorithmsOuter_correct`, the same statements with the outer program as a parameter |
 
 The interface in `GaloisGroups/E2E/Interface/` fixes the common definitions and the final statements:
 
@@ -205,7 +204,8 @@ Running times are stated in the oracle model: oracle calls and loop steps are co
 | `WittSymplectic`, `SymplecticTransvectionsGenerate` | Witt's theorem for alternating forms, and generation of `Sp(V, B)` by symplectic transvections (Artin, *Geometric Algebra*, ch. III) |
 | `HeringTheoremEven` (`HeringEven` in `Three/Hering.lean`) | Hering's theorem in characteristic 2, with the `G₂(q)'` class given by the order of its normalizer in `ΓL_6(q)` |
 | `CitedSqTestAlg`, `CitedChainPresAlg`, `IsRootStageAlg` | standard number-field computations on top of the cited factorization (H. Cohen, *A Course in Computational Algebraic Number Theory*, GTM 138; [Len83, Lan85]): the square tests of Theorem B (b), the layer presentations of the Landau–Miller chain in Proposition 1.3, and the presentation of `K(α)` in the stabilizer chain of Theorem 2.4 ([`Cited.lean`](GaloisGroups/E2E/Main/Cited.lean), [`GiantRelProg.lean`](GaloisGroups/E2E/Main/GiantRelProg.lean)) |
-| `OuterSubsSpec` | the residue-side coordinates of the recognized geometry at the primes of the scan, for the model and coordinatization programs of Proposition 4.9; the one subroutine contract of `paper_theoremsOuter` |
+
+The outer programs are part of the development: `E2E/OuterSubs/` provides `modelMain` and `coordMain`, and `isOuterAlgA4_main` proves that `outerProg modelMain coordMain` meets `IsOuterAlgA4`. The final theorems `paper_theoremsMain` and `paperAlgorithmsMain_correct` therefore assume only the cited literature and the cited computations.
 
 ## Building
 
@@ -221,7 +221,7 @@ lake env lean CheckComputable.lean
 
 ## Axioms
 
-`CheckAxioms.lean` prints the axioms of 1385 main theorems. Each of them depends only on `propext`,
+`CheckAxioms.lean` prints the axioms of 1399 main theorems. Each of them depends only on `propext`,
 `Classical.choice` and `Quot.sound`, and CI fails on any other axiom. `CheckComputable.lean` runs `#assert_computable` on the algorithms of the end-to-end development, and CI fails if one of them is not compiled code.
 
 ## License

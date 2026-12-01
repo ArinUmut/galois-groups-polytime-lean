@@ -13,12 +13,14 @@ model. An algorithm is a program in the cost monad `Prog` (`Interface/Prog`) ove
 that answers the queries of the cited subroutines; oracle calls and loop steps are counted, each
 program lists its uncharged local steps in its docstring, and every program the algorithms run
 passes `#assert_computable` (`Interface/Computable`, run on the programs by `CheckComputable.lean`). The
-final theorems are `paper_theoremsOuter` and `paperAlgorithmsOuter_correct` in
+final theorems are `paper_theoremsMain` and `paperAlgorithmsMain_correct` in
 [`GaloisGroups/E2E/Main/Final.lean`](GaloisGroups/E2E/Main/Final.lean), built on `paper_theoremsFinal` and
 `paperAlgorithmsFinal_correct` in [`GaloisGroups/E2E/Main/Paper.lean`](GaloisGroups/E2E/Main/Paper.lean). They state Theorems A, 1.1,
-A3, A4, B, 6.4 and C2 and Propositions 1.2 and 1.3 for named programs; their hypotheses are listed
-in the last section. Worked examples, the scripts of §7.1 and a few side remarks are outside the
-formalization, and the notes of the corresponding rows say what Lean covers.
+A3, A4, B, 6.4 and C2 and Propositions 1.2 and 1.3 for named programs; their hypotheses are `hSG`,
+the generation of the symplectic group by transvections, and the cited computations, listed in the
+last section. The repository has 546 Lean modules; `CheckAxioms.lean` prints 1399 theorems. Worked
+examples, the scripts of §7.1 and a few side remarks are outside the formalization, and the notes of
+the corresponding rows say what Lean covers.
 
 ## How to read the map
 
@@ -39,14 +41,14 @@ specifications of the cited algorithms and that every query and every answer has
 most `K (size + 2)^K`. The running time of a program is `Prog.cost O`, the sum of the costs of the
 queries along the run.
 
-`CheckAxioms.lean` prints the axioms of the main theorems, the final theorems included; each depends
+`CheckAxioms.lean` prints the axioms of 1399 main theorems, the final theorems included; each depends
 on `propext`, `Classical.choice` and `Quot.sound` alone.
 
 ## §1 Introduction
 
 | statement | Lean | hypotheses | notes |
 |---|---|---|---|
-| All algorithmic statements: Theorems A, 1.1, A3, A4, B, Propositions 1.2, 1.3; Theorem 6.4; Theorem C2 | `PaperAlgorithms`, `PaperAlgorithms.Correct`, `PaperAlgorithms.statements` (`Interface/Statements2`); `paperAlgorithms`, `paperAlgorithms_correct`, `paper_statements`, `paper_theorems`, `paperAlgorithmsFinal`, `paperAlgorithmsFinal_correct`, `paper_theoremsFinal` (`Main/Paper`) | `paper_theorems`: the contracts `IsOrderAlg ord`, `IsOuterAlgA4 outer`, `IsProp12Alg red`, `IsSqTestAlg sq`, `IsChainPresAlg pres`, `IsGiantTestRelAlg giantRel`; `paper_theoremsFinal`: `IsOuterAlgA4 outer`, `CitedSqTestAlg sq`, `CitedChainPresAlg pres`, `IsRootStageAlg stage`; inside the statements `Level0Spec O`, `Literature`, `AnalyticLiterature`, `QRH δ`, `AutAlternating` | `paper_theorems` is the conjunction `(TheoremA ∧ Theorem11 ∧ TheoremA3 ∧ TheoremA4 ∧ Prop12 ∧ Prop13 ∧ TheoremB) ∧ Theorem64 ∧ TheoremC2` under six contracts. `paper_theoremsFinal` is the same conjunction for `ord := groupOrderP`, `red := red12`, `giantRel := giantRelP stage`; these programs meet their contracts by `isOrderAlg_groupOrderP` (`Main/Paper`), `isProp12Alg_red12` (`NumberTheoryProg/P12Cost3`) and `giantRel_isAlg` (`Main/GiantRel`) |
+| All algorithmic statements: Theorems A, 1.1, A3, A4, B, Propositions 1.2, 1.3; Theorem 6.4; Theorem C2 | `PaperAlgorithms`, `PaperAlgorithms.Correct`, `PaperAlgorithms.statements` (`Interface/Statements2`); `paperAlgorithms`, `paperAlgorithms_correct`, `paper_statements`, `paper_theorems`, `paperAlgorithmsFinal`, `paperAlgorithmsFinal_correct`, `paper_theoremsFinal` (`Main/Paper`); `paperAlgorithmsMain_correct_generic`, `paper_theoremsMain_generic` (`Main/Paper`); `paperAlgorithmsMain_correct`, `paper_theoremsMain` (`Main/Final`) | `paper_theorems`: the contracts `IsOrderAlg ord`, `IsOuterAlgA4 outer`, `IsProp12Alg red`, `IsSqTestAlg sq`, `IsChainPresAlg pres`, `IsGiantTestRelAlg giantRel`; `paper_theoremsFinal`: `IsOuterAlgA4 outer`, `CitedSqTestAlg sq`, `CitedChainPresAlg pres`, `IsRootStageAlg stage`; `paper_theoremsMain`: `hSG`, `CitedSqTestAlg sq`, `CitedChainPresAlg pres`, `IsRootStageAlg stage`; inside the statements `Level0Spec O`, `Literature`, `AnalyticLiterature`, `QRH δ`, `AutAlternating` | `paper_theorems` is the conjunction `(TheoremA ∧ Theorem11 ∧ TheoremA3 ∧ TheoremA4 ∧ Prop12 ∧ Prop13 ∧ TheoremB) ∧ Theorem64 ∧ TheoremC2` under six contracts. `paper_theoremsFinal` is the same conjunction for `ord := groupOrderP`, `red := red12`, `giantRel := giantRelP stage`; these programs meet their contracts by `isOrderAlg_groupOrderP` (`Main/Paper`), `isProp12Alg_red12` (`NumberTheoryProg/P12Cost3`) and `giantRel_isAlg` (`Main/GiantRel`). `paper_theoremsMain` is `paper_theoremsFinal` with `outer := outerProg modelMain coordMain`; `isOuterAlgA4_main` (`OuterSubs/OuterSubsSpecMain`) discharges `IsOuterAlgA4` with `hSG` |
 | Theorem A (primitivity test; `G` and `\|G\|` in time `n^{O(log n)} poly(s)`) | statement `TheoremA`, `IsTheoremAAlg` (`Interface/Statements`), `TheoremAFor` (`Interface/Statements2`); program `algAWith` (`Main/TheoremAProg`); correctness `algAWith_correct`, `coreA_correct` (`Main/TheoremAProg`); cost `algAWith_cost`, `coreA_cost` (`Main/TheoremACost`); `algAWith_theoremAFor` (`Main/Paper`); preparation `prepP`, `prep_correct`, `prep_cost` (`Main/Prep`) | `Level0Spec O`; `Literature` (fields `maroti`, `sixTransitive`, `burnside`, `threeTransitive`, `heringEven`, `imrichMiller`, `sabidussi`); `AutAlternating`; `IsOrderAlg ord` | `algAWith ord` runs the steps of §3 in the paper's order (step 6 last). The cost clause is `K (polySize f + 2)^(K (⌊log₂ n⌋+1))`. The order of a Cameron output is read from its generators by the parameter `ord` (`IsOrderAlg`, `Main/TheoremAProg`), which the Schreier–Sims program `groupOrderP` (`Main/GroupOrder`) meets (`isOrderAlg_groupOrderP`, `Main/Paper`); the paper reads it from Lemma 3.6(b). `prepP` carries out the reduction to monic input and computes the labels; the input of `TheoremA` is any irreducible `f ∈ ℤ[X]` (`InputOK`). `algAWith_theoremAFor` gives `TheoremAFor (algAWith ord)` from `IsOrderAlg ord`, and `theoremA_of` (`Interface/Statements2`) turns it into `TheoremA` |
 | Theorem 1.1 (i)–(iii) (running times) | `Theorem11`, `IsTheorem11Alg` (`Interface/Statements`), `Theorem11Costs`, `Theorem11For` (`Interface/Statements2`); `algAWith_theorem11Costs` (`Main/Theorem11`), `algAWith_theorem11For` (`Main/Paper`); `five_pow_le_card` (`Main/Bridges`), `five_pow_le` (`Cameron/Branch`); `length_cameronProg_le`, `length_cameronProg_le_of_cameron` (`Main/CameronLen`) | as Theorem A | The three cases are `IsGiant (GalLab f ℓ)`, `IsKTransitiveGal f 3`, and `IsCameron (GalLab f ℓ) m k r` with `5 ≤ m`, with bounds `poly(s)` and `poly(s, 2^r r!)`. `5^r ≤ n` (the bound `r ≤ log_5 n`) is `five_pow_le_card`. The consequence `n^{O(log log n)}` for the Cameron branch is `two_pow_mul_factorial_le` (`CameronGalois/CostUtil`). The remark that the bound is polynomial for `r = O(log n/log log n)` is outside the formalization |
 | Theorem A3 (3-transitivity test; `G` on complex labels in `poly(n,s)`) | `TheoremA3` (`Interface/Statements`), `theoremA3` (`Main/TheoremA3`); program `algA3Main`; `algA3Main_correct`, `algA3Main_cost` (`Main/TheoremA3`); `thmA3Prog_isTheoremA3Alg` (`Three/Spec2`) | none (`Level0Spec O` and `Literature`, fields `burnside`, `threeTransitive`, `heringEven`, `sixTransitive`, occur inside `TheoremA3`) | Details in the rows of §4.1 |
@@ -293,7 +295,7 @@ these named programs.
 | `algAWith ord` (with `coreA`, `stepA3`–`stepA6`) | `Main/TheoremAProg` | Theorem A, Theorem 1.1 | `algAWith_correct` (`Main/TheoremAProg`), `algAWith_cost` (`Main/TheoremACost`), `algAWith_theorem11Costs` (`Main/Theorem11`), `algAWith_theoremAFor`, `algAWith_theorem11For` (`Main/Paper`) |
 | `algA3Main` | `Main/TheoremA3` | Theorem A3 | `algA3Main_correct`, `algA3Main_cost`, `theoremA3` |
 | `algA4With outer c` | `Main/TheoremA4` | Theorem A4 (steps 1–4; steps 5–6 through the parameter `outer`) | `algA4With_correct_run`, `algA4With_cost`, `algA4With_isTheoremA4Alg` |
-| `paperAlgorithms ord outer red sq pres giantRel` | `Main/Paper` | the named programs of all algorithmic statements | `paperAlgorithms_correct`, `paper_statements`, `paper_theorems`; `paperAlgorithmsMain outer red sq pres giantRel` (`ord = groupOrderP`): `paperAlgorithmsMain_correct`, `paper_theoremsMain`; `paperAlgorithmsFinal outer sq pres stage` (`ord = groupOrderP`, `red = red12`, `giantRel = giantRelP stage`): `paperAlgorithmsFinal_correct`, `paper_theoremsFinal` |
+| `paperAlgorithms ord outer red sq pres giantRel` | `Main/Paper` | the named programs of all algorithmic statements | `paperAlgorithms_correct`, `paper_statements`, `paper_theorems`; `paperAlgorithmsMain outer red sq pres giantRel` (`ord = groupOrderP`): `paperAlgorithmsMain_correct_generic`, `paper_theoremsMain_generic`; `paperAlgorithmsFinal outer sq pres stage` (`ord = groupOrderP`, `red = red12`, `giantRel = giantRelP stage`): `paperAlgorithmsFinal_correct`, `paper_theoremsFinal`; with `outer := outerProg modelMain coordMain`: `paperAlgorithmsMain_correct`, `paper_theoremsMain` (`Main/Final`) |
 | `groupOrderP` | `Main/GroupOrder` | order of a permutation group from generators (Schreier–Sims) | `isOrderAlg_groupOrderP` (`Main/Paper`) |
 | `thmBProg sq` | `TowersField/ThmBProg` | Theorem B(b) | `thmBProg_isThmBAlg`, `theoremBFor_thmBProg` (`TowersField/ThmBProg`), `theoremB_main`, `theoremBFor_main` (`Main/Towers`) |
 | `prop13Prog C` | `TowersField/Prop13Prog` | Proposition 1.3 | `prop13Prog_correct`, `prop13Prog_cost` |
@@ -326,9 +328,13 @@ contract in `Interface/Contracts2`:
 
 ## Hypotheses of the final theorems
 
-`paper_theoremsOuter` and `paperAlgorithmsOuter_correct` take four hypotheses as arguments:
-`OuterSubsSpec model coord`, `CitedSqTestAlg sq`, `CitedChainPresAlg pres` and `IsRootStageAlg stage`.
-`paper_theoremsFinal` and `paperAlgorithmsFinal_correct` take `IsOuterAlgA4 outer` in place of the first.
+`paper_theoremsMain` and `paperAlgorithmsMain_correct` take `hSG : SymplecticTransvectionsGenerate`
+(the generation of the symplectic group by transvections, Artin, *Geometric Algebra*, ch. III) and
+the cited computations `CitedSqTestAlg sq`, `CitedChainPresAlg pres` and `IsRootStageAlg stage`.
+The outer program is `outerProg modelMain coordMain`, and `isOuterAlgA4_main` proves that it meets
+`IsOuterAlgA4`. `paper_theoremsOuter` and `paperAlgorithmsOuter_correct` keep the model and
+coordinatization programs as parameters (`OuterSubsSpec model coord`), and `paper_theoremsFinal` and
+`paperAlgorithmsFinal_correct` take `IsOuterAlgA4 outer` in place of `hSG`.
 The cited literature occurs inside the statements: `TheoremA` assumes `Literature` and
 `AutAlternating`, `TheoremA4` and `Prop12` assume `QRH δ`, `AnalyticLiterature` and `Literature`,
 `TheoremC2` has `JZ23PrimeDegree` as the premise of part (2), and `Theorem64` has
@@ -412,24 +418,12 @@ a program, and each is a hypothesis of the final theorems:
 | `CitedChainPresAlg pres` | [`Main/Cited.lean`](GaloisGroups/E2E/Main/Cited.lean) | presentations of the layers of the Landau–Miller chain at polynomial cost; equal to `IsChainPresAlg pres` (`TowersField/Prop13Prog`) | Proposition 1.3 |
 | `IsRootStageAlg stage` | [`Main/GiantRelProg.lean`](GaloisGroups/E2E/Main/GiantRelProg.lean) | adjoining a root of an irreducible factor `h` of `g` to a number field `K`: a presentation of `K(α)` and the cofactor of `g`, at polynomial cost | relative giant test (Theorem 2.4), through `giantRel_isAlg`; Proposition 1.3 |
 
-### The subroutine contract `OuterSubsSpec`
+### The `OuterSubs` package
 
-`IsOuterAlgA4 outer` ([`Main/TheoremA4.lean`](GaloisGroups/E2E/Main/TheoremA4.lean)) is the contract
-of steps 5–6 of Theorem A4. Under `QRH δ`, `AnalyticLiterature` and `Literature`, for every good
-input satisfying `Prop45Hyp f ℓ`, the program `outer c` returns residue labels compatible with a
-labelling and generators of `GalLab f ℓ`. It does so at polynomial cost and with `p₀` bounded
-polynomially in the input size (`OuterClausesA4`).
-
-The outer program `outerProg model coord` of Proposition 4.9 meets this contract:
-`isOuterAlgA4_outerProg` ([`NumberTheoryProg/P49A4.lean`](GaloisGroups/E2E/NumberTheoryProg/P49A4.lean))
-proves `IsOuterAlgA4 (outerProg model coord)` from `OuterSubsSpec model coord`. The final statements
-with this program are `paper_theoremsOuter` and `paperAlgorithmsOuter_correct`
-([`Main/Final.lean`](GaloisGroups/E2E/Main/Final.lean)).
-
-`OuterSubsSpec model coord` ([`NumberTheoryProg/P49Spec.lean`](GaloisGroups/E2E/NumberTheoryProg/P49Spec.lean))
-is the contract of the model and coordinatization programs. At every prime `p ∤ disc f` of the scan,
-they give a map from the roots of `f mod p` to the coordinates of the recognized geometry, together
-with the field data, compatible with the complex labels up to the group `A` (D.22). The recognition
-of Proposition 4.8 on the complex side is proved (`recogProg_correct`, `isRecognitionAlg_recogMain`).
-The residue-side maps for the families (P), (L), (Y), (Y2) and (Q) are the one subroutine contract
-the final statements assume.
+`GaloisGroups/E2E/OuterSubs/` (129 modules) contains the model and coordinatization programs of
+Proposition 4.9. `modelMain` computes the model data `(S, e, ψ)` from the recognition output and
+`coordMain` the residue coordinates at every prime of the scan; the families (P), (L), (Y), (Y2) and
+(Q) are coordinatized by `coordFastP`, `coordFastAff`, `coordFastY`, `coordFastY2` and `coordFastQ`.
+`isOuterAlgA4_main` proves that `outerProg modelMain coordMain` meets the contract `IsOuterAlgA4` of
+steps 5–6 of Theorem A4, with `SymplecticTransvectionsGenerate` as the only geometric hypothesis.
+The final statements with this program are `paper_theoremsMain` and `paperAlgorithmsMain_correct`.

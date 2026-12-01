@@ -296,3 +296,10 @@ open GaloisGroups GaloisGroups.E2E
   paperAlgorithmsFinal chainTest giantRelP askFactorNF
 #assert_computable TowersField.thmBProg TowersField.prop13Prog TowersField.check13
 end FinalTheorems
+
+-- The outer package (`GaloisGroups/E2E/OuterSubs`)
+section OuterSubs
+open GaloisGroups.E2E.OuterSubs
+#assert_computable modelMain coordMain
+#assert_computable coordFastP coordFastAff coordFastY coordFastY2 coordFastQ
+end OuterSubs

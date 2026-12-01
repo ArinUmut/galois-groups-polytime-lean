@@ -1560,8 +1560,24 @@ open GaloisGroups GaloisGroups.E2E
 #print axioms paper_theorems
 #print axioms paperAlgorithmsMain_correct
 #print axioms paper_theoremsMain
+#print axioms paperAlgorithmsMain_correct_generic
+#print axioms paper_theoremsMain_generic
 #print axioms paperAlgorithmsFinal_correct
 #print axioms paper_theoremsFinal
 #print axioms paper_theoremsOuter
 #print axioms paperAlgorithmsOuter_correct
+
+-- The OuterSubs package: the final theorem, the certified contract and the five clauses
+#print axioms GaloisGroups.E2E.OuterSubs.isOuterAlgA4_main
+#print axioms GaloisGroups.E2E.OuterSubs.outerSubsSpecGood_main
+#print axioms GaloisGroups.E2E.OuterSubs.coordClause_P_good
+#print axioms GaloisGroups.E2E.OuterSubs.coordClause_L_good
+#print axioms GaloisGroups.E2E.OuterSubs.coordClause_Y_good
+#print axioms GaloisGroups.E2E.OuterSubs.coordClause_Y2_good
+#print axioms GaloisGroups.E2E.OuterSubs.coordClause_Q_good
+#print axioms GaloisGroups.E2E.OuterSubs.coordClause_P_good_fast
+#print axioms GaloisGroups.E2E.OuterSubs.coordClause_L_good_fast
+#print axioms GaloisGroups.E2E.OuterSubs.coordClause_Y_good_fast
+#print axioms GaloisGroups.E2E.OuterSubs.coordClause_Y2_good_fast
+#print axioms GaloisGroups.E2E.OuterSubs.coordClause_Q_good_fast
 end FinalTheorems

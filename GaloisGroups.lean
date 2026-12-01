@@ -412,3 +412,4 @@ import GaloisGroups.E2E.Main.Recognition
 import GaloisGroups.E2E.Main.Paper
 import GaloisGroups.E2E.NumberTheoryProg.P49A4
 import GaloisGroups.E2E.Main.Final
+import GaloisGroups.E2E.OuterSubs.OuterSubsSpecMain
