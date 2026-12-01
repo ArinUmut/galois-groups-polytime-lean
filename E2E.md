@@ -2,7 +2,7 @@
 
 This file maps the statements of the paper
 
-> Arin Umut Güneş, *Computing primitive Galois groups in quasi-polynomial time*, 2026
+> Arin Umut Güneş, *Quasi-polynomial and polynomial-time algorithms for primitive Galois groups*, 2026
 
 to the end-to-end development in `GaloisGroups/E2E/` and to the files at the root of `GaloisGroups/`.
 

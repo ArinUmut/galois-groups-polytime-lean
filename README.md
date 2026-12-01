@@ -4,7 +4,7 @@
 
 This repository contains the Lean 4 / Mathlib formalization that accompanies the paper
 
-> Arin Umut Güneş, *Computing primitive Galois groups in quasi-polynomial time*, 2026.
+> Arin Umut Güneş, *Quasi-polynomial and polynomial-time algorithms for primitive Galois groups*, 2026.
 
 ## Results of the paper
 
