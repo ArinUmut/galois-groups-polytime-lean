@@ -355,3 +355,59 @@ end Omega2fSLP
   Main.primToBranchP Main.mkPrimitiveCoreProg Main.mkPrimitiveMainProg
 
 end PrimitiveLayer01
+
+-- Primitive polynomial-time Layer 2 foundations (`GaloisGroups/E2E/Primitive`)
+section PrimitiveLayer2
+open GaloisGroups.E2E.Primitive
+
+-- CartProdCore
+#assert_computable CartProdCore.vecAct CartProdCore.vecHom CartProdCore.candOfFHS
+  CartProdCore.isConnectedGraphP CartProdCore.filterConnectedGraphsP
+  CartProdCore.findCartCandsP CartProdCore.bestCartCand CartProdCore.paFactorizeP
+
+-- CyclotomicSLP
+#assert_computable CyclotomicSLP.cyclotomicIntPoly CyclotomicSLP.reduceModPoly
+  CyclotomicSLP.cycSLPMul CyclotomicSLP.cycSLPProd CyclotomicSLP.lineCycFactor
+  CyclotomicSLP.fThetaCycSLPs CyclotomicSLP.fThetaCycSLPP
+
+-- OuterShared
+#assert_computable OuterShared.ringSLPMul OuterShared.ringEmitBerkowitzCharPoly
+  OuterShared.ringEmitBerkowitzDet OuterShared.ringSLPBerkowitzDet
+  OuterShared.ringSLPBerkowitzDetP
+
+-- PhaseC_HA.SharedK0
+#assert_computable PhaseC_HA.mkK0P PhaseC_HA.slpRootsEvalPrec PhaseC_HA.approxSLPRootsP
+  PhaseC_HA.symSepPrec PhaseC_HA.zvecToFin PhaseC_HA.finToZvec PhaseC_HA.zvecEquivFin
+  PhaseC_HA.permOfTables PhaseC_HA.qRemMonic PhaseC_HA.nfTrimDeg PhaseC_HA.ratTrim
+
+-- PhaseD_AS.CoreHelpers
+#assert_computable normSubset subsetProdSLP subsetFamilyLoopP subsetFamilyResolventP
+  factorOrbitsP factorOrbitsOfP grassStep verifyGrassB grassDescent algorithmGP
+
+-- PhaseD_AS.F1
+#assert_computable tripleSLP tripleLoopP validBlockPartsB verifyF1Orbit
+  tryF1GraphP tryF1OrbitP f1BranchP
+
+-- ComplexA4Bridge
+#assert_computable ComplexA4Bridge.ppowPart ComplexA4Bridge.MaxPrimePowDiv
+  ComplexA4Bridge.isNormalFamPB ComplexA4Bridge.dispatchBranch
+  ComplexA4Bridge.recogMainTripleP ComplexA4Bridge.mkAlpha0NF
+#assert_computable ComplexA4Bridge.cyclotomicList ComplexA4Bridge.cyclotomicZ
+  ComplexA4Bridge.SLPArena.embedSLP ComplexA4Bridge.SLPArena.emitLinComb
+  ComplexA4Bridge.SLPArena.emitHorner ComplexA4Bridge.arenaBerkowitz
+#assert_computable ComplexA4Bridge.p1ResSLP ComplexA4Bridge.vdmCurveAt
+  ComplexA4Bridge.pairCheckResP ComplexA4Bridge.vdmBoxScanP
+  ComplexA4Bridge.p1VandermondeSepP ComplexA4Bridge.p1OuterP
+#assert_computable ComplexA4Bridge.cosetsP ComplexA4Bridge.solveViaAlpha0P
+  ComplexA4Bridge.cyclicPolyProdSLP
+#assert_computable ComplexA4Bridge.famYSet ComplexA4Bridge.famYFam ComplexA4Bridge.famYSepP
+
+-- WreathLift (GroupHelpers, NormalChain, LinearAndPolyHelpers)
+#assert_computable bfsTransversalP pointStabStepP pointStabChainP
+  checkOrbitalBlockP findBlockSystemP
+#assert_computable derivedChainAuxP peelAbelianPrimeP refineAbelianStepP
+  findMinimalNormalChainP
+#assert_computable modPRankSolveP modPKernelBasisP qevalCP nfPolyEvalAtP
+  interpQPolyP roundNFPolyP
+
+end PrimitiveLayer2

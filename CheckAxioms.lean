@@ -1729,3 +1729,183 @@ open GaloisGroups.E2E
 #print axioms Primitive.Main.mkPrimitiveMainProg_isTheorem11Alg
 #print axioms Primitive.Main.prop12_of_unobstructed
 end PrimitiveLayer01
+
+-- Primitive polynomial-time Layer 2 foundations (`GaloisGroups/E2E/Primitive`)
+section PrimitiveLayer2
+open GaloisGroups.E2E.Primitive
+
+-- CartProdCore
+#print axioms CartProdCore.vecHom_injective
+#print axioms CartProdCore.piBox_connected
+#print axioms CartProdCore.aut_piBox_of_prime
+#print axioms CartProdCore.CartProdCand.gal_subset_wr_of_prime
+#print axioms CartProdCore.findCartCandsP_sound
+#print axioms CartProdCore.paFactorizeP_sound
+#print axioms CartProdCore.findCartCandsP_complete_of_prime_factor
+#print axioms CartProdCore.findCartCandsP_complete_of_twoTrans
+#print axioms CartProdCore.findCartCandsP_cost
+#print axioms CartProdCore.paFactorizeP_cost
+
+-- CyclotomicSLP
+#print axioms CyclotomicSLP.cyclotomicIntPoly_spec
+#print axioms CyclotomicSLP.bitLen_coeff_cyclotomicIntPoly_le
+#print axioms CyclotomicSLP.cycSLPMul_spec
+#print axioms CyclotomicSLP.cycSLPProd_spec
+#print axioms CyclotomicSLP.lineCycFactor_eval
+#print axioms CyclotomicSLP.fThetaCycSLPP_eval
+#print axioms CyclotomicSLP.fThetaCycSLPP_scaling_hom
+#print axioms CyclotomicSLP.fThetaCycSLPP_exists_nonzero_u
+#print axioms CyclotomicSLP.fThetaCycSLPP_measure_le
+#print axioms CyclotomicSLP.fThetaCycSLPP_cost
+
+-- OuterShared
+#print axioms OuterShared.linearIndependent_powers_of_irreducible
+#print axioms OuterShared.ringSLPMul_eval
+#print axioms OuterShared.ringEmitBerkowitzCharPoly_eval
+#print axioms OuterShared.ringEmitBerkowitzDet_eval
+#print axioms OuterShared.ringSLPBerkowitzDet_eval
+#print axioms OuterShared.ringSLPBerkowitzDet_invariant
+#print axioms OuterShared.ringSLPBerkowitzDet_antiinvariant
+#print axioms OuterShared.ringSLPBerkowitzDet_measure_le
+#print axioms OuterShared.ringSLPBerkowitzDetP_cost
+
+-- PhaseC_HA.SharedK0
+#print axioms PhaseC_HA.mkK0P_valid
+#print axioms PhaseC_HA.mkK0P_size_cost
+#print axioms PhaseC_HA.evalApprox_list_roots_label
+#print axioms PhaseC_HA.evalApprox_symPolyNF_roots_label
+#print axioms PhaseC_HA.approxSLPRootsP_cost
+#print axioms PhaseC_HA.F_theta_vandermonde_3param
+#print axioms PhaseC_HA.universal_tensor_partner_unique
+#print axioms PhaseC_HA.f3alt_root_scalar_const
+#print axioms PhaseC_HA.card_gal_le_of_f3AltParams
+#print axioms PhaseC_HA.alt_b1_bounds_of_order
+#print axioms PhaseC_HA.alt_bGe2_bounds_of_order
+
+-- PhaseD_AS.CoreHelpers
+#print axioms symplectic_triple_similitude_cube
+#print axioms orth_even_spinor_fix_parity
+#print axioms orth_minus_ell2_flip_odd
+#print axioms g5_char2_s3_edge_invariants
+#print axioms g5_two_step_connectivity
+#print axioms g4_nondeg_partner_isometry
+#print axioms g3_rpol_infinite_family_nonconj
+#print axioms g3_degree_bound_log
+#print axioms subsetFamilyResolventP_sound
+#print axioms subsetFamilyResolventP_galois_hom
+#print axioms subsetFamilyResolventP_complete
+#print axioms subsetFamilyResolventP_cost
+#print axioms factorOrbitsP_spec
+#print axioms factorOrbitsOfP_cost
+#print axioms verifyGrassB_sound
+#print axioms algorithmGP_cost
+
+-- PhaseD_AS.F1
+#print axioms verifyF1Orbit_sound
+#print axioms exists_tripleSLP_injective
+#print axioms tryF1GraphP_sound
+#print axioms tryF1OrbitP_sound
+#print axioms f1BranchP_sound
+#print axioms f1BranchP_cost
+#print axioms f1BranchP_complete
+#print axioms f1BranchP_isASBranchQRHFreeAlg
+
+-- ComplexA4Bridge.DispatchAlpha0
+#print axioms ComplexA4Bridge.FamPQuot.isNormalFamPB_iff_zmod
+#print axioms ComplexA4Bridge.recogMainTripleP_correct
+#print axioms ComplexA4Bridge.recogMainTripleP_cost_bound
+#print axioms ComplexA4Bridge.dispatchBranch_famQ
+#print axioms ComplexA4Bridge.dispatchBranch_famY2
+#print axioms ComplexA4Bridge.dispatchBranch_famP
+#print axioms ComplexA4Bridge.mkAlpha0NF_valid
+#print axioms ComplexA4Bridge.mkAlpha0NF_gen
+#print axioms ComplexA4Bridge.mkAlpha0NF_size_le
+#print axioms ComplexA4Bridge.mkAlpha0NF_cost
+
+-- ComplexA4Bridge.P1Arena
+#print axioms ComplexA4Bridge.cyclotomicZ_eq_cyclotomic
+#print axioms ComplexA4Bridge.cyclotomicZ_polySize_le
+#print axioms ComplexA4Bridge.SLPArena.eval_toSLPAt
+#print axioms ComplexA4Bridge.SLPArena.embedSLP_val
+#print axioms ComplexA4Bridge.arenaBerkowitz_val
+#print axioms ComplexA4Bridge.berkowitzCoeffs_eq_charpoly
+
+-- ComplexA4Bridge.P1Vandermonde
+#print axioms ComplexA4Bridge.companion_transpose_vandermonde
+#print axioms ComplexA4Bridge.eval_p1ResSLP
+#print axioms ComplexA4Bridge.slpMeasure_p1ResSLP_le
+#print axioms ComplexA4Bridge.eval_vdmCurveAt
+#print axioms ComplexA4Bridge.vdm_curve_hits_box
+#print axioms ComplexA4Bridge.vdmBoxScanP_sound
+#print axioms ComplexA4Bridge.vdmBoxScanP_complete
+#print axioms ComplexA4Bridge.vdmBoxScanP_cost
+#print axioms ComplexA4Bridge.p1VandermondeSepP_sound
+#print axioms ComplexA4Bridge.p1VandermondeSepP_complete
+#print axioms ComplexA4Bridge.p1VandermondeSepP_cost
+#print axioms ComplexA4Bridge.p1OuterP_spec
+#print axioms ComplexA4Bridge.p1OuterP_cost
+
+-- ComplexA4Bridge.FamQRHFree
+#print axioms ComplexA4Bridge.cosetsP_sound
+#print axioms ComplexA4Bridge.cosetsP_complete
+#print axioms ComplexA4Bridge.cosetsP_cost
+#print axioms ComplexA4Bridge.solveViaAlpha0P_spec
+#print axioms ComplexA4Bridge.solveViaAlpha0P_cost
+#print axioms ComplexA4Bridge.eval_cyclicPolyProdSLP_root
+#print axioms ComplexA4Bridge.cyclicPolyProdSLP_size_deg_le
+
+-- ComplexA4Bridge.FamYSep
+#print axioms ComplexA4Bridge.famYSepP_spec
+#print axioms ComplexA4Bridge.famYSepP_cost
+
+-- WreathLift.AlgebraicLemmas
+#print axioms prod_sub_prod_norm_le
+#print axioms derivedSeries_eq_bot_of_surj_normal
+#print axioms exists_ker_le_of_nonabelian_simple
+#print axioms diagonal_normalizer_eq_diag
+#print axioms eq_of_map_eq_and_ker_inf_le
+#print axioms twisted_kummer_cocycle_ratio
+#print axioms constructInv_transitivity_index
+#print axioms telescoping_subgroup_index
+#print axioms normalSubgroupInv_subcase4b_index_drop
+#print axioms simple_quotient_count_bound
+#print axioms normalSubgroupInv_circuit_const
+#print axioms subcase2a_contragredient_mul
+#print axioms slpProd_eval_sub_norm_le
+#print axioms eulerTrace_lipschitz_prec
+#print axioms nf_approx_to_block_sep
+#print axioms card_hom_zmod_le_two_pow
+#print axioms hasWreathTowerRank_self
+#print axioms wreath_normalizer_eq_comap_signHom
+#print axioms case2_exact_extension_recovery
+
+-- WreathLift.GroupHelpers
+#print axioms bfsTransversalP_spec
+#print axioms cost_bfsTransversalP
+#print axioms pointStabChainP_spec
+#print axioms cost_pointStabChainP
+#print axioms checkOrbitalBlockP_sound
+#print axioms checkOrbitalBlockP_complete
+#print axioms cost_checkOrbitalBlockP
+#print axioms findBlockSystemP_sound
+#print axioms findBlockSystemP_complete
+#print axioms cost_findBlockSystemP
+
+-- WreathLift.NormalChain
+#print axioms peelAbelianPrime_pow_sub
+#print axioms findMinimalNormalChainP_spec
+#print axioms cost_findMinimalNormalChainP
+
+-- WreathLift.LinearAndPolyHelpers
+#print axioms modPRankSolveP_spec
+#print axioms cost_modPRankSolveP
+#print axioms modPKernelBasisP_spec
+#print axioms cost_modPKernelBasisP
+#print axioms run_qevalCP
+#print axioms cost_qevalCP
+#print axioms nfPolyEvalAtP_spec
+#print axioms cost_nfPolyEvalAtP
+#print axioms cost_interpQPolyP
+#print axioms cost_roundNFPolyP
+
+end PrimitiveLayer2
