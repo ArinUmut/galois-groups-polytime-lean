@@ -303,3 +303,45 @@ open GaloisGroups.E2E.OuterSubs
 #assert_computable modelMain coordMain
 #assert_computable coordFastP coordFastAff coordFastY coordFastY2 coordFastQ
 end OuterSubs
+
+-- Primitive polynomial-time Layer 0–1 & Omega2fSLP (`GaloisGroups/E2E/Primitive`)
+section PrimitiveLayer01
+open GaloisGroups.E2E.Primitive
+
+/-- `giantRelTestP` with a computable `RootStageProg`. -/
+def giantRelTestPInst (K : NFData) (g : NFPoly) : GProg Bool :=
+  giantRelTestP (fun K' g' _ => pure (K', g')) K g
+
+-- RelNF
+#assert_computable isIrredNFP nfSquareTestP giantRelTestP giantRelTestPInst approxNFGenP
+  selectRootStepP selectRootP nearestIdx nearestIdxP assembleRel landauLabRelP
+
+-- SymPolyNF
+#assert_computable qdivP cdivP cevalPolyP cpolyScaleP cpolyAddP lagrangeInterpP discrP symPolyNFP
+
+-- PolyTools
+#assert_computable GaloisGroups.E2E.Primitive.stepAll stepsLinP stabChainP memGenP
+  isSubgroupGenP eqGenP isNormalGenP normalClosureP commutatorSubgroupP derivedSubgroupP
+  solvableResidualP isSolvableGenP centralizerInListP findConjugatorInListP induceOnBlocksP
+  multilinearSumSLP ordered2LinearSumSLP ordered3LinearSumSLP ordered4LinearSumSLP
+  checkPairSepP multilinearSepP multilinearSepFamilyP
+  symOrbitalGraphsP cartesianFactorP fhsProductStructureP
+  stabOrbWrapP setOrbWrapP tupleOrbBoundedP
+  graphComponentsP joinPartitionsP tupleOrbitalGraphsP blockSymSLP lemmaBResolventsP
+  pairCheckFastP symPolySLPFastOfApproxP labResFastP closeFastP blockFastP
+  injCheckFastP orbitsWithValsFastP tupleOrbFastP
+
+-- FrontEnd
+#assert_computable frontEndP frontEndPrimP
+
+-- Omega2fSLP
+section Omega2fSLP
+open GaloisGroups.E2E.Primitive.Omega2fSLP
+#assert_computable berkowitzLinearDetSLP berkowitzDetSLPP
+  o6mUVCandidatesP o6mTCandidatesP o6mBucketPlaceP o6mDicksonRank2Mod2P
+  mProjLinearEntries mProjSLP mProjSLPP vandermondeRoundStepP vandermondeCoordRoundP
+  ryserPermSLP ryserPermSLPP altFrameDetSLP altFrameDetSLPP
+  flagKCommonNbrP p1CurveBoxSearchP uDet2ResolventP
+end Omega2fSLP
+
+end PrimitiveLayer01

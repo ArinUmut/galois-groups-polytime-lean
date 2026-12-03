@@ -413,3 +413,16 @@ import GaloisGroups.E2E.Main.Paper
 import GaloisGroups.E2E.NumberTheoryProg.P49A4
 import GaloisGroups.E2E.Main.Final
 import GaloisGroups.E2E.OuterSubs.OuterSubsSpecMain
+import GaloisGroups.E2E.Primitive.LiteratureExt
+import GaloisGroups.E2E.Primitive.Spec
+import GaloisGroups.E2E.Primitive.RelNF
+import GaloisGroups.E2E.Primitive.SymPolyNF
+import GaloisGroups.E2E.Primitive.PolyTools
+import GaloisGroups.E2E.Primitive.FrontEnd
+import GaloisGroups.E2E.Primitive.ClassicalCert
+import GaloisGroups.E2E.Primitive.ClassicalCertPart4
+import GaloisGroups.E2E.Primitive.Omega2fSLP.BoseMesner
+import GaloisGroups.E2E.Primitive.Omega2fSLP.O6Minus
+import GaloisGroups.E2E.Primitive.Omega2fSLP.MProjSLP
+import GaloisGroups.E2E.Primitive.Omega2fSLP.RyserPSL
+import GaloisGroups.E2E.Primitive.Omega2fSLP

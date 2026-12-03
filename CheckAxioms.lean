@@ -1581,3 +1581,121 @@ open GaloisGroups GaloisGroups.E2E
 #print axioms GaloisGroups.E2E.OuterSubs.coordClause_Y2_good_fast
 #print axioms GaloisGroups.E2E.OuterSubs.coordClause_Q_good_fast
 end FinalTheorems
+
+-- Primitive polynomial-time Layer 0–1 & Omega2fSLP (`GaloisGroups/E2E/Primitive`)
+section PrimitiveLayer01
+open GaloisGroups.E2E
+
+-- LiteratureExt & Spec
+#print axioms PrimitiveLiterature
+#print axioms whitneyLineGraph_proved
+#print axioms OmegaV_le_GLV
+#print axioms not_isPreprimitive_of_preservesC3FieldExt
+#print axioms primitiveAlgorithmSized_of_clauses
+#print axioms primitiveAlgorithmSized_of_primitivePolyAlg
+#print axioms prop12Clauses_of_primitivePolyAlg
+#print axioms primitivePolyOn_mono
+#print axioms primitivePolyQRHFreeOn_mono
+#print axioms theoremAFor_of_primitiveTheoremAClauses
+#print axioms theoremA_of_primitiveMainTheoremA
+
+-- RelNF & SymPolyNF
+#print axioms Primitive.isIrredNFP_spec
+#print axioms Primitive.isIrredNFP_cost
+#print axioms Primitive.nfSquareTestP_correct
+#print axioms Primitive.nfSquareTestP_cost
+#print axioms Primitive.giantRelTestP_isGiantTestRelAlg
+#print axioms Primitive.giantRelTestP_cost
+#print axioms Primitive.landauLabRel_spec
+#print axioms Primitive.landauLabRel_cost
+#print axioms Primitive.landauLabRelP_isLandauLabRelAlg
+#print axioms Primitive.symPolyNF_spec
+#print axioms Primitive.symPolyNF_cost
+
+-- PolyTools
+#print axioms Primitive.simsReduceP_spec
+#print axioms Primitive.memGenP_spec
+#print axioms Primitive.isSubgroupGenP_spec
+#print axioms Primitive.eqGenP_spec
+#print axioms Primitive.isNormalGenP_spec
+#print axioms Primitive.normalClosureP_spec
+#print axioms Primitive.commutatorSubgroupP_spec
+#print axioms Primitive.derivedSubgroupP_spec
+#print axioms Primitive.solvableResidualP_spec
+#print axioms Primitive.isSolvableGenP_spec
+#print axioms Primitive.induceOnBlocksP_spec
+#print axioms Primitive.multilinearSepP_sound
+#print axioms Primitive.multilinearSepP_complete
+#print axioms Primitive.multilinearSepFamilyP_sound
+#print axioms Primitive.multilinearSepFamilyP_complete
+#print axioms Primitive.symPolySLPFastOfApproxP_spec
+#print axioms Primitive.symPolySLPFastOfApproxP_cost
+#print axioms Primitive.labResFastP_spec
+#print axioms Primitive.labResFastP_cost
+#print axioms Primitive.injCheckFastP_spec
+#print axioms Primitive.injCheckFastP_cost
+#print axioms Primitive.orbitsWithValsFastP_spec
+#print axioms Primitive.tupleOrbFastP_spec
+#print axioms Primitive.tupleOrbitalGraphsP_invariant
+#print axioms Primitive.tupleOrbitalGraphsP_cost
+#print axioms Primitive.lemmaBResolventsP_sound
+#print axioms Primitive.lemmaBResolventsP_complete
+#print axioms Primitive.lemmaBResolventsP_cost
+
+-- FrontEnd
+#print axioms Primitive.card_le_pow_seven_of_nonstandardAS
+#print axioms Primitive.card_lt_pow_three_of_isHSType
+#print axioms Primitive.frontEndP_sound
+#print axioms Primitive.frontEndP_cost
+#print axioms Primitive.frontEndP_complete_of_covered
+#print axioms Primitive.frontEndP_isHSBranchAlg
+#print axioms Primitive.frontEndP_isASBranchQRHFreeAlg
+#print axioms Primitive.frontEndP_isHABranchQRHFreeAlg
+#print axioms Primitive.frontEndPrimP_isPrimitivePolyQRHFreeOn
+
+-- ClassicalCert & ClassicalCertPart4
+#print axioms Primitive.PSL_isSimpleGroup
+#print axioms Primitive.PSp_isSimpleGroup
+#print axioms Primitive.fha_prime_of_aschbacher
+#print axioms Primitive.psp_cert_of_aschbacher
+#print axioms Primitive.psl_cert_of_aschbacher
+#print axioms Primitive.psu_cert_of_aschbacher
+#print axioms Primitive.pomega_cert_of_aschbacher
+#print axioms Primitive.aschbacherClassical_proved
+
+-- Omega2fSLP
+#print axioms Primitive.Omega2fSLP.berkowitzLinearDetSLP_eval
+#print axioms Primitive.Omega2fSLP.berkowitzLinearDetSLP_struct
+#print axioms Primitive.Omega2fSLP.berkowitzDetSLPP_queries
+#print axioms Primitive.Omega2fSLP.berkowitzDetSLPP_cost
+#print axioms Primitive.Omega2fSLP.berkowitzDetSLPP_run
+#print axioms Primitive.Omega2fSLP.bose_mesner_norm_sq
+#print axioms Primitive.Omega2fSLP.wtheta_trace_and_odd_mult
+#print axioms Primitive.Omega2fSLP.o6m_nonvanishing_bounded_t
+#print axioms Primitive.Omega2fSLP.landazuri_seitz_clifford_gap
+#print axioms Primitive.Omega2fSLP.o6mDicksonRank2Mod2P_eval
+#print axioms Primitive.Omega2fSLP.edmonds_orth_packing_ineq
+#print axioms Primitive.Omega2fSLP.two_disjoint_bases_ms_full_rank
+#print axioms Primitive.Omega2fSLP.mproj_inductive_schur_factorization
+#print axioms Primitive.Omega2fSLP.o_plus_nonvanishing_all_m0
+#print axioms Primitive.Omega2fSLP.o_minus_reduces_to_o6m
+#print axioms Primitive.Omega2fSLP.mProjMatrix_det_invariance
+#print axioms Primitive.Omega2fSLP.mProjMatrix_det_antiinvariance
+#print axioms Primitive.Omega2fSLP.mProjSLP_eval
+#print axioms Primitive.Omega2fSLP.mProjSLP_bounds
+#print axioms Primitive.Omega2fSLP.mProjSLPP_cost
+#print axioms Primitive.Omega2fSLP.vandermondeRoundStepP_eval
+#print axioms Primitive.Omega2fSLP.vandermondeCoordRoundP_queries
+#print axioms Primitive.Omega2fSLP.ryserPermSLP_eval
+#print axioms Primitive.Omega2fSLP.ryserPermSLPP_cost
+#print axioms Primitive.Omega2fSLP.altFrameDetSLP_eval
+#print axioms Primitive.Omega2fSLP.altFrameDetSLPP_cost
+#print axioms Primitive.Omega2fSLP.flagKCommonNbrP_cost
+#print axioms Primitive.Omega2fSLP.flagK_flag_common_nbr_and_third_bound
+#print axioms Primitive.Omega2fSLP.p1_curve_hitting_bound
+#print axioms Primitive.Omega2fSLP.p1CurveBoxSearchP_queries
+#print axioms Primitive.Omega2fSLP.pgl_sgn_diag_neg_one
+#print axioms Primitive.Omega2fSLP.u_det2_stabilizer_and_involution_counts
+#print axioms Primitive.Omega2fSLP.u_det2_quartic_factorization
+#print axioms Primitive.Omega2fSLP.uDet2ResolventP_queries
+end PrimitiveLayer01
