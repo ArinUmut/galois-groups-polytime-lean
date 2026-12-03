@@ -1698,4 +1698,34 @@ open GaloisGroups.E2E
 #print axioms Primitive.Omega2fSLP.u_det2_stabilizer_and_involution_counts
 #print axioms Primitive.Omega2fSLP.u_det2_quartic_factorization
 #print axioms Primitive.Omega2fSLP.uDet2ResolventP_queries
+
+-- PhaseA_SD
+#print axioms Primitive.sdRelRecoverP_sound
+#print axioms Primitive.sdRelRecoverP_complete
+#print axioms Primitive.sdRelRecoverP_cost
+#print axioms Primitive.sdAutP_spec
+#print axioms Primitive.sdAutP_cost
+#print axioms Primitive.phaseASDProg_sound
+#print axioms Primitive.phaseASDProg_complete
+#print axioms Primitive.phaseASDProg_cost
+#print axioms Primitive.phaseASDProg_isSDBranchAlg
+
+-- Bench
+#print axioms Primitive.Bench.primEvalC_eq_eval
+#print axioms Primitive.Bench.runProgBench_go_eq
+#print axioms Primitive.Bench.runProgBench_eq
+
+-- Main.Combinators
+#print axioms Primitive.Main.orElseBranch_sound
+#print axioms Primitive.Main.orElseBranch_complete
+#print axioms Primitive.Main.orElseBranch_cost
+#print axioms Primitive.Main.firstBranchP_sound
+#print axioms Primitive.Main.firstBranchP_complete
+#print axioms Primitive.Main.firstBranchP_cost
+#print axioms Primitive.Main.isBranchQRHFreeOn_of_isSDBranchAlg
+#print axioms Primitive.Main.qrhFreePrimitive_map_permCongr
+#print axioms Primitive.Main.mkPrimitiveMainProg_isPrimitiveMainTheoremA
+#print axioms Primitive.Main.mkPrimitiveMainProg_theoremA
+#print axioms Primitive.Main.mkPrimitiveMainProg_isTheorem11Alg
+#print axioms Primitive.Main.prop12_of_unobstructed
 end PrimitiveLayer01

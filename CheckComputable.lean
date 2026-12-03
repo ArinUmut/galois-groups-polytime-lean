@@ -344,4 +344,14 @@ open GaloisGroups.E2E.Primitive.Omega2fSLP
   flagKCommonNbrP p1CurveBoxSearchP uDet2ResolventP
 end Omega2fSLP
 
+-- PhaseA_SD
+#assert_computable sdRelRecoverP sdAutP phaseASDProg sdNormalCoreGens sdQuotientReps
+
+-- Bench
+#assert_computable Bench.primEvalC Bench.mkBenchOracle Bench.runProgBench Bench.runBenchSuite
+
+-- Main.Combinators
+#assert_computable Main.orElseBranch Main.firstBranchP Main.branchWithFallbackP
+  Main.primToBranchP Main.mkPrimitiveCoreProg Main.mkPrimitiveMainProg
+
 end PrimitiveLayer01

@@ -426,3 +426,6 @@ import GaloisGroups.E2E.Primitive.Omega2fSLP.O6Minus
 import GaloisGroups.E2E.Primitive.Omega2fSLP.MProjSLP
 import GaloisGroups.E2E.Primitive.Omega2fSLP.RyserPSL
 import GaloisGroups.E2E.Primitive.Omega2fSLP
+import GaloisGroups.E2E.Primitive.PhaseA_SD
+import GaloisGroups.E2E.Primitive.Bench
+import GaloisGroups.E2E.Primitive.Main.Combinators
