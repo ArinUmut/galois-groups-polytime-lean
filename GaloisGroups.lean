@@ -464,6 +464,8 @@ import GaloisGroups.E2E.Primitive.CartProdCore.CoordTower
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClB1Recog
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClB1OuterBasis
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog.NKGenOrthAux
+import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog.NKGenSUAux
+
 import GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.ProductAlgebra
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.F1Algebra
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3Alt

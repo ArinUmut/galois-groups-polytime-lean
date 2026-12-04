@@ -2294,12 +2294,17 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.orthEvenBasis?_spec
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.orthoCoords_recon_id
 
+
 -- PhaseD_AS.G4Recog.NKGenOrthAux
 #print axioms GaloisGroups.E2E.Primitive.exists_hyp_pair_orth
 #print axioms GaloisGroups.E2E.Primitive.span_sing_eq_top_of_hyp_orth
 #print axioms GaloisGroups.E2E.Primitive.exists_lift_pomega_subspace
 #print axioms GaloisGroups.E2E.Primitive.nk_orth_inc_iff
 #print axioms GaloisGroups.E2E.Primitive.nk_orth_block_sep
+
+-- PhaseD_AS.G4Recog.NKGenSUAux
+#print axioms GaloisGroups.E2E.Primitive.nk_su_inc_iff
+#print axioms GaloisGroups.E2E.Primitive.nk_su_block_sep
 
 -- PhaseB_PA_Classical
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fMProjDataP_sound
