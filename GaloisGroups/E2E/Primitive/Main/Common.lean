@@ -1,6 +1,7 @@
 import GaloisGroups.E2E.Primitive.FrontEnd
 import GaloisGroups.E2E.Primitive.PhaseA_SD
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3Alt
+import GaloisGroups.E2E.Primitive.ComplexA4Bridge.FamLSep.Bridge
 import GaloisGroups.E2E.Primitive.PhaseD_AS.F1
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G5
 import GaloisGroups.E2E.Primitive.PhaseD_AS.F2LKSpace.OuterQRHFree
@@ -21,8 +22,9 @@ parameter of the assembled program so that `Main/QRHFree.lean` can prove the con
 
 namespace GaloisGroups.E2E.Primitive.Main
 
-open Polynomial
-open GaloisGroups.E2E.Primitive
+open Polynomial MulAction
+open GaloisGroups GaloisGroups.E2E GaloisGroups.E2E.Primitive
+open scoped LinearAlgebra.Projectivization
 
 /-- `frontEndP` satisfies the small-order cutoff contract `IsPolyOrderCutoffAlg`. -/
 theorem frontEndP_isPolyOrderCutoffAlg : PhaseC_HA.IsPolyOrderCutoffAlg frontEndP := by
@@ -38,6 +40,17 @@ def qrhFreeEntries (galExp : PrimProg) :
     (fun f ℓ => IsAffineType (GalLab f ℓ) ∧ PhaseC_HA.IsF3AltGalB1 f ℓ, PhaseC_HA.f3AltB1P frontEndP),
     (fun f ℓ => IsAffineType (GalLab f ℓ) ∧ PhaseC_HA.IsF3AltGalBGe2 f ℓ,
       PhaseC_HA.f3AltBGe2P frontEndP galExp),
+    (fun f ℓ => IsAffineType (GalLab f ℓ) ∧
+      IsMultiplyPretransitive (GalLab f ℓ) (Fin f.natDegree) 2 ∧
+      ¬ IsMultiplyPretransitive (GalLab f ℓ) (Fin f.natDegree) 3 ∧
+      (f.natDegree ≤ 3481 ∨ Nat.card (GalLab f ℓ) ≤ f.natDegree ^ 4 ∨
+        ¬ ∃ p e d, ∃ (_ : Fact p.Prime),
+          1 ≤ e ∧ 3 ≤ d ∧
+            ∃ ι : Fin f.natDegree ≃ ℙ (GaloisField p e) (Fin d → GaloisField p e),
+              PSL (GaloisField p e) (Fin d → GaloisField p e) ≤ Geometry.tr ι (GalLab f ℓ) ∧
+              Geometry.tr ι (GalLab f ℓ) ≤
+                PGammaL (GaloisField p e) (Fin d → GaloisField p e)),
+      ComplexA4Bridge.complexA4BridgeAffQRHFreeP),
     (fun f ℓ => IsAlmostSimple (GalLab f ℓ) ∧ IsF1PartitionAS (GalLab f ℓ), f1BranchP),
     (fun f ℓ => IsAlmostSimple (GalLab f ℓ) ∧ IsF2Q_G5 (GalLab f ℓ), f2Q_G5BranchP),
     (fun f ℓ => IsAlmostSimple (GalLab f ℓ) ∧ IsF2LKSpaceQRHFree f ℓ, f2LBranchQRHFreeP) ]
