@@ -2308,6 +2308,8 @@ open GaloisGroups.E2E.Primitive
 
 -- PhaseC_HA.F3ClBGe2Recog.CompPolarSU
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2RecoverPolarForm_complete_su
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_singleFactor_pres_diag_is_trans
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2RecoverTransPerms_complete
 
 -- PhaseB_PA_Classical
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fMProjDataP_sound
