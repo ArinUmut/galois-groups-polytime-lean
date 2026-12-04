@@ -521,4 +521,9 @@ open GaloisGroups.E2E.Primitive
   GaloisGroups.E2E.Primitive.giantCoreRecP GaloisGroups.E2E.Primitive.giantCoreSLPBndP
   GaloisGroups.E2E.Primitive.giantCoreSLPP
 
+-- Main.Common dispatch programs
+#assert_computable GaloisGroups.E2E.Primitive.Main.qrhFreeEntries
+  GaloisGroups.E2E.Primitive.Main.primitiveQRHFreeBranchP
+  GaloisGroups.E2E.Primitive.Main.primitiveQRHFreeProg
+
 end PrimitiveLayer2

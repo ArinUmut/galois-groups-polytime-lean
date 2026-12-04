@@ -2237,4 +2237,10 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.giantCoreSLPBndP_cost
 #print axioms GaloisGroups.E2E.Primitive.giantCoreSLPP_cost
 
+-- Main.Common and Main.QRHFree Layer 3 dispatch
+#print axioms GaloisGroups.E2E.Primitive.Main.frontEndP_isPolyOrderCutoffAlg
+#print axioms GaloisGroups.E2E.Primitive.Main.qrhFreeEntries_spec
+#print axioms GaloisGroups.E2E.Primitive.Main.primitiveQRHFreeBranchP_isBranchQRHFreeOn
+#print axioms GaloisGroups.E2E.Primitive.Main.primitiveQRHFreeProg_isPrimitivePolyQRHFreeOn_domain
+
 end PrimitiveLayer2
