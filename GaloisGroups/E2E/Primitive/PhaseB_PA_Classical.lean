@@ -8,6 +8,9 @@ import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.PSLPSUFlagInv
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.PSLPSUBounded
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.PSLPSUQRHCompanion
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.PSpPOmega
+import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineRecog
+import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineOuterInvs
+import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineLinkingL1L2
 
 /-!
 # Phase B: Product Action with Classical Components (`PA`)
