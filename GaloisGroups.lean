@@ -462,3 +462,7 @@ import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClB1Recog
 import GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.ProductAlgebra
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.F1Algebra
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3Alt
+import GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.CameronStructBridge
+import GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.ProductSetup
+import GaloisGroups.E2E.Primitive.WreathLift.TowerSetup
+import GaloisGroups.E2E.Primitive.WreathLift.GiantCoreSpec

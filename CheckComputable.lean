@@ -507,4 +507,18 @@ open GaloisGroups.E2E.Primitive
   PhaseC_HA.alignRecColPerm PhaseC_HA.alignVerifyAndBuild PhaseC_HA.alignTensorModel
   PhaseC_HA.f3AltBGe2ModelP PhaseC_HA.f3AltBGe2P
 
+-- PhaseB_PA_Cameron_F1.CameronStructBridge & PhaseA_TW_HC_CD.ProductSetup
+#assert_computable PhaseB_PA_Cameron_F1.camSwapEquiv PhaseB_PA_Cameron_F1.wrToFinPerm
+  PhaseA_TW_HC_CD.buildSliceTowerP PhaseA_TW_HC_CD.coarsenCartCandsP
+  PhaseA_TW_HC_CD.sliceLandauCompP
+
+-- WreathLift (TowerSetup & GiantCore)
+#assert_computable GaloisGroups.E2E.Primitive.buildTowerNodeP
+  GaloisGroups.E2E.Primitive.buildTowerStepP GaloisGroups.E2E.Primitive.buildStepsAlongP
+  GaloisGroups.E2E.Primitive.buildTowerP
+  GaloisGroups.E2E.Primitive.sepPairsRelabelP GaloisGroups.E2E.Primitive.findBlockProdsP
+  GaloisGroups.E2E.Primitive.findSepIntP GaloisGroups.E2E.Primitive.combineSLPsP
+  GaloisGroups.E2E.Primitive.giantCoreRecP GaloisGroups.E2E.Primitive.giantCoreSLPBndP
+  GaloisGroups.E2E.Primitive.giantCoreSLPP
+
 end PrimitiveLayer2

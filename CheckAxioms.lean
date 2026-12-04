@@ -2205,4 +2205,36 @@ open GaloisGroups.E2E.Primitive
 #print axioms PhaseC_HA.alignTensorModel_complete
 #print axioms PhaseC_HA.f3AltBGe2P_isHABranchQRHFreeAlg
 
+-- PhaseB_PA_Cameron_F1.CameronStructBridge
+#print axioms PhaseB_PA_Cameron_F1.permCongr_camSwapEquiv_wrToFinPerm
+#print axioms PhaseB_PA_Cameron_F1.five_le_m_of_isPAType_isCameron
+#print axioms PhaseB_PA_Cameron_F1.two_pow_r_le_deg_of_struct
+#print axioms PhaseB_PA_Cameron_F1.condC_iff_ker_nontrivial
+#print axioms PhaseB_PA_Cameron_F1.condC_pull_iff_galLab_ker_nontrivial
+
+-- PhaseA_TW_HC_CD.ProductSetup
+#print axioms PhaseA_TW_HC_CD.buildSliceTowerP_sound
+#print axioms PhaseA_TW_HC_CD.buildSliceTowerP_complete
+#print axioms PhaseA_TW_HC_CD.buildSliceTowerP_cost
+#print axioms PhaseA_TW_HC_CD.coarsenCartCandsP_sound
+#print axioms PhaseA_TW_HC_CD.coarsenCartCandsP_complete
+#print axioms PhaseA_TW_HC_CD.coarsenCartCandsP_cost
+#print axioms PhaseA_TW_HC_CD.sliceLandauCompP_sound
+#print axioms PhaseA_TW_HC_CD.sliceLandauCompP_complete
+#print axioms PhaseA_TW_HC_CD.sliceLandauCompP_cost
+
+-- WreathLift.TowerSetup
+#print axioms GaloisGroups.E2E.Primitive.buildTowerNodeP_spec
+#print axioms GaloisGroups.E2E.Primitive.buildTowerStepP_spec
+#print axioms GaloisGroups.E2E.Primitive.buildTowerP_spec
+#print axioms GaloisGroups.E2E.Primitive.buildTowerP_cost
+
+-- WreathLift.GiantCoreSpec
+#print axioms GaloisGroups.E2E.Primitive.giantCoreRecP_spec
+#print axioms GaloisGroups.E2E.Primitive.giantCoreRecP_cost
+#print axioms GaloisGroups.E2E.Primitive.giantCoreSLPBndP_spec
+#print axioms GaloisGroups.E2E.Primitive.giantCoreSLPP_spec
+#print axioms GaloisGroups.E2E.Primitive.giantCoreSLPBndP_cost
+#print axioms GaloisGroups.E2E.Primitive.giantCoreSLPP_cost
+
 end PrimitiveLayer2
