@@ -2242,5 +2242,6 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.Main.qrhFreeEntries_spec
 #print axioms GaloisGroups.E2E.Primitive.Main.primitiveQRHFreeBranchP_isBranchQRHFreeOn
 #print axioms GaloisGroups.E2E.Primitive.Main.primitiveQRHFreeProg_isPrimitivePolyQRHFreeOn_domain
+#print axioms GaloisGroups.E2E.Primitive.Cost.primitiveQRHFreeProg_cost
 
 end PrimitiveLayer2
