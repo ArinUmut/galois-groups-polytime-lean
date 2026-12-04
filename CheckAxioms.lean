@@ -2320,5 +2320,12 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paQuotientLiftP_sound
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.f3_hering_c3_bridge
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paAffineSocleEqBase
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.m2CurveAt_sep_exists
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPSLPSUM2VandermondeInvP_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPSLPSUP1CurveInvP_hitting
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPSLPSUBoundedProg_isPABranchAlg
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPSLPSUWreathP0AdicProg_isPABranchQRHAlg
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.pa_Sp_transvection_generation
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paClassicalPSpPOmegaProg_isPABranchAlg
 
 end PrimitiveLayer2
