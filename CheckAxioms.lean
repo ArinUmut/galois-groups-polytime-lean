@@ -2310,6 +2310,16 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2RecoverPolarForm_complete_su
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_singleFactor_pres_diag_is_trans
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2RecoverTransPerms_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_stabOrth_orbit_ge
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_tupleOrbBoundedP_nodup
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_tupleOrbBoundedP_closed
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2SmallOrbitUnion_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2SmallLine_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2BuildBasisFromPerms_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_okΓInv_okIrredG0_checkAGL_complete
+
+-- PhaseD_AS.G4Recog.ActionCompleteTS
+#print axioms GaloisGroups.E2E.Primitive.g4RecogCandsP_complete_ts
 
 -- PhaseB_PA_Classical
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fMProjDataP_sound
