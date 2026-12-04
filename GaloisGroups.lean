@@ -466,3 +466,9 @@ import GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.CameronStructBridge
 import GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.ProductSetup
 import GaloisGroups.E2E.Primitive.WreathLift.TowerSetup
 import GaloisGroups.E2E.Primitive.WreathLift.GiantCoreSpec
+import GaloisGroups.E2E.Primitive.WreathLift
+import GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD
+import GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1
+import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical
+import GaloisGroups.E2E.Primitive.PhaseC_HA
+import GaloisGroups.E2E.Primitive.PhaseD_AS
