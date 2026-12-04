@@ -2306,6 +2306,9 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.nk_su_inc_iff
 #print axioms GaloisGroups.E2E.Primitive.nk_su_block_sep
 
+-- PhaseC_HA.F3ClBGe2Recog.CompPolarSU
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2RecoverPolarForm_complete_su
+
 -- PhaseB_PA_Classical
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fMProjDataP_sound
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fMProjDataP_complete
