@@ -472,3 +472,5 @@ import GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical
 import GaloisGroups.E2E.Primitive.PhaseC_HA
 import GaloisGroups.E2E.Primitive.PhaseD_AS
+import GaloisGroups.E2E.Primitive.Main.Common
+import GaloisGroups.E2E.Primitive.Main.QRHFree
