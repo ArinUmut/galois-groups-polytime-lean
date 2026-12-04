@@ -521,6 +521,23 @@ open GaloisGroups.E2E.Primitive
   GaloisGroups.E2E.Primitive.giantCoreRecP GaloisGroups.E2E.Primitive.giantCoreSLPBndP
   GaloisGroups.E2E.Primitive.giantCoreSLPP
 
+-- OuterShared.Orth2fKSN
+#assert_computable GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.smallestOddPrimeDiv
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.cycPsi
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.f2q2Mul
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.f2q2Norm
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.findMuGenerator
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.buildThetaTable
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.evalQuadF2q
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.evalPolarF2q
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.enumN1Vecs
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.buildAdjS
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.buildTransvAct
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNPrecBound
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNDataOf
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNBuildP
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNDicksonSLPP
+
 -- Main.Common dispatch programs
 #assert_computable GaloisGroups.E2E.Primitive.Main.qrhFreeEntries
   GaloisGroups.E2E.Primitive.Main.primitiveQRHFreeBranchP

@@ -2255,6 +2255,21 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.OuterShared.mProjKSNTschirnhausP_measure_le
 #print axioms GaloisGroups.E2E.Primitive.OuterShared.mProjKSNTschirnhausP_cost
 
+-- OuterShared.Orth2fKSN
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.findIrredC0_spec
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.findMuGenerator_spec
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.buildTransvAct_spec
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNBuildP_sound
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNBuildP_complete
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNDicksonSLPP_eval
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.involution_det_eq_neg_one_of_trace
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.gaussSum_hyperbolic
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.gaussSum_normF4
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.selectIndepRows_linearIndependent
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.selectIndepRows_span
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.selectIndepRows_card_le
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNPrecBound_ge
+
 -- PhaseA_TW_HC_CD.CDAlign
 #print axioms GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.cdRecoverSlicesP_sound
 #print axioms GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.cdRecoverSlicesP_complete
