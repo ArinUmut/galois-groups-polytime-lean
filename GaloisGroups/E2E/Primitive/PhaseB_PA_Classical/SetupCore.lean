@@ -7,6 +7,7 @@ import GaloisGroups.E2E.Primitive.ClassicalCertPart4
 import GaloisGroups.E2E.Primitive.CartProdCore
 import GaloisGroups.E2E.Primitive.CartProdCore.CoordTower
 import GaloisGroups.E2E.Primitive.OuterShared.TschirnhausBase
+import GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.ProductAlgebraBase
 
 set_option autoImplicit false
 
@@ -22,6 +23,12 @@ Tier 0 algebraic and algorithmic foundation for `PhaseB_PA_Classical`:
 3. Soundness, completeness, and uniform `PolyB` cost bounds for all Tier 0 routines.
 4. `pa_socle_of_classical_comp`: certifies `baseGroup T l = soc(G')` from
    `BaddeleyPraegerSchneider2004`, `LiebeckPraegerSaxl1990`, `KohlOutBound`, and `9 ≤ d`.
+
+The product-form helpers of §4 (`paProdCompGroup`, `productForm_unique`, `baseHom_injective`,
+`baseHom_conj_productForm`, `exists_minimalNormal_of_nontrivial`,
+`isPretransitive_of_minimalNormal`, `isSolvable_of_inj`, `isSolvable_pi_fin`) are thin re-exports of
+their proved versions in `PhaseA_TW_HC_CD.ProductAlgebraBase`; the `PA` names are kept so the socle
+certification API is unchanged.
 -/
 
 namespace GaloisGroups.E2E.Primitive.PhaseB_PA_Classical
@@ -994,85 +1001,38 @@ end Tier0Specs
 /-! ## Section 4: Classical Product-Action Socle Certification (`T^l = soc(G')`) -/
 section ClassicalSocleCert
 
-/-- Component stabilizer projection `H_c = (G'_c)|_Ω` for `G' ≤ Perm (Fin l → Ω)`. -/
-def paProdCompGroup {Ω : Type*} {l : ℕ} (G' : Subgroup (Perm (Fin l → Ω))) (c : Fin l) : Subgroup (Perm Ω) where
-  carrier := {h | ∃ g ∈ G', ∃ τ : Perm (Fin l), ∃ σ : Fin l → Perm Ω, (∀ z i, g z (τ i) = σ i (z i)) ∧ τ c = c ∧ σ c = h}
-  one_mem' := ⟨1, G'.one_mem, 1, 1, fun _ _ => rfl, rfl, rfl⟩
-  mul_mem' := by rintro _ _ ⟨g₁, hg₁, τ₁, σ₁, hf₁, hτ₁, rfl⟩ ⟨g₂, hg₂, τ₂, σ₂, hf₂, hτ₂, rfl⟩; exact ⟨g₁ * g₂, G'.mul_mem hg₁ hg₂, τ₁ * τ₂, _, productForm_mul hf₁ hf₂, by simp [Perm.mul_apply, hτ₁, hτ₂], by simp [hτ₂]⟩
-  inv_mem' := by rintro _ ⟨g, hg, τ, σ, hf, hτ, rfl⟩; have hi : τ⁻¹ c = c := Perm.inv_eq_iff_eq.2 hτ.symm; exact ⟨g⁻¹, G'.inv_mem hg, τ⁻¹, _, productForm_inv hf, hi, by simp [hi]⟩
+/-- Component stabilizer projection `H_c = (G'_c)|_Ω` for `G' ≤ Perm (Fin l → Ω)`.
+
+Re-export of `PhaseA_TW_HC_CD.prodCompGroup` (`ProductAlgebraBase`), with which it is definitionally
+equal; the `PA` name is kept for the socle certification API. -/
+def paProdCompGroup {Ω : Type*} {l : ℕ} (G' : Subgroup (Perm (Fin l → Ω))) (c : Fin l) : Subgroup (Perm Ω) :=
+  PhaseA_TW_HC_CD.prodCompGroup G' c
 
 private lemma productForm_unique {Ω : Type*} [Nontrivial Ω] {l : ℕ} {g : Perm (Fin l → Ω)}
     {τ₁ τ₂ : Perm (Fin l)} {σ₁ σ₂ : Fin l → Perm Ω}
-    (h₁ : ∀ z i, g z (τ₁ i) = σ₁ i (z i)) (h₂ : ∀ z i, g z (τ₂ i) = σ₂ i (z i)) : τ₁ = τ₂ ∧ σ₁ = σ₂ := by
-  classical
-  have hτ : τ₁ = τ₂ := Equiv.ext fun i => by
-    by_contra hne; obtain ⟨a, b, hab⟩ := exists_pair_ne Ω
-    let z0 : Fin l → Ω := fun _ => a; let z1 := Function.update z0 i b
-    have hne' : τ₂.symm (τ₁ i) ≠ i := fun h => hne (by have := congrArg τ₂ h; rwa [Equiv.apply_symm_apply] at this)
-    have p0 := h₂ z0 (τ₂⁻¹ (τ₁ i)); have p1 := h₂ z1 (τ₂⁻¹ (τ₁ i)); rw [perm_apply_inv_self] at p0 p1
-    have ha : g z0 (τ₁ i) = g z1 (τ₁ i) := by rw [p0, p1]; congr 1; simp only [z1]; exact (Function.update_of_ne hne' b z0).symm
-    rw [h₁ z0 i, h₁ z1 i] at ha; simp only [z1, Function.update_self] at ha; exact hab ((σ₁ i).injective ha)
-  subst hτ; exact ⟨rfl, funext fun i => Equiv.ext fun x => (h₁ (fun _ => x) i).symm.trans (h₂ (fun _ => x) i)⟩
+    (h₁ : ∀ z i, g z (τ₁ i) = σ₁ i (z i)) (h₂ : ∀ z i, g z (τ₂ i) = σ₂ i (z i)) : τ₁ = τ₂ ∧ σ₁ = σ₂ :=
+  GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.productForm_unique h₁ h₂
 
-private lemma baseHom_injective {Ω : Type*} [Nonempty Ω] {l : ℕ} : Function.Injective (baseHom Ω l) := fun _ _ h =>
-  funext fun i => Equiv.ext fun x => by simpa [baseHom_apply] using congrFun (congrArg (fun g : Perm (Fin l → Ω) => g (fun _ => x)) h) i
+private lemma baseHom_injective {Ω : Type*} [Nonempty Ω] {l : ℕ} : Function.Injective (baseHom Ω l) :=
+  GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.baseHom_injective
 
 private lemma baseHom_conj_productForm {Ω : Type*} {l : ℕ} {g : Perm (Fin l → Ω)}
     {τ : Perm (Fin l)} {σ : Fin l → Perm Ω} (hf : ∀ z i, g z (τ i) = σ i (z i)) (ρ : Fin l → Perm Ω) :
-    g * baseHom Ω l ρ * g⁻¹ = baseHom Ω l (fun j => σ (τ⁻¹ j) * ρ (τ⁻¹ j) * (σ (τ⁻¹ j))⁻¹) := by
-  ext z j; have h1 := hf (baseHom Ω l ρ (g⁻¹ z)) (τ⁻¹ j); have h2 := productForm_inv hf z j
-  rw [perm_apply_inv_self] at h1; simp only [Perm.mul_apply, h1, baseHom_apply, h2]
+    g * baseHom Ω l ρ * g⁻¹ = baseHom Ω l (fun j => σ (τ⁻¹ j) * ρ (τ⁻¹ j) * (σ (τ⁻¹ j))⁻¹) :=
+  GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.baseHom_conj_productForm (ρ := σ) (σ := ρ) hf
 
-private lemma exists_minimalNormal_of_nontrivial {G : Type*} [Group G] [Finite G] [Nontrivial G] : ∃ M : Subgroup G, IsMinimalNormal M := by
-  classical
-  have hex : ∃ n : ℕ, ∃ N : Subgroup G, N.Normal ∧ N ≠ ⊥ ∧ Nat.card N = n := ⟨Nat.card (⊤ : Subgroup G), ⊤, inferInstance, top_ne_bot, rfl⟩
-  obtain ⟨M, hMn, hMne, hMc⟩ := Nat.find_spec hex
-  refine ⟨M, hMn, hMne, fun N hNn hNM => ?_⟩
-  by_cases hbot : N = ⊥
-  · exact Or.inl hbot
-  · right; have hcard_eq : Nat.card N = Nat.card M := le_antisymm (Subgroup.card_le_of_le hNM) (hMc ▸ Nat.find_min' hex ⟨N, hNn, hbot, rfl⟩)
-    let _ : Fintype M := Fintype.ofFinite M; let _ : Fintype N := Fintype.ofFinite N
-    have hbij := (Fintype.bijective_iff_injective_and_card (Subgroup.inclusion hNM)).2 ⟨Subgroup.inclusion_injective hNM, by simpa [Nat.card_eq_fintype_card] using hcard_eq⟩
-    exact le_antisymm hNM fun x hx => by obtain ⟨y, hy⟩ := hbij.2 ⟨x, hx⟩; have hEq : (y : G) = x := congrArg Subtype.val hy; exact hEq ▸ y.2
+private lemma exists_minimalNormal_of_nontrivial {G : Type*} [Group G] [Finite G] [Nontrivial G] : ∃ M : Subgroup G, IsMinimalNormal M :=
+  GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.exists_minimalNormal_of_nontrivial
 
 private lemma isPretransitive_of_minimalNormal {Ω : Type*} {G : Subgroup (Perm Ω)} (hprim : IsPreprimitive G Ω) {M : Subgroup G} (hM : IsMinimalNormal M) :
-    IsPretransitive (M.map G.subtype) Ω := by
-  classical
-  have hne_orb : ∃ x : Ω, ¬ (MulAction.orbit (M.map G.subtype) x).Subsingleton := by
-    by_contra hall; push Not at hall; apply hM.2.1; rw [eq_bot_iff]; intro g hg; rw [Subgroup.mem_bot]
-    exact Subtype.ext <| Equiv.ext fun x => hall x ⟨⟨g.1, ⟨g, hg, rfl⟩⟩, rfl⟩ ⟨1, rfl⟩
-  obtain ⟨x, hx⟩ := hne_orb
-  have hB : MulAction.IsBlock G (MulAction.orbit (M.map G.subtype) x) := by
-    rw [MulAction.isBlock_iff_smul_eq_or_disjoint]; intro g
-    by_cases hdisj : Disjoint (g • MulAction.orbit (M.map G.subtype) x) (MulAction.orbit (M.map G.subtype) x)
-    · exact Or.inr hdisj
-    · left; rw [Set.not_disjoint_iff] at hdisj
-      obtain ⟨y, ⟨z, ⟨⟨_, ⟨m₁, hm₁, rfl⟩⟩, rfl⟩, rfl⟩, ⟨⟨_, ⟨m₂, hm₂, rfl⟩⟩, hy2⟩⟩ := hdisj
-      ext w; simp only [Set.mem_smul_set, MulAction.mem_orbit_iff]
-      refine ⟨fun ⟨u, ⟨⟨_, ⟨m, hm, rfl⟩⟩, hu⟩, hgw⟩ => ?_, fun ⟨⟨_, ⟨m, hm, rfl⟩⟩, hmw⟩ => ?_⟩
-      · refine ⟨⟨(g * m * m₁⁻¹ * g⁻¹ * m₂).1, ⟨g * m * m₁⁻¹ * g⁻¹ * m₂, M.mul_mem (hM.1.conj_mem _ (M.mul_mem hm (M.inv_mem hm₁)) g) hm₂, rfl⟩⟩, ?_⟩
-        change (g.1 * m.1 * m₁.1⁻¹ * g.1⁻¹ * m₂.1) x = w; have h1 : m₂.1 x = g.1 (m₁.1 x) := hy2; have h2 : g.1 (m.1 x) = w := by rw [← hgw, ← hu]; rfl
-        simp [Perm.mul_apply, h1, h2]
-      · refine ⟨(g⁻¹ * m * m₂⁻¹ * g * m₁).1 x, ⟨⟨(g⁻¹ * m * m₂⁻¹ * g * m₁).1, ⟨g⁻¹ * m * m₂⁻¹ * g * m₁, M.mul_mem (by simpa [mul_assoc] using hM.1.conj_mem _ (M.mul_mem hm (M.inv_mem hm₂)) g⁻¹) hm₁, rfl⟩⟩, rfl⟩, ?_⟩
-        change g.1 ((g.1⁻¹ * m.1 * m₂.1⁻¹ * g.1 * m₁.1) x) = w; have h1 : g.1 (m₁.1 x) = m₂.1 x := hy2.symm; have h2 : m.1 x = w := hmw
-        simp [Perm.mul_apply, h1, h2]
-  have huniv := (hprim.isTrivialBlock_of_isBlock hB).resolve_left hx
-  refine ⟨fun a b => ?_⟩
-  obtain ⟨m₁, hm₁⟩ := (show a ∈ MulAction.orbit (M.map G.subtype) x by rw [huniv]; trivial)
-  obtain ⟨m₂, hm₂⟩ := (show b ∈ MulAction.orbit (M.map G.subtype) x by rw [huniv]; trivial)
-  change m₁ • x = a at hm₁; change m₂ • x = b at hm₂; exact ⟨m₂ * m₁⁻¹, by rw [mul_smul, ← hm₁, inv_smul_smul, hm₂]⟩
+    IsPretransitive (M.map G.subtype) Ω :=
+  GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.isPretransitive_of_minimalNormal hprim hM
 
-private lemma isSolvable_of_inj {A B : Type*} [Group A] [Group B] [Group.IsSolvable B] (f : A →* B) (hf : Function.Injective f) : Group.IsSolvable A := by
-  obtain ⟨n, hn⟩ := ‹Group.IsSolvable B›.solvable; refine ⟨⟨n, eq_bot_iff.2 fun a ha => Subgroup.mem_bot.2 (hf ?_)⟩⟩
-  have hmap : ∀ k, (Subgroup.derivedSeries A k).map f ≤ Subgroup.derivedSeries B k := fun k => by
-    induction k with | zero => simp | succ k ih => rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.map_commutator]; exact Subgroup.commutator_mono ih ih
-  have := hmap n ⟨a, ha, rfl⟩; rw [hn, Subgroup.mem_bot] at this; simpa using this
+private lemma isSolvable_of_inj {A B : Type*} [Group A] [Group B] [Group.IsSolvable B] (f : A →* B) (hf : Function.Injective f) : Group.IsSolvable A :=
+  GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.isSolvable_of_inj f hf
 
-private lemma isSolvable_pi_fin {A : Type*} [Group A] [Group.IsSolvable A] (l : ℕ) : Group.IsSolvable (Fin l → A) := by
-  obtain ⟨n, hn⟩ := ‹Group.IsSolvable A›.solvable; refine ⟨⟨n, eq_bot_iff.2 fun f hf => Subgroup.mem_bot.2 (funext fun i => ?_)⟩⟩
-  have hmap : ∀ k, (Subgroup.derivedSeries (Fin l → A) k).map (Pi.evalMonoidHom (fun _ : Fin l => A) i) ≤ Subgroup.derivedSeries A k := fun k => by
-    induction k with | zero => simp | succ k ih => rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.map_commutator]; exact Subgroup.commutator_mono ih ih
-  have := hmap n ⟨f, hf, rfl⟩; rwa [hn, Subgroup.mem_bot] at this
+private lemma isSolvable_pi_fin {A : Type*} [Group A] [Group.IsSolvable A] (l : ℕ) : Group.IsSolvable (Fin l → A) :=
+  GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.isSolvable_pi_fin (A := A) l
 
 /-- **`PA` Classical Socle Certification (`pa_socle_of_classical_comp`)**:
 certifies `baseGroup T l ≤ G'` and `T^l = soc(G')` from `BaddeleyPraegerSchneider2004`,

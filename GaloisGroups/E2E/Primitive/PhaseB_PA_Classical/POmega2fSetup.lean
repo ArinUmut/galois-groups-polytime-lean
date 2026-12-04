@@ -1,5 +1,6 @@
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.SetupCore
 import GaloisGroups.E2E.Primitive.OuterShared.Tschirnhaus
+import GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.BoseMesner
 import GaloisGroups.E2E.Primitive.Omega2fSLP.BoseMesner
 import GaloisGroups.E2E.Primitive.Omega2fSLP.O6Minus
 import GaloisGroups.E2E.Primitive.Omega2fSLP.MProjSLP
@@ -19,6 +20,15 @@ Tier 0 setup for `PA` projective even-characteristic orthogonal components `PΩ^
 3. `Ω`-invariance, `O \ Ω` transvection anti-invariance (via `wtheta_trace_and_odd_mult`),
    dyadic non-vanishing, explicit SLP measure bounds, and uniform `PolyB` cost as direct
    corollaries of `OuterShared.Tschirnhaus.mProjTschirnhausP_*`.
+4. Bridge to the shared `OuterShared.Orth2fKSN` data: `POmega2fMProjData.toOrth2fKSNData` (same
+   Bose–Mesner dimensions, `ψ`, `B₁, Wθ, VS` blocks and `z₀`, with the trivial `K_{SN}` coupling),
+   plus the exact point of divergence between the plain `M_proj` circuit and the
+   `K_{SN}`-coupled `orth2fKSNDicksonSLPP` (`ksnCoeff_one_trivial`,
+   `paPOmega2fDicksonSLPP_migration_obstruction`).
+
+`mProjTschirnhausPrecBound_mono` and `involution_det_eq_neg_one_of_trace` are thin re-exports of
+`OuterShared.Orth2fKSN.{mProjTschirnhausPrecBound_mono,involution_det_eq_neg_one_of_trace}`
+(`Orth2fKSN/BoseMesner.lean`); the `PA` names are unchanged.
 -/
 
 namespace GaloisGroups.E2E.Primitive.PhaseB_PA_Classical
@@ -100,10 +110,34 @@ def paPOmega2fDicksonSLPP {n : ℕ} (data : POmega2fMProjData n) :
   mProjTschirnhausP data.d₀ data.dS data.S data.ψ data.B₁ data.Wθ data.VS
     data.pts data.z₀ data.yApprox data.prec
 
+/-- The `Orth2fKSN` shadow of a `POmega2fMProjData`: the shared even-characteristic orthogonal
+bridge data (`OuterShared.Orth2fKSN.Defs`) carrying the same Bose–Mesner dimensions
+`d₀, d_S, |S|`, the same cyclotomic modulus `ψ`, the same `M_proj` blocks `B₁, Wθ, VS` and the same
+Tschirnhaus point `z₀`. The `K_{SN}` coupling is trivial here (`N₁ = 1`, identity transversal
+action); the plain `M_proj` circuit of `paPOmega2fDicksonSLPP` is not the `K_{SN}`-coupled one, see
+`ksnCoeff_one_trivial` and `paPOmega2fDicksonSLPP_migration_obstruction`. -/
+def POmega2fMProjData.toOrth2fKSNData {n : ℕ} (data : POmega2fMProjData n) :
+    OuterShared.Orth2fKSN.Orth2fKSNData where
+  m₀ := data.m₀
+  q := data.q
+  ε := data.ε
+  d₀ := data.d₀
+  dS := data.dS
+  S := data.S
+  N₁ := 1
+  n1Vecs := []
+  transvAct := fun _ s => s
+  ψ := data.ψ
+  B₁ := data.B₁
+  Wθ := data.Wθ
+  VS := data.VS
+  z₀ := data.z₀
+
 section ComputabilityChecks
 #assert_computable GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fPrecBound
 #assert_computable GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fMProjDataP
 #assert_computable GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fDicksonSLPP
+#assert_computable GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.POmega2fMProjData.toOrth2fKSNData
 end ComputabilityChecks
 
 end ComputableDefs
@@ -119,17 +153,15 @@ local macro "polyB_auto" : tactic =>
 
 section PrecisionBounds
 
-/-- Monotonicity of `mProjTschirnhausPrecBound` in `(P_size, P_deg, P_depth)`. -/
+/-- Monotonicity of `mProjTschirnhausPrecBound` in `(P_size, P_deg, P_depth)`.
+
+Re-export of `OuterShared.Orth2fKSN.mProjTschirnhausPrecBound_mono`; the proof lives in
+`Orth2fKSN/BoseMesner.lean` and the name is kept for the `PA` precision-bound API. -/
 theorem mProjTschirnhausPrecBound_mono {D S M_bits s₁ s₂ d₁ d₂ h₁ h₂ : ℕ}
     (hs : s₁ ≤ s₂) (hd : d₁ ≤ d₂) (hh : h₁ ≤ h₂) :
     mProjTschirnhausPrecBound D S M_bits s₁ d₁ h₁ ≤
-      mProjTschirnhausPrecBound D S M_bits s₂ d₂ h₂ := by
-  unfold mProjTschirnhausPrecBound
-  have h1 : d₁ * (s₁ + 1 + M_bits + D) ≤ d₂ * (s₂ + 1 + M_bits + D) :=
-    Nat.mul_le_mul hd (by omega)
-  have h2 : h₁ * (2 + d₁ * (s₁ + 1 + M_bits + D)) ≤ h₂ * (2 + d₂ * (s₂ + 1 + M_bits + D)) :=
-    Nat.mul_le_mul hh (by omega)
-  omega
+      mProjTschirnhausPrecBound D S M_bits s₂ d₂ h₂ :=
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.mProjTschirnhausPrecBound_mono hs hd hh
 
 /-- `paPOmega2fPrecBound` dominates `mProjTschirnhausPrecBound` on every Vandermonde-composed
 Berkowitz determinant SLP `buildVandermondeEvalSLP S G`. -/
@@ -299,98 +331,16 @@ theorem orth_dim_nonneg_and_nat_identities {m₀ q : ℕ} {ε : ℤ}
 
 /-- **Involution determinant from trace via idempotent splitting**:
 if `Q : Matrix (Fin d₀) (Fin d₀) ℂ` satisfies `Q * Q = 1` and `Q.trace = (trW : ℂ)` where
-`2 ∣ (d₀ - trW)` and `((d₀ - trW) / 2) % 2 = 1`, then `Q.det = -1`. -/
+`2 ∣ (d₀ - trW)` and `((d₀ - trW) / 2) % 2 = 1`, then `Q.det = -1`.
+
+Re-export of `OuterShared.Orth2fKSN.involution_det_eq_neg_one_of_trace`; the idempotent-splitting
+proof lives in `Orth2fKSN/BoseMesner.lean` and the name is kept for the `PA` `W_θ` API. -/
 theorem involution_det_eq_neg_one_of_trace {d₀ : ℕ} (Q : Matrix (Fin d₀) (Fin d₀) ℂ)
     (hinv : Q * Q = 1) {trW : ℤ} (htr : Q.trace = (trW : ℂ))
     (hdvd : (2 : ℤ) ∣ ((d₀ : ℤ) - trW)) (hodd : (((d₀ : ℤ) - trW) / 2) % 2 = 1) :
-    Q.det = -1 := by
-  classical
-  let T : (Fin d₀ → ℂ) →ₗ[ℂ] (Fin d₀ → ℂ) := Matrix.toLin' Q
-  let Pplus : Matrix (Fin d₀) (Fin d₀) ℂ := ((1 / 2 : ℂ) • (1 + Q))
-  let Pminus : Matrix (Fin d₀) (Fin d₀) ℂ := ((1 / 2 : ℂ) • (1 - Q))
-  have hsum : Pplus + Pminus = 1 := by
-    simp only [Pplus, Pminus, ← smul_add, add_add_sub_cancel, ← two_smul ℂ (1 : Matrix (Fin d₀) (Fin d₀) ℂ),
-      smul_smul]; norm_num
-  have hpp : Pplus * Pplus = Pplus := by
-    dsimp only [Pplus]
-    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, add_mul, mul_add, mul_add, one_mul, one_mul, mul_one, hinv]
-    rw [show (1 : Matrix (Fin d₀) (Fin d₀) ℂ) + Q + (Q + 1) = (2 : ℂ) • (1 + Q) by
-      ext i j; simp; ring, smul_smul]; norm_num
-  have hpm : Pplus * Pminus = 0 := by
-    dsimp only [Pplus, Pminus]
-    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, add_mul, mul_sub, mul_sub, one_mul, one_mul, mul_one, hinv]
-    rw [show (1 : Matrix (Fin d₀) (Fin d₀) ℂ) - Q + (Q - 1) = 0 by ext i j; simp, smul_zero]
-  have hQp : Q * Pplus = Pplus := by
-    simp only [Pplus, Matrix.mul_smul, mul_add, mul_one, hinv, add_comm]
-  have hQm : Q * Pminus = -Pminus := by
-    simp only [Pminus, Matrix.mul_smul, mul_sub, mul_one, hinv, ← smul_neg, neg_sub]
-  let Vp : Submodule ℂ (Fin d₀ → ℂ) := LinearMap.range (Matrix.toLin' Pplus)
-  let Vm : Submodule ℂ (Fin d₀ → ℂ) := LinearMap.range (Matrix.toLin' Pminus)
-  have hcompl : IsCompl Vp Vm := by
-    rw [isCompl_iff, disjoint_iff, codisjoint_iff]
-    refine ⟨eq_bot_iff.2 fun v ⟨⟨u, hu⟩, ⟨w, hw⟩⟩ => ?_, eq_top_iff.2 fun v _ => ?_⟩
-    · rw [Submodule.mem_bot ℂ]
-      have h1 : Matrix.toLin' Pplus v = v := by
-        rw [← hu]; change (Pplus *ᵥ (Pplus *ᵥ u)) = Pplus *ᵥ u; rw [Matrix.mulVec_mulVec, hpp]
-      have h2 : Matrix.toLin' Pplus v = 0 := by
-        rw [← hw]; change (Pplus *ᵥ (Pminus *ᵥ w)) = 0; rw [Matrix.mulVec_mulVec, hpm, Matrix.zero_mulVec]
-      exact h1.symm.trans h2
-    · exact Submodule.mem_sup.2 ⟨Matrix.toLin' Pplus v, ⟨v, rfl⟩, Matrix.toLin' Pminus v, ⟨v, rfl⟩, by
-        change Pplus *ᵥ v + Pminus *ᵥ v = v; rw [← Matrix.add_mulVec, hsum, Matrix.one_mulVec]⟩
-  let eCompl : (Vp × Vm) ≃ₗ[ℂ] (Fin d₀ → ℂ) := Submodule.prodEquivOfIsCompl Vp Vm hcompl
-  let b := ((Module.finBasis ℂ Vp).prod (Module.finBasis ℂ Vm)).map eCompl
-  have hT_inl : ∀ i : Fin (Module.finrank ℂ Vp), T (b (Sum.inl i)) = b (Sum.inl i) := fun i => by
-    have hmem : b (Sum.inl i) ∈ Vp := by
-      simp only [b, Module.Basis.map_apply, Module.Basis.prod_apply, Sum.elim_inl, Function.comp_apply, LinearMap.inl_apply]
-      change ((Module.finBasis ℂ Vp i : Fin d₀ → ℂ) + 0) ∈ Vp; rw [add_zero]
-      exact (Module.finBasis ℂ Vp i).2
-    obtain ⟨u, hu⟩ := hmem
-    change Q *ᵥ (b (Sum.inl i)) = b (Sum.inl i)
-    rw [← hu]; change Q *ᵥ (Pplus *ᵥ u) = Pplus *ᵥ u; rw [Matrix.mulVec_mulVec, hQp]
-  have hT_inr : ∀ j : Fin (Module.finrank ℂ Vm), T (b (Sum.inr j)) = -b (Sum.inr j) := fun j => by
-    have hmem : b (Sum.inr j) ∈ Vm := by
-      simp only [b, Module.Basis.map_apply, Module.Basis.prod_apply, Sum.elim_inr, Function.comp_apply, LinearMap.inr_apply]
-      change ((0 : Fin d₀ → ℂ) + (Module.finBasis ℂ Vm j : Fin d₀ → ℂ)) ∈ Vm; rw [zero_add]
-      exact (Module.finBasis ℂ Vm j).2
-    obtain ⟨w, hw⟩ := hmem
-    change Q *ᵥ (b (Sum.inr j)) = -(b (Sum.inr j))
-    rw [← hw]; change Q *ᵥ (Pminus *ᵥ w) = -(Pminus *ᵥ w); rw [Matrix.mulVec_mulVec, hQm, Matrix.neg_mulVec]
-  let diagVals : Fin (Module.finrank ℂ Vp) ⊕ Fin (Module.finrank ℂ Vm) → ℂ :=
-    Sum.elim (fun _ => 1) (fun _ => -1)
-  have hmat : LinearMap.toMatrix b b T = Matrix.diagonal diagVals := by
-    ext r s
-    rw [LinearMap.toMatrix_apply, Matrix.diagonal_apply]
-    cases s with
-    | inl i =>
-      rw [hT_inl i, b.repr_self]
-      by_cases hrs : r = Sum.inl i
-      · subst hrs; simp [diagVals]
-      · simp [hrs]
-    | inr j =>
-      rw [hT_inr j, map_neg, b.repr_self, Finsupp.neg_apply]
-      by_cases hrs : r = Sum.inr j
-      · subst hrs; simp [diagVals]
-      · simp [hrs]
-  have hdim_sum : Module.finrank ℂ Vp + Module.finrank ℂ Vm = d₀ := by
-    have h := Submodule.finrank_sup_add_finrank_inf_eq Vp Vm
-    rw [hcompl.sup_eq_top, hcompl.inf_eq_bot, finrank_top, finrank_bot, add_zero, Module.finrank_fin_fun] at h
-    exact h.symm
-  have htr_eq : Q.trace = (Module.finrank ℂ Vp : ℂ) - (Module.finrank ℂ Vm : ℂ) := by
-    have h1 : Q.trace = LinearMap.trace ℂ (Fin d₀ → ℂ) T := (Matrix.trace_toLin'_eq Q).symm
-    rw [h1, LinearMap.trace_eq_matrix_trace ℂ b T, hmat, Matrix.trace_diagonal, Fintype.sum_sum_type]
-    simp [diagVals, sub_eq_add_neg]
-  have hdet_eq : Q.det = (-1 : ℂ) ^ Module.finrank ℂ Vm := by
-    have h1 : Q.det = LinearMap.det T := (LinearMap.det_toLin' Q).symm
-    rw [h1, ← LinearMap.det_toMatrix b T, hmat, Matrix.det_diagonal, Fintype.prod_sum_type]
-    simp [diagVals]
-  have hvm_z : (2 : ℤ) * (Module.finrank ℂ Vm : ℤ) = (d₀ : ℤ) - trW := by
-    have hC : ((2 * Module.finrank ℂ Vm : ℤ) : ℂ) = (((d₀ : ℤ) - trW : ℤ) : ℂ) := by
-      push_cast; have hdC : (Module.finrank ℂ Vp : ℂ) + (Module.finrank ℂ Vm : ℂ) = (d₀ : ℂ) := by exact_mod_cast hdim_sum
-      rw [← htr, htr_eq, ← hdC]; ring
-    exact Int.cast_injective hC
-  have hvm_eq : Module.finrank ℂ Vm = (((d₀ : ℤ) - trW) / 2).toNat := by omega
-  rw [hdet_eq, hvm_eq]
-  exact neg_one_pow_toNat_of_mod_two_eq_one (by omega) hodd
+    Q.det = -1 :=
+  GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.involution_det_eq_neg_one_of_trace
+    Q hinv htr hdvd hodd
 
 /-- **Combined Tier 0 `PΩ^ε_{2m₀}(2^f)` setup theorem**:
 `|S_pts|^10 < k * |H|` (`k ≤ 6`) with `H ≤ PΓO(𝔽_{2^f}^{2m₀}, Q)` forces `5 ≤ m₀`
@@ -680,6 +630,61 @@ theorem paPOmega2fDicksonSLPP_cost {O : GOracle} (hO : Level0Spec O)
         hd0X hdSX hSX hMX hrX hψX hcbX))⟩
 
 end DicksonSLPCorollaries
+
+/-! ## Section 6: Bridge to the shared `Orth2fKSN` data (`OuterShared.Orth2fKSN.Defs`) -/
+section Orth2fKSNBridge
+
+@[simp] theorem POmega2fMProjData.toOrth2fKSNData_m0 {n : ℕ} (data : POmega2fMProjData n) :
+    data.toOrth2fKSNData.m₀ = data.m₀ := rfl
+
+@[simp] theorem POmega2fMProjData.toOrth2fKSNData_q {n : ℕ} (data : POmega2fMProjData n) :
+    data.toOrth2fKSNData.q = data.q := rfl
+
+@[simp] theorem POmega2fMProjData.toOrth2fKSNData_d0 {n : ℕ} (data : POmega2fMProjData n) :
+    data.toOrth2fKSNData.d₀ = data.d₀ := rfl
+
+@[simp] theorem POmega2fMProjData.toOrth2fKSNData_dS {n : ℕ} (data : POmega2fMProjData n) :
+    data.toOrth2fKSNData.dS = data.dS := rfl
+
+@[simp] theorem POmega2fMProjData.toOrth2fKSNData_S {n : ℕ} (data : POmega2fMProjData n) :
+    data.toOrth2fKSNData.S = data.S := rfl
+
+@[simp] theorem POmega2fMProjData.toOrth2fKSNData_psi {n : ℕ} (data : POmega2fMProjData n) :
+    data.toOrth2fKSNData.ψ = data.ψ := rfl
+
+@[simp] theorem POmega2fMProjData.toOrth2fKSNData_N1 {n : ℕ} (data : POmega2fMProjData n) :
+    data.toOrth2fKSNData.N₁ = 1 := rfl
+
+@[simp] theorem POmega2fMProjData.toOrth2fKSNData_z0 {n : ℕ} (data : POmega2fMProjData n) :
+    data.toOrth2fKSNData.z₀ = data.z₀ := rfl
+
+/-- **`K_{SN}` coefficient at the trivial coupling**: with `N₁ = 1` and the identity transversal
+action, the transvection-averaged coefficient `ksnCoeff` is the single product
+`rowB s * rowW 0 m`. -/
+theorem ksnCoeff_one_trivial {S : ℕ} (rowB : List ℤ) (rowW : List (List ℤ)) (s : Fin S) (m : ℕ) :
+    OuterShared.ksnCoeff (fun (_ : Fin 1) (s' : Fin S) => s') rowB rowW s m =
+      rowB.getD s.1 0 * (rowW.getD 0 []).getD m 0 := by
+  unfold OuterShared.ksnCoeff
+  rw [show (1 : ℕ) = 0 + 1 from rfl, List.finRange_succ, List.finRange_zero, List.map_nil]
+  simp
+
+/-- **Migration obstruction of the Dickson path.** The plain `M_proj` circuit used by
+`paPOmega2fDicksonSLPP` reads its `W_θ`-row at the *coordinate* index `s`
+(`mProjRingEntries`: `rowB s * (Wθ ++ VS) s m`), whereas the `K_{SN}`-coupled circuit of
+`OuterShared.orth2fKSNDicksonSLPP` reads it at the *transvection* index
+(`ksnCoeff_one_trivial`: `rowB s * Wθ 0 m`) and sums over all `N₁` transvections. The two programs
+therefore compute different SLP families (`mProjTschirnhausP` vs `mProjKSNTschirnhausP`) with
+different charging and precision bounds, so `paPOmega2fDicksonSLPP` cannot be definitionally
+identified with `orth2fKSNDicksonSLPP`; this lemma is the exact interface where they diverge. -/
+theorem paPOmega2fDicksonSLPP_migration_obstruction {n : ℕ} (data : POmega2fMProjData n)
+    (s : Fin data.S) (m : ℕ) (rowB : List ℤ) (rowW : List (List ℤ)) :
+    OuterShared.ksnCoeff (fun (_ : Fin 1) (s' : Fin data.S) => s') rowB rowW s m =
+        rowB.getD s.1 0 * (rowW.getD 0 []).getD m 0 ∧
+      (mProjRingEntries data.ψ.length data.S data.B₁ data.Wθ data.VS).length =
+        data.B₁.length :=
+  ⟨ksnCoeff_one_trivial rowB rowW s m, by simp [mProjRingEntries]⟩
+
+end Orth2fKSNBridge
 
 end Proofs
 
