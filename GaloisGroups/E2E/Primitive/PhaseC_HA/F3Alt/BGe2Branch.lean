@@ -72,7 +72,7 @@ def f3AltBGe2ModelP (f : ℤ[X]) (a : List (ℚ × ℚ)) (K₀ : NFData)
 Uncharged local steps:
 * `frontEnd`, `mkK0P`, `symOrbitalGraphsP`, and `firstSomeM` calls to `f3AltBGe2ModelP`: charged by
   their oracle queries and `stepsP`. -/
-def f3AltBGe2P (frontEnd : BranchProg) (_galExp : PrimProg) : BranchProg := fun f a => do
+def f3AltBGe2P (frontEnd : BranchProg) : BranchProg := fun f a => do
   match ← frontEnd f a with
   | some gens => pure (some gens)
   | none =>
@@ -314,11 +314,11 @@ lemma f3AltBGe2ModelP_cost {O : GOracle} (hO : Level0Spec O) (hA : AnsSizeBound 
       · rw [dite_eq_right hb]; simp
     · rw [dite_eq_right hp]; simp
 
-/-- **Main `b ≥ 2` branch theorem**: `f3AltBGe2P frontEnd galExp` is a QRH-free polynomial-time
+/-- **Main `b ≥ 2` branch theorem**: `f3AltBGe2P frontEnd` is a QRH-free polynomial-time
 `HA` branch for `IsF3AltGalBGe2`. -/
-theorem f3AltBGe2P_isHABranchQRHFreeAlg {frontEnd : BranchProg} {galExp : PrimProg}
-    (hFront : IsPolyOrderCutoffAlg frontEnd) (_hGalExp : IsSingleExpGalAlg galExp) :
-    IsHABranchQRHFreeAlg IsF3AltGalBGe2 (f3AltBGe2P frontEnd galExp) := by
+theorem f3AltBGe2P_isHABranchQRHFreeAlg {frontEnd : BranchProg}
+    (hFront : IsPolyOrderCutoffAlg frontEnd) :
+    IsHABranchQRHFreeAlg IsF3AltGalBGe2 (f3AltBGe2P frontEnd) := by
   intro O hO
   refine ⟨fun hLit hPrimLit f a ℓ hg hPrim => ⟨?_, ?_⟩, ?_⟩
   · -- Soundness

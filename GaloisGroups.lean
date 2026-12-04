@@ -475,4 +475,5 @@ import GaloisGroups.E2E.Primitive.PhaseC_HA
 import GaloisGroups.E2E.Primitive.PhaseD_AS
 import GaloisGroups.E2E.Primitive.Main.Common
 import GaloisGroups.E2E.Primitive.Main.QRHFree
+import GaloisGroups.E2E.Primitive.Main.TheoremAWrapper
 import GaloisGroups.E2E.Primitive.Cost

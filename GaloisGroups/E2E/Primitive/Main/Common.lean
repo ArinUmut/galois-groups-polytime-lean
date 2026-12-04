@@ -14,10 +14,6 @@ Assembles the verified Layer 1–2 branch programs into unified `PrimProg`s. The
 consists of the front-end (`HS`, giants, `3`-transitive, small order, non-standard `AS`), the
 simple diagonal branch (`SD`), the two `F3.alt` branches, the QRH-free affine `2`-transitive
 branch, and the almost simple branches `F1`, `G5`, and `F2.L`.
-
-The `F3.alt` tensor branch needs the single-exponential top-group engine `galExp`; it is a
-parameter of the assembled program so that `Main/QRHFree.lean` can prove the contract under
-`IsSingleExpGalAlg galExp`.
 -/
 
 namespace GaloisGroups.E2E.Primitive.Main
@@ -33,13 +29,13 @@ theorem frontEndP_isPolyOrderCutoffAlg : PhaseC_HA.IsPolyOrderCutoffAlg frontEnd
     fun hord => frontEndP_complete_of_card_le hO hg hord⟩, fun hA => frontEndP_cost hO hA⟩
 
 /-- The QRH-free branch table. The first component is the branch predicate, the second the program. -/
-def qrhFreeEntries (galExp : PrimProg) :
+def qrhFreeEntries :
     List ((∀ f : ℤ[X], Labelling f → Prop) × BranchProg) :=
   [ (FrontEndCovered, frontEndP),
     (fun f ℓ => IsSDType (GalLab f ℓ), phaseASDProg),
     (fun f ℓ => IsAffineType (GalLab f ℓ) ∧ PhaseC_HA.IsF3AltGalB1 f ℓ, PhaseC_HA.f3AltB1P frontEndP),
     (fun f ℓ => IsAffineType (GalLab f ℓ) ∧ PhaseC_HA.IsF3AltGalBGe2 f ℓ,
-      PhaseC_HA.f3AltBGe2P frontEndP galExp),
+      PhaseC_HA.f3AltBGe2P frontEndP),
     (fun f ℓ => IsAffineType (GalLab f ℓ) ∧
       IsMultiplyPretransitive (GalLab f ℓ) (Fin f.natDegree) 2 ∧
       ¬ IsMultiplyPretransitive (GalLab f ℓ) (Fin f.natDegree) 3 ∧
@@ -56,16 +52,16 @@ def qrhFreeEntries (galExp : PrimProg) :
     (fun f ℓ => IsAlmostSimple (GalLab f ℓ) ∧ IsF2LKSpaceQRHFree f ℓ, f2LBranchQRHFreeP) ]
 
 /-- The QRH-free primitive domain covered by the verified branches. -/
-def QRHFreeDomain (galExp : PrimProg) (f : ℤ[X]) (ℓ : Labelling f) : Prop :=
-  ∃ entry ∈ qrhFreeEntries galExp, entry.1 f ℓ
+def QRHFreeDomain (f : ℤ[X]) (ℓ : Labelling f) : Prop :=
+  ∃ entry ∈ qrhFreeEntries, entry.1 f ℓ
 
 /-- Sequential dispatch over the QRH-free branch table. -/
-def primitiveQRHFreeBranchP (galExp : PrimProg) : BranchProg :=
-  firstBranchP ((qrhFreeEntries galExp).map Prod.snd)
+def primitiveQRHFreeBranchP : BranchProg :=
+  firstBranchP (qrhFreeEntries.map Prod.snd)
 
 /-- The QRH-free primitive program: dispatch over the branch table, with the front-end as the
 fallback when every branch returns `none`. -/
-def primitiveQRHFreeProg (galExp : PrimProg) : PrimProg :=
-  branchWithFallbackP (primitiveQRHFreeBranchP galExp) frontEndPrimP
+def primitiveQRHFreeProg : PrimProg :=
+  branchWithFallbackP primitiveQRHFreeBranchP frontEndPrimP
 
 end GaloisGroups.E2E.Primitive.Main

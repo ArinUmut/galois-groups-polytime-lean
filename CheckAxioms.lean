@@ -2242,6 +2242,8 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.Main.qrhFreeEntries_spec
 #print axioms GaloisGroups.E2E.Primitive.Main.primitiveQRHFreeBranchP_isBranchQRHFreeOn
 #print axioms GaloisGroups.E2E.Primitive.Main.primitiveQRHFreeProg_isPrimitivePolyQRHFreeOn_domain
+#print axioms GaloisGroups.E2E.Primitive.Main.primitiveMainQRHFreeProg_primitiveTheoremAClauses_of_domain
+#print axioms GaloisGroups.E2E.Primitive.Main.primitiveMainQRHFreeProg_isPrimitiveMainTheoremA_of_domain
 #print axioms GaloisGroups.E2E.Primitive.Cost.primitiveQRHFreeProg_cost
 
 -- OuterShared.TschirnhausKSN
