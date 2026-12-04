@@ -2339,5 +2339,8 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paStepL1LinkP_sound
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paStepL2NormalizerLiftP_sound
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.stepL2_ker_piOut_eq_M0_mul_center
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paAffineHAProg_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paAffineHAProg_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paAffineHAProg_isHABranchQRHFreeAlg
 
 end PrimitiveLayer2

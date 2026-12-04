@@ -11,6 +11,7 @@ import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.PSpPOmega
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineRecog
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineOuterInvs
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineLinkingL1L2
+import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineOmega2fAndMain
 
 /-!
 # Phase B: Product Action with Classical Components (`PA`)

@@ -6,6 +6,7 @@ import GaloisGroups.E2E.Primitive.PhaseD_AS.F1
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G5
 import GaloisGroups.E2E.Primitive.PhaseD_AS.F2LKSpace.OuterQRHFree
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.PSLPSUBounded
+import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineOmega2fAndMain
 import GaloisGroups.E2E.Primitive.Main.Combinators
 
 /-!
@@ -52,7 +53,9 @@ def qrhFreeEntries :
     (fun f ℓ => IsAlmostSimple (GalLab f ℓ) ∧ IsF2Q_G5 (GalLab f ℓ), f2Q_G5BranchP),
     (fun f ℓ => IsAlmostSimple (GalLab f ℓ) ∧ IsF2LKSpaceQRHFree f ℓ, f2LBranchQRHFreeP),
     (fun f ℓ => IsPAType (GalLab f ℓ) ∧ Nat.card (GalLab f ℓ) ≤ f.natDegree ^ 10,
-      PhaseB_PA_Classical.paPSLPSUBoundedProg) ]
+      PhaseB_PA_Classical.paPSLPSUBoundedProg),
+    (fun f ℓ => IsAffineType (GalLab f ℓ) ∧ PhaseB_PA_Classical.IsPAAffineQRHFreeB f ℓ,
+      PhaseB_PA_Classical.paAffineHAProg) ]
 
 /-- The QRH-free primitive domain covered by the verified branches. -/
 def QRHFreeDomain (f : ℤ[X]) (ℓ : Labelling f) : Prop :=
