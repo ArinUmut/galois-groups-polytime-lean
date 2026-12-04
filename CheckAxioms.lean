@@ -2071,4 +2071,75 @@ open GaloisGroups.E2E.Primitive
 #print axioms f2Q_G5BranchP_complete
 #print axioms f2Q_G5BranchP_isASBranchQRHFreeAlg
 
+-- CartProdCore.CoordTowerBase & CoordTower
+#print axioms CartProdCore.resFactorWithOrbitsP_spec
+#print axioms CartProdCore.resFactorWithOrbitsP_cost
+#print axioms CartProdCore.firstSomeLabResP_sound
+#print axioms CartProdCore.firstSomeLabResP_complete
+#print axioms CartProdCore.firstSomeLabResP_cost
+#print axioms CartProdCore.findFiberResP_sound
+#print axioms CartProdCore.findFiberResP_complete
+#print axioms CartProdCore.findFiberResP_cost
+#print axioms CartProdCore.findTopResP_sound
+#print axioms CartProdCore.findTopResP_complete
+#print axioms CartProdCore.findTopResP_cost
+#print axioms CartProdCore.galPermGroup_slice_eq_coordCompGroup
+#print axioms CartProdCore.buildCoordTowerBaseP_sound
+#print axioms CartProdCore.buildCoordTowerBaseP_complete
+#print axioms CartProdCore.buildCoordTowerBaseP_cost
+#print axioms CartProdCore.resFactorOrbitsP_spec
+#print axioms CartProdCore.filterFinOrbs_spec
+#print axioms CartProdCore.firstSomeOrbitsFilterP_sound
+#print axioms CartProdCore.firstSomeOrbitsFilterP_cost
+#print axioms CartProdCore.paCoordTupleOrbP_sound
+#print axioms CartProdCore.paCoordTupleOrbP_complete
+#print axioms CartProdCore.paCoordTupleOrbP_cost
+#print axioms CartProdCore.paAnchoredPointOrbP_sound
+#print axioms CartProdCore.paAnchoredPointOrbP_complete
+#print axioms CartProdCore.paAnchoredPointOrbP_cost
+#print axioms CartProdCore.paIntraBlockOrbP_sound
+#print axioms CartProdCore.paIntraBlockOrbP_complete
+#print axioms CartProdCore.paIntraBlockOrbP_cost
+
+-- PhaseC_HA.F3ClB1Recog
+#print axioms PhaseC_HA.FFOps.pow_eq
+#print axioms PhaseC_HA.exists_ringEquiv_galoisField
+#print axioms PhaseC_HA.checkFieldOps_of_equiv
+#print axioms PhaseC_HA.extractNullVec_spec
+#print axioms PhaseC_HA.matRank_full_iff
+#print axioms PhaseC_HA.rref_complete_dim_one
+#print axioms PhaseC_HA.quadForm_unique_of_vanish_singular
+#print axioms PhaseC_HA.solveOrthForm?_sound
+#print axioms PhaseC_HA.solveOrthForm?_complete
+#print axioms PhaseC_HA.hermForm_unique_of_vanish_isotropic
+#print axioms PhaseC_HA.checkFrobAut_sound
+#print axioms PhaseC_HA.checkFrobAut_pow_q0
+#print axioms PhaseC_HA.solveUnitaryForm?_sound
+#print axioms PhaseC_HA.solveUnitaryForm?_complete
+#print axioms PhaseC_HA.factorPrimePow?_sound
+#print axioms PhaseC_HA.factorPrimePow?_complete
+#print axioms PhaseC_HA.F3ClB1Model.valid_implies_isF3ClB1Gal
+#print axioms PhaseC_HA.valid_implies_isF3ClB1Gal
+#print axioms PhaseC_HA.char2_sp_gov_index_not_dvd_pow2
+#print axioms PhaseC_HA.card_GammaOV_any_le
+#print axioms PhaseC_HA.card_GammaUV_any_le
+#print axioms PhaseC_HA.card_GammaSp_any_le
+#print axioms PhaseC_HA.card_GOV_ge_pow
+#print axioms PhaseC_HA.card_SUV_ge_pow
+#print axioms PhaseC_HA.card_Sp_ge_pow
+#print axioms PhaseC_HA.omegaV_le_g0_of_vtrans_and_orbits
+#print axioms PhaseC_HA.suV_le_g0_of_vtrans_and_orbits
+#print axioms PhaseC_HA.buildUncoord?_sound
+#print axioms PhaseC_HA.buildUncoord?_complete
+#print axioms PhaseC_HA.extractAffGeom3?_sound
+#print axioms PhaseC_HA.extractAffGeom3?_complete
+#print axioms PhaseC_HA.extractAffGeom2?_sound
+#print axioms PhaseC_HA.extractAffGeom2?_complete
+#print axioms PhaseC_HA.candidateOrbits_sound
+#print axioms PhaseC_HA.candidateOrbits_complete
+#print axioms PhaseC_HA.vTrans_le_of_form_and_orbits
+#print axioms PhaseC_HA.f3ClB1RecogP_sound
+#print axioms PhaseC_HA.f3ClB1RecogP_complete
+#print axioms PhaseC_HA.f3ClB1RecogP_cost
+
 end PrimitiveLayer2

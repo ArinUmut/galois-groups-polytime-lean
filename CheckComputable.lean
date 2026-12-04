@@ -448,4 +448,30 @@ open GaloisGroups.E2E.Primitive
   findPointOfVec sympTransvOnM powFin isFieldAutTableB findFieldAuts frobOnM
   liftPermViaInc? tryG5SpaceP tryG5PairP f2Q_G5BranchP
 
+-- CartProdCore.CoordTowerBase & CoordTower
+#assert_computable CartProdCore.castFin? CartProdCore.resFactorWithOrbitsP
+  CartProdCore.firstSomeLabResP CartProdCore.coordFiber CartProdCore.coordFiberE
+  CartProdCore.coordFiberSLP CartProdCore.coordTopE CartProdCore.coordTopSLP
+  CartProdCore.coordRootRadius CartProdCore.coordBlockEnum CartProdCore.coordConjPairs
+  CartProdCore.findFiberResP CartProdCore.findTopResP CartProdCore.buildCoordTowerBaseP
+  CartProdCore.resFactorOrbitsP CartProdCore.filterFinOrbs CartProdCore.firstSomeOrbitsFilterP
+  CartProdCore.coordTupleEnum CartProdCore.coordTupleE CartProdCore.coordTupleSLP
+  CartProdCore.paCoordTupleOrbP CartProdCore.coordAnchEnum CartProdCore.coordAnchE
+  CartProdCore.coordAnchSLP CartProdCore.paAnchoredPointOrbP CartProdCore.paIntraBlockOrbP
+
+-- PhaseC_HA.F3ClB1Recog (FieldOps, OrthForm, UnitaryForm, Prog)
+#assert_computable PhaseC_HA.FFOps.sub PhaseC_HA.FFOps.div PhaseC_HA.FFOps.pow
+  PhaseC_HA.checkFieldOps PhaseC_HA.zmod2Ops PhaseC_HA.ffScaleVec PhaseC_HA.ffSubScaledVec
+  PhaseC_HA.firstNonzeroCol PhaseC_HA.insertRREF PhaseC_HA.matRank PhaseC_HA.extractNullVec
+  PhaseC_HA.pairsOrth PhaseC_HA.orthRow PhaseC_HA.qMatOfVec PhaseC_HA.evalQuadMat
+  PhaseC_HA.polarRows PhaseC_HA.solveOrthForm?
+  PhaseC_HA.checkFrobAut PhaseC_HA.strictPairs PhaseC_HA.hermRow PhaseC_HA.hMatOfVec
+  PhaseC_HA.evalHermMat PhaseC_HA.hermRows PhaseC_HA.solveUnitaryForm?
+  PhaseC_HA.smallestDivAux PhaseC_HA.stripPowAux PhaseC_HA.factorPrimePow? PhaseC_HA.divisorsOf
+  PhaseC_HA.vecToNat PhaseC_HA.natToVec PhaseC_HA.buildUncoord? PhaseC_HA.mkGensV
+  PhaseC_HA.affOnLineB PhaseC_HA.extractAffGeom3? PhaseC_HA.singlesInSortedOrb
+  PhaseC_HA.mkWFromO4 PhaseC_HA.checksBool PhaseC_HA.allOrb4Preserved
+  PhaseC_HA.extractAffGeom2? PhaseC_HA.g0OrbitOf PhaseC_HA.candidateOrbits
+  PhaseC_HA.tryAllCands? PhaseC_HA.recogLocalWork PhaseC_HA.f3ClB1RecogP
+
 end PrimitiveLayer2

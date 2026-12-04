@@ -457,3 +457,5 @@ import GaloisGroups.E2E.Primitive.OuterShared.TschirnhausBase
 import GaloisGroups.E2E.Primitive.OuterShared.Tschirnhaus
 import GaloisGroups.E2E.Primitive.OuterShared.ChebCert
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G5
+import GaloisGroups.E2E.Primitive.CartProdCore.CoordTower
+import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClB1Recog
