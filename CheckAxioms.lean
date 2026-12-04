@@ -2244,4 +2244,44 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.Main.primitiveQRHFreeProg_isPrimitivePolyQRHFreeOn_domain
 #print axioms GaloisGroups.E2E.Primitive.Cost.primitiveQRHFreeProg_cost
 
+-- OuterShared.TschirnhausKSN
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.mProjKSNMatrix_equivariant
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.mProjKSNTschirnhausP_eval
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.mProjKSNTschirnhausP_invariant
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.mProjKSNTschirnhausP_antiinvariant
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.mProjKSNTschirnhausP_nonvanishing_dyadic
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.mProjKSNTschirnhausP_measure_le
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.mProjKSNTschirnhausP_cost
+
+-- PhaseA_TW_HC_CD.CDAlign
+#print axioms GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.cdRecoverSlicesP_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.cdRecoverSlicesP_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.cdRecoverSlicesP_cost
+
+-- PhaseD_AS.F2LKSpace
+#print axioms GaloisGroups.E2E.Primitive.f2LOuterPtsP_sound
+#print axioms GaloisGroups.E2E.Primitive.f2LOuterPtsP_complete
+#print axioms GaloisGroups.E2E.Primitive.f2LOuterQRHFreeP_sound
+#print axioms GaloisGroups.E2E.Primitive.f2LBranchQRHFreeP_isASBranchQRHFreeAlg
+
+-- PhaseC_HA.F3ClB1OuterBase
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.ffNeg_eq
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.ffInv_eq
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.ffFpBasis_spec
+
+-- PhaseB_PA_Classical
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fMProjDataP_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fMProjDataP_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fDicksonSLPP_cost
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paThmB1CutP_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paThmB1CutP_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paThmB1CutP_cost
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPSpCaseQ2InvP_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmegaOddDimSignInvP_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paTopGalP_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paTopGalP_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paQuotientLiftP_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.f3_hering_c3_bridge
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paAffineSocleEqBase
+
 end PrimitiveLayer2
