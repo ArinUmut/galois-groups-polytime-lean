@@ -1908,4 +1908,106 @@ open GaloisGroups.E2E.Primitive
 #print axioms cost_interpQPolyP
 #print axioms cost_roundNFPolyP
 
+-- CyclotomicSLP.AffineK0
+#print axioms CyclotomicSLP.mkK0AtP_valid
+#print axioms CyclotomicSLP.mkK0AtP_size_cost
+#print axioms CyclotomicSLP.mkK0AtP_cost
+#print axioms CyclotomicSLP.slp_inv_genGroup_of_gens
+#print axioms CyclotomicSLP.combineAddScale_eval
+#print axioms CyclotomicSLP.combineSLPTuple_eval
+#print axioms CyclotomicSLP.combineSLPTuple_invariant
+#print axioms CyclotomicSLP.combineSLPTuple_exists_sep
+#print axioms CyclotomicSLP.approxSLPsAtP_spec
+#print axioms CyclotomicSLP.approxSLPsAtP_size_cost
+#print axioms CyclotomicSLP.sepTestSLPsP_sound
+#print axioms CyclotomicSLP.sepTestSLPsP_complete
+#print axioms CyclotomicSLP.sepTestSLPsP_cost
+#print axioms CyclotomicSLP.combineSepSLPsP_sound
+#print axioms CyclotomicSLP.combineSepSLPsP_cost
+#print axioms CyclotomicSLP.solveAffineOuterK0P_sound
+#print axioms CyclotomicSLP.solveAffineOuterK0P_complete
+#print axioms CyclotomicSLP.solveAffineOuterK0P_cost
+#print axioms CyclotomicSLP.solveAffineOuterSingleK0P_sound
+#print axioms CyclotomicSLP.solveAffineOuterSingleK0P_complete
+#print axioms CyclotomicSLP.solveAffineOuterSingleK0P_cost
+
+-- ComplexA4Bridge.FamLSep (PhiGL, Geom, InvSLP, BoxScan, SolveL, Bridge)
+#print axioms ComplexA4Bridge.phiGL_mul
+#print axioms ComplexA4Bridge.phiGL_sl
+#print axioms ComplexA4Bridge.phiGL_dgLin
+#print axioms ComplexA4Bridge.phiGL_eq_det
+#print axioms ComplexA4Bridge.chiZeta_apply_pow
+#print axioms ComplexA4Bridge.chiZeta_ne_one_of_ne_one
+#print axioms ComplexA4Bridge.powFeN_spec
+#print axioms ComplexA4Bridge.famLSet_inj_on_params
+#print axioms ComplexA4Bridge.famLSet_agammaL_map
+#print axioms ComplexA4Bridge.lineEquivB_iff
+#print axioms ComplexA4Bridge.linePt_spec
+#print axioms ComplexA4Bridge.linePt_inj
+#print axioms ComplexA4Bridge.lineReps_card_mul_qm1
+#print axioms ComplexA4Bridge.slpMeasure_famLThetaAt_le
+#print axioms ComplexA4Bridge.eval_famLThetaAt
+#print axioms ComplexA4Bridge.sl_and_gl_eval_famLCycPoly
+#print axioms ComplexA4Bridge.famLFZ_sl_inv
+#print axioms ComplexA4Bridge.famL_box5_exists
+#print axioms ComplexA4Bridge.mem_box5Quints
+#print axioms ComplexA4Bridge.pairCheckAlpha0P_spec
+#print axioms ComplexA4Bridge.pairCheckAlpha0P_cost
+#print axioms ComplexA4Bridge.scan5Aux_sound
+#print axioms ComplexA4Bridge.scan5Aux_complete
+#print axioms ComplexA4Bridge.famLBoxScanP_cost
+#print axioms ComplexA4Bridge.famLSepP_spec
+#print axioms ComplexA4Bridge.famLSepP_cost
+#print axioms ComplexA4Bridge.recogMainTripleP_classify
+#print axioms ComplexA4Bridge.complexA4BridgeAffQRHFreeP_sound
+#print axioms ComplexA4Bridge.complexA4BridgeAffQRHFreeP_complete
+#print axioms ComplexA4Bridge.complexA4BridgeAffQRHFreeP_cost
+#print axioms ComplexA4Bridge.complexA4BridgeAffQRHFreeP_isHABranchQRHFreeAlg
+
+-- OuterShared.TschirnhausBase
+#print axioms OuterShared.linearIndependent_powers_of_monicList
+#print axioms OuterShared.toC_cdivQ
+#print axioms OuterShared.lagrangeCoeffsQ_eval
+#print axioms OuterShared.lagrangeCoeffsQ_norm_le
+#print axioms OuterShared.poly_eval_le_max_on_grid
+#print axioms OuterShared.substSLP_eval
+#print axioms OuterShared.composeSLPs_eval
+#print axioms OuterShared.composeSLPs_measure_le
+#print axioms OuterShared.sumVarsSLP_eval
+#print axioms OuterShared.buildVandermondeEvalSLP_eval
+#print axioms OuterShared.composeTschirnhausSLPs_eval
+#print axioms OuterShared.composeTschirnhausSLPs_measure_le
+
+-- OuterShared.Tschirnhaus
+#print axioms OuterShared.mProjRingEntries_dims
+#print axioms OuterShared.ringLinearMatrix_mProjRingEntries
+#print axioms OuterShared.ringEntryConstBits_mProjRingEntries_le
+#print axioms OuterShared.mProjBaseSLPs_homogeneous
+#print axioms OuterShared.mProjTschirnhausP_eval
+#print axioms OuterShared.mProjTschirnhausP_invariant
+#print axioms OuterShared.mProjTschirnhausP_antiinvariant
+#print axioms OuterShared.vandermondeSeqRoundP_nonvanishing
+#print axioms OuterShared.mProjTschirnhausP_nonvanishing
+#print axioms OuterShared.mProjTschirnhausP_nonvanishing_dyadic
+#print axioms OuterShared.mProjTschirnhausP_measure_le
+#print axioms OuterShared.mProjTschirnhausP_cost
+
+-- OuterShared.ChebCert
+#print axioms OuterShared.cyclicNormal_abQuot_cheb_sound
+#print axioms OuterShared.cyclicNormal_abQuot_cheb_complete
+#print axioms OuterShared.cyclicNormal_lift_cheb_sound
+#print axioms OuterShared.cyclicNormal_lift_cheb_complete
+#print axioms OuterShared.resRootsBound_ok
+#print axioms OuterShared.resRootsBound_ne_none
+#print axioms OuterShared.certReadingP_some
+#print axioms OuterShared.certReadingP_isSome
+#print axioms OuterShared.certReadingP_frob
+#print axioms OuterShared.cert2LoopP_spec
+#print axioms OuterShared.exists_chebHitsAt_of_qrh
+#print axioms OuterShared.exists_chebCert_cutoff
+#print axioms OuterShared.cyclicNormalChebCertP_sound
+#print axioms OuterShared.cyclicNormalChebCertP_complete
+#print axioms OuterShared.cyclicNormalChebCertP_cost
+#print axioms OuterShared.cyclicNormalChebCertP_cost_polyB
+
 end PrimitiveLayer2

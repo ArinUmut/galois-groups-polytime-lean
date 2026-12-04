@@ -410,4 +410,34 @@ open GaloisGroups.E2E.Primitive
 #assert_computable modPRankSolveP modPKernelBasisP qevalCP nfPolyEvalAtP
   interpQPolyP roundNFPolyP
 
+-- CyclotomicSLP.AffineK0
+#assert_computable CyclotomicSLP.mkK0AtP CyclotomicSLP.varSLP CyclotomicSLP.shiftGate
+  CyclotomicSLP.nonEmptySLP CyclotomicSLP.combineAddScale CyclotomicSLP.combineSLPTuple
+  CyclotomicSLP.approxSLPsAtP CyclotomicSLP.pairApproxSepP CyclotomicSLP.slpTupleSepK
+  CyclotomicSLP.sepTestSLPsP CyclotomicSLP.firstSomeM CyclotomicSLP.combineSepSLPsP
+  CyclotomicSLP.solveAffineOuterK0P CyclotomicSLP.solveAffineOuterSingleK0P
+
+-- ComplexA4Bridge.FamLSep
+#assert_computable ComplexA4Bridge.powFeN ComplexA4Bridge.famLSet ComplexA4Bridge.famLFam
+  ComplexA4Bridge.lineEquivB ComplexA4Bridge.canonLineRep ComplexA4Bridge.lineReps
+  ComplexA4Bridge.linePt ComplexA4Bridge.powGates ComplexA4Bridge.powVarSLP
+  ComplexA4Bridge.powBase ComplexA4Bridge.famLLinePoly ComplexA4Bridge.famLCycPoly
+  ComplexA4Bridge.famLFZ ComplexA4Bridge.famLThetaAt ComplexA4Bridge.box5Quints
+  ComplexA4Bridge.pairCheckAlpha0P ComplexA4Bridge.scan5Aux ComplexA4Bridge.famLBoxScanP
+  ComplexA4Bridge.famLSepP ComplexA4Bridge.complexA4BridgeAffQRHFreeP
+
+-- OuterShared.TschirnhausBase
+#assert_computable OuterShared.cdivQ OuterShared.qpolyAddScale OuterShared.qpolyMulLinear
+  OuterShared.lagrangeBasis OuterShared.lagrangeCoeffsQ OuterShared.mapIdxFrom
+  OuterShared.sumVarsSLP OuterShared.relocGate OuterShared.embedSLPInState
+  OuterShared.embedList OuterShared.substSLP OuterShared.composeSLPs
+  OuterShared.vdmCoordExpr OuterShared.hornerPolyExpr OuterShared.buildVandermondeEvalSLP
+  OuterShared.mProjRingEntries OuterShared.argmaxSqNormGo OuterShared.argmaxSqNorm
+  OuterShared.vandermondeSeqRoundP OuterShared.composeTschirnhausSLPs
+  OuterShared.mProjTschirnhausPrecBound OuterShared.mProjTschirnhausP
+
+-- OuterShared.ChebCert
+#assert_computable OuterShared.resRootsBound OuterShared.certReadingP OuterShared.cert2LoopP
+  OuterShared.cyclicNormalChebCertP OuterShared.chebCertBound
+
 end PrimitiveLayer2
