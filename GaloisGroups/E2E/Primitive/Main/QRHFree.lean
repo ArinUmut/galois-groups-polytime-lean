@@ -16,7 +16,7 @@ theorem qrhFreeEntries_spec :
     ∀ entry ∈ qrhFreeEntries, IsBranchQRHFreeOn entry.1 entry.2 := by
   intro entry he
   simp only [qrhFreeEntries, List.mem_cons, List.mem_nil_iff, or_false] at he
-  rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · intro _ _ hLit hPrimLit O hO
     exact ⟨fun f a ℓ hg hp =>
         ⟨fun gens hrun => frontEndP_sound hO hLit hg hrun,
@@ -32,6 +32,9 @@ theorem qrhFreeEntries_spec :
   · exact isBranchQRHFreeOn_of_isASBranchQRHFreeAlg f1BranchP_isASBranchQRHFreeAlg
   · exact isBranchQRHFreeOn_of_isASBranchQRHFreeAlg f2Q_G5BranchP_isASBranchQRHFreeAlg
   · exact isBranchQRHFreeOn_of_isASBranchQRHFreeAlg f2LBranchQRHFreeP_isASBranchQRHFreeAlg
+  · exact isBranchQRHFreeOn_of_isPABranchAlg
+      (P := fun f ℓ => Nat.card (GalLab f ℓ) ≤ f.natDegree ^ 10)
+      PhaseB_PA_Classical.paPSLPSUBoundedProg_isPABranchAlg
 
 /-- The QRH-free dispatch program satisfies the oracle-level branch contract on its domain. -/
 theorem primitiveQRHFreeBranchP_isBranchQRHFreeOn :
