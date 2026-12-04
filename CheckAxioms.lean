@@ -2142,4 +2142,67 @@ open GaloisGroups.E2E.Primitive
 #print axioms PhaseC_HA.f3ClB1RecogP_complete
 #print axioms PhaseC_HA.f3ClB1RecogP_cost
 
+-- PhaseA_TW_HC_CD.ProductAlgebraBase & ProductAlgebra
+#print axioms PhaseA_TW_HC_CD.productGroup_iff_le_vecHom_range
+#print axioms PhaseA_TW_HC_CD.baseGroup_le_iff_wrBase
+#print axioms PhaseA_TW_HC_CD.baseGroup_le_map_vecHom_iff_wrBase
+#print axioms PhaseA_TW_HC_CD.productForm_unique
+#print axioms PhaseA_TW_HC_CD.coordCompGroup_eq_prodCompGroup
+#print axioms PhaseA_TW_HC_CD.prodCompGroup_isPreprimitive_of_global
+#print axioms PhaseA_TW_HC_CD.coord_prim_of_global_prim
+#print axioms PhaseA_TW_HC_CD.productGroup_of_not_isPrimeGraph
+#print axioms PhaseA_TW_HC_CD.cartPrime_of_holomorph_comp
+#print axioms PhaseA_TW_HC_CD.cartPrime_of_tw_hc
+#print axioms PhaseA_TW_HC_CD.isMinimalNormal_sdSocle
+#print axioms PhaseA_TW_HC_CD.cartPrime_of_sd_comp
+#print axioms PhaseA_TW_HC_CD.cartPrime_of_cd
+#print axioms PhaseA_TW_HC_CD.card_holomorphPerm_lt_cube
+#print axioms PhaseA_TW_HC_CD.card_holomorph_pow_le
+#print axioms PhaseA_TW_HC_CD.cd_unlinked_socle_of_le_prod_sdTop
+#print axioms PhaseA_TW_HC_CD.cd_unlinked_socle_of_prim_cd2
+
+-- PhaseB_PA_Cameron_F1.F1Algebra
+#print axioms PhaseB_PA_Cameron_F1.isPAType_of_isPAF1Comp
+#print axioms PhaseB_PA_Cameron_F1.partAct_transitive
+#print axioms PhaseB_PA_Cameron_F1.card_equipartition_mul
+#print axioms PhaseB_PA_Cameron_F1.f1_a_eq_two_card_le_pow_eight
+#print axioms PhaseB_PA_Cameron_F1.f1_bounds_of_d_ge_eight
+#print axioms PhaseB_PA_Cameron_F1.f1_d_ge_eight_and_four_pow_lt
+#print axioms PhaseB_PA_Cameron_F1.isPreprimitive_of_transitive_equipartition
+#print axioms PhaseB_PA_Cameron_F1.f1_giant_cert_of_irred
+#print axioms PhaseB_PA_Cameron_F1.equipartitionB2EquivKSet_equivar
+#print axioms PhaseB_PA_Cameron_F1.isPreprimitive_of_transitive_kset
+#print axioms PhaseB_PA_Cameron_F1.f1_b2_reducible_is_cameron
+
+-- PhaseC_HA.F3Alt
+#print axioms PhaseC_HA.heavyAdj_model_iff
+#print axioms PhaseC_HA.para_unique_model
+#print axioms PhaseC_HA.aut_alternating_of_linear
+#print axioms PhaseC_HA.aut_model_linear
+#print axioms PhaseC_HA.aut_model_b1_rigidity
+#print axioms PhaseC_HA.aut_model_bGe2_of_aligned
+#print axioms PhaseC_HA.checkSLPsDistinctP_sound
+#print axioms PhaseC_HA.checkSLPsDistinctP_complete
+#print axioms PhaseC_HA.checkSLPsDistinctP_cost
+#print axioms PhaseC_HA.reconSliceCore_complete
+#print axioms PhaseC_HA.certify_Ac_and_V
+#print axioms PhaseC_HA.buildAcTupleBlocks_spec
+#print axioms PhaseC_HA.certAcVP_sound
+#print axioms PhaseC_HA.certAcVP_complete
+#print axioms PhaseC_HA.certAcVP_cost
+#print axioms PhaseC_HA.reconPGe5B1_sound
+#print axioms PhaseC_HA.reconPGe5B1_complete
+#print axioms PhaseC_HA.outerQuotientHom_spec
+#print axioms PhaseC_HA.buildPOutGeneralP_sound
+#print axioms PhaseC_HA.buildPOutGeneralP_complete
+#print axioms PhaseC_HA.buildPOutGeneralP_cost
+#print axioms PhaseC_HA.f3AltParams_to_model
+#print axioms PhaseC_HA.f3AltB1P_isHABranchQRHFreeAlg
+#print axioms PhaseC_HA.expandMultiTree_spec
+#print axioms PhaseC_HA.alignTensorModel_sound
+#print axioms PhaseC_HA.aut_model_bGe2_of_diag_iso
+#print axioms PhaseC_HA.reconRawTensor_complete
+#print axioms PhaseC_HA.alignTensorModel_complete
+#print axioms PhaseC_HA.f3AltBGe2P_isHABranchQRHFreeAlg
+
 end PrimitiveLayer2

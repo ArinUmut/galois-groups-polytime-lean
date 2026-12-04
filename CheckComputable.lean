@@ -474,4 +474,37 @@ open GaloisGroups.E2E.Primitive
   PhaseC_HA.extractAffGeom2? PhaseC_HA.g0OrbitOf PhaseC_HA.candidateOrbits
   PhaseC_HA.tryAllCands? PhaseC_HA.recogLocalWork PhaseC_HA.f3ClB1RecogP
 
+-- PhaseA_TW_HC_CD.ProductAlgebraBase & PhaseB_PA_Cameron_F1.F1Algebra
+#assert_computable PhaseA_TW_HC_CD.wrOfProductForm
+  PhaseB_PA_Cameron_F1.finMulEquiv PhaseB_PA_Cameron_F1.deletePtEquiv
+
+-- PhaseC_HA.F3Alt (Model, SliceRecog, OuterSLP, CertAcV, B1Recog, OuterCert, B1Branch, BGe2Step, BGe2Tree, BGe2Recog, BGe2Branch)
+#assert_computable PhaseC_HA.altDim PhaseC_HA.liftAltVec PhaseC_HA.projAltVec PhaseC_HA.rootVecA
+  PhaseC_HA.matToVec PhaseC_HA.vecToMat PhaseC_HA.tensorVec PhaseC_HA.permActA PhaseC_HA.tensorActVec
+  PhaseC_HA.modelTransPerm PhaseC_HA.modelLinPerm PhaseC_HA.modelLinPermB1 PhaseC_HA.conjPermVia
+  PhaseC_HA.gAdj PhaseC_HA.checkGraphIso PhaseC_HA.commonNbrs PhaseC_HA.nbrList PhaseC_HA.heavyAdj
+  PhaseC_HA.heavySliceCompsFrom PhaseC_HA.heavySliceComps PhaseC_HA.modelGraphOfGenList
+  PhaseC_HA.genW2Tensor PhaseC_HA.genW2P2 PhaseC_HA.genW2Odd PhaseC_HA.primePowerDecomp
+  PhaseC_HA.matMulZMod PhaseC_HA.isIdMatZMod PhaseC_HA.finToMatZMod PhaseC_HA.allGLB
+  PhaseC_HA.isBasisMatZMod PhaseC_HA.lookupVertex
+  PhaseC_HA.basisPair PhaseC_HA.heavyCompOf PhaseC_HA.checkRookTable PhaseC_HA.reconRookSlice
+  PhaseC_HA.reconJ2Slice PhaseC_HA.reconSliceCore PhaseC_HA.twoOther PhaseC_HA.oneOther
+  PhaseC_HA.slpSepK PhaseC_HA.checkSLPsDistinctP PhaseC_HA.idMatZMod PhaseC_HA.nzBVecs
+  PhaseC_HA.allGLBIdFirst PhaseC_HA.outerPairs PhaseC_HA.starVecs PhaseC_HA.etaSExpr
+  PhaseC_HA.deltaASExpr PhaseC_HA.asymOrbitA PhaseC_HA.sigSExpr PhaseC_HA.outerSLPE
+  PhaseC_HA.findD0P PhaseC_HA.findD1P PhaseC_HA.findLambdaP PhaseC_HA.modelTransGens
+  PhaseC_HA.modelAcGens PhaseC_HA.liftOuterPerm
+  PhaseC_HA.acvParamsOk PhaseC_HA.nonzeroBVecs PhaseC_HA.mkTripleEmb PhaseC_HA.buildAcTupleBlocks
+  PhaseC_HA.certAcVP PhaseC_HA.buildPOutGeneralP
+  PhaseC_HA.paraUniqueCand PhaseC_HA.stepSameSlice PhaseC_HA.expandSliceTree PhaseC_HA.invTableFin
+  PhaseC_HA.reconB1FromSlice PhaseC_HA.reconPGe5B1 PhaseC_HA.f3AltB1ModelP PhaseC_HA.f3AltB1P
+  PhaseC_HA.finTraverse PhaseC_HA.blockToIdx PhaseC_HA.idxToBlock PhaseC_HA.stepCrossSliceScore
+  PhaseC_HA.stepCrossSliceUniqueHigh PhaseC_HA.stepCrossSliceHelperOk
+  PhaseC_HA.stepCrossSliceDispatch PhaseC_HA.stepCrossSliceTryOrient PhaseC_HA.stepCrossSlice
+  PhaseC_HA.expandLayerLoop PhaseC_HA.expandLayer PhaseC_HA.expandMultiTree
+  PhaseC_HA.buildIndepSlices PhaseC_HA.vecToBlockIdx PhaseC_HA.reconRawTensor
+  PhaseC_HA.matchRootSpan PhaseC_HA.colAlignVec PhaseC_HA.alignPairImg PhaseC_HA.alignImgOpt
+  PhaseC_HA.alignRecColPerm PhaseC_HA.alignVerifyAndBuild PhaseC_HA.alignTensorModel
+  PhaseC_HA.f3AltBGe2ModelP PhaseC_HA.f3AltBGe2P
+
 end PrimitiveLayer2
