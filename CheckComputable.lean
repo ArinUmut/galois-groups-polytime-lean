@@ -440,4 +440,12 @@ open GaloisGroups.E2E.Primitive
 #assert_computable OuterShared.resRootsBound OuterShared.certReadingP OuterShared.cert2LoopP
   OuterShared.cyclicNormalChebCertP OuterShared.chebCertBound
 
+-- PhaseD_AS.G5
+#assert_computable edgeParaGraph pairOrbGraph isSelfPairedOrb2 isBaryParaOrb4
+  buildDomClasses buildPerpRel buildLineRel findSympPairsLoop findSympPairs?
+  collinFin stdSympFin addVecFin smulVecFin onLineFin verifyFieldTableB
+  sympFrameOfPairs buildSympFromPairs buildSympSpaceData? verifySympSpaceB
+  findPointOfVec sympTransvOnM powFin isFieldAutTableB findFieldAuts frobOnM
+  liftPermViaInc? tryG5SpaceP tryG5PairP f2Q_G5BranchP
+
 end PrimitiveLayer2
