@@ -2382,5 +2382,9 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.l0_invGates_le_ambient
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.l0_invGates_le_degree
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.l0_candCount_le
+#print axioms GaloisGroups.E2E.Primitive.small_nfPolyMulAux
+#print axioms GaloisGroups.E2E.Primitive.nfPolyMul_size_aux
+#print axioms GaloisGroups.E2E.Primitive.nfPolyMul_size_le
+#print axioms GaloisGroups.E2E.Primitive.final_bound
 
 end PrimitiveLayer2
