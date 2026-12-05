@@ -471,6 +471,7 @@ import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog.NKGenSUAux
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog.ActionCompleteTS
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog.NKGenOrth
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog.NKGenSp
+import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog.NKGenSU
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G3Flag.ChebCoord
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompPolarSU
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompTrans

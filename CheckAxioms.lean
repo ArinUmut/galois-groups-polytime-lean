@@ -2334,6 +2334,7 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.g4RecogCandsP_complete_ts
 #print axioms GaloisGroups.E2E.Primitive.nk_partner_and_gens_orth
 #print axioms GaloisGroups.E2E.Primitive.nk_partner_and_gens_sp
+#print axioms GaloisGroups.E2E.Primitive.nk_partner_and_gens_su
 
 -- PhaseD_AS.G3Flag.ChebCoord
 #print axioms GaloisGroups.E2E.Primitive.findTuple2FactorsP_spec
