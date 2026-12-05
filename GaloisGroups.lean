@@ -481,6 +481,11 @@ import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.SoundMain
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompAlignA
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompAlignB
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompStage3Prep
+import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompBlocks
+import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompPolar
+import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompPolarCheck
+import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompPrim
+import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompStage3Helper
 
 import GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.ProductAlgebra
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.F1Algebra

@@ -2327,6 +2327,8 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2AlignFQSpaceA_complete
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2AlignSlicesFQ_complete
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_unpack_geom_pkg
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_projHom_eq_one_of_fixes_SA
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_tryGam_complete
 
 -- PhaseD_AS.G4Recog.ActionCompleteTS
 #print axioms GaloisGroups.E2E.Primitive.g4RecogCandsP_complete_ts
