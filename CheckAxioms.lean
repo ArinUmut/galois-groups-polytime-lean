@@ -2322,6 +2322,7 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2RecoverSliceFQ_complete
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.f3ClBGe2RecogP_sound
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2AlignFQSpaceA_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_unpack_geom_pkg
 
 -- PhaseD_AS.G4Recog.ActionCompleteTS
 #print axioms GaloisGroups.E2E.Primitive.g4RecogCandsP_complete_ts
