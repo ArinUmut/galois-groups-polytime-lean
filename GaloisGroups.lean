@@ -458,6 +458,9 @@ import GaloisGroups.E2E.Primitive.OuterShared.Tschirnhaus
 import GaloisGroups.E2E.Primitive.OuterShared.TschirnhausKSN
 import GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.Defs
 import GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.BoseMesner
+import GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.Induction
+import GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.Bridge
+import GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN
 import GaloisGroups.E2E.Primitive.OuterShared.ChebCert
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G5
 import GaloisGroups.E2E.Primitive.CartProdCore.CoordTower

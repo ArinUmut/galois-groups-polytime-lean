@@ -2399,6 +2399,17 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.l0_kummerRank_le_coords
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.l0_kummerLevels_le_ambient
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.l0_partBLevels_le_inSize
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.ksnNonvanishing_basis_independent
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.fromBlocks_one_ker_eq_zero_iff
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.fromBlocks_one_det_ne_zero_iff
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.pullback_diagonal_nonvanishing
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.oPlus_witness_of_base_and_step
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.oMinus_witness_of_base_and_step
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.o6m_base_nonvanishing
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNBuildP_cost
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNPrecBound_polyB
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNDicksonSLPP_invariant
+#print axioms GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNDicksonSLPP_cost
 #print axioms GaloisGroups.E2E.Primitive.small_nfPolyMulAux
 #print axioms GaloisGroups.E2E.Primitive.nfPolyMul_size_aux
 #print axioms GaloisGroups.E2E.Primitive.nfPolyMul_size_le
