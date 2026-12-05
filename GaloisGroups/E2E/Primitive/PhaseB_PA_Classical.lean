@@ -9,6 +9,7 @@ import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.PSLPSUBounded
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.PSLPSUQRHCompanion
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.PSpPOmega
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineRecog
+import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineStepL0PartA
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineOuterInvs
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineLinkingL1L2
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineOmega2fAndMain

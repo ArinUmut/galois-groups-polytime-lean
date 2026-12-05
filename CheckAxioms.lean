@@ -2311,6 +2311,9 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_singleFactor_pres_diag_is_trans
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2RecoverTransPerms_complete
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_stabOrth_orbit_ge
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_stabSL_orbit_ge
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_stabSp_orbit_ge
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_stabSU_orbit_ge
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_tupleOrbBoundedP_nodup
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2_tupleOrbBoundedP_closed
 #print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.c2SmallOrbitUnion_complete
@@ -2367,5 +2370,17 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paAffineHAProg_sound
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paAffineHAProg_complete
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paAffineHAProg_isHABranchQRHFreeAlg
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paStepL0PartAClP_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paStepL0PartAClP_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paStepL0PartAClP_cost
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paStepL0PartAAltP_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paStepL0PartAAltP_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paStepL0PartAAltP_cost
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paStepL0PartAP_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paStepL0PartAP_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paStepL0PartAP_cost
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.l0_invGates_le_ambient
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.l0_invGates_le_degree
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.l0_candCount_le
 
 end PrimitiveLayer2
