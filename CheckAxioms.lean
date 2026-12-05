@@ -2324,6 +2324,13 @@ open GaloisGroups.E2E.Primitive
 -- PhaseD_AS.G4Recog.ActionCompleteTS
 #print axioms GaloisGroups.E2E.Primitive.g4RecogCandsP_complete_ts
 
+-- PhaseD_AS.G3Flag.ChebCoord
+#print axioms GaloisGroups.E2E.Primitive.findTuple2FactorsP_spec
+#print axioms GaloisGroups.E2E.Primitive.findTuple2FactorsP_cost
+#print axioms GaloisGroups.E2E.Primitive.g3CoordP_sound
+#print axioms GaloisGroups.E2E.Primitive.g3CoordP_good
+#print axioms GaloisGroups.E2E.Primitive.g3CoordP_cost
+
 -- PhaseB_PA_Classical
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fMProjDataP_sound
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fMProjDataP_complete
