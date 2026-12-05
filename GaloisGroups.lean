@@ -497,6 +497,7 @@ import GaloisGroups.E2E.Primitive.WreathLift.GiantCoreSpec
 import GaloisGroups.E2E.Primitive.WreathLift
 import GaloisGroups.E2E.Primitive.WreathLift.GiantLinkingMulSize
 import GaloisGroups.E2E.Primitive.WreathLift.GiantLinkingCost
+import GaloisGroups.E2E.Primitive.WreathLift.GiantLinkingPartition
 import GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical
