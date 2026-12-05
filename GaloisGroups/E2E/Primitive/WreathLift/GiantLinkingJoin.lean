@@ -6,7 +6,6 @@ Exact specification and polynomial cost of `joinBaseFieldsRefP`, the base-field 
 `testPairLinkP`. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1600000
 
 namespace GaloisGroups.E2E.Primitive
 

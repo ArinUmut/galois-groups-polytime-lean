@@ -20,7 +20,6 @@ Implements Wave 2 Case 1 giant-fiber infrastructure (`Full_B_Algorithm.md` §2):
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1600000
 
 namespace GaloisGroups.E2E.Primitive
 
@@ -64,7 +63,7 @@ def coreGensFromLink (m r : ℕ) (blocks : List (List (Fin r)))
         SemidirectProduct.inl fun c =>
           if c ∈ B then linkApply (linkIso c₀ c) t else 1
 
-private def permOfArr {n : ℕ} (fwd : Array (Fin n)) : Option (Perm (Fin n)) :=
+def permOfArr {n : ℕ} (fwd : Array (Fin n)) : Option (Perm (Fin n)) :=
   if hn : n = 0 then
     if fwd.size = 0 then
       some ⟨fun x => absurd x.isLt (by omega), fun y => absurd y.isLt (by omega),
@@ -94,7 +93,7 @@ private def permOfArr {n : ℕ} (fwd : Array (Fin n)) : Option (Perm (Fin n)) :=
       else none
     else none
 
-private def bfsGroupElems {n : ℕ} (cap : ℕ) (gens : List (Perm (Fin n))) : List (Perm (Fin n)) :=
+def bfsGroupElems {n : ℕ} (cap : ℕ) (gens : List (Perm (Fin n))) : List (Perm (Fin n)) :=
   let rec go : ℕ → List (Perm (Fin n)) → List (Perm (Fin n)) → List (Perm (Fin n))
     | 0, all, _ => all
     | _ + 1, all, [] => all
@@ -171,17 +170,31 @@ def nfPolyMulAux : NFPoly → NFPoly → NFPoly
 /-- Product of two polynomials over a number field, by coefficient convolution. -/
 def nfPolyMul (g₁ g₂ : NFPoly) : NFPoly := nfPolyMulAux g₁ g₂
 
-private def restrictPerm6L (π : Perm (Fin 12)) : Perm (Fin 6) :=
+def restrictPerm6L (π : Perm (Fin 12)) : Perm (Fin 6) :=
   let fwd : Array (Fin 6) := Array.ofFn fun i : Fin 6 =>
     let y := π ⟨i.1, by omega⟩
     if hy : y.1 < 6 then ⟨y.1, hy⟩ else i
   (permOfArr fwd).getD 1
 
-private def restrictPerm6R (π : Perm (Fin 12)) : Perm (Fin 6) :=
+def restrictPerm6R (π : Perm (Fin 12)) : Perm (Fin 6) :=
   let fwd : Array (Fin 6) := Array.ofFn fun i : Fin 6 =>
     let y := π ⟨6 + i.1, by omega⟩
     if hy : 6 ≤ y.1 ∧ y.1 < 12 then ⟨y.1 - 6, by omega⟩ else i
   (permOfArr fwd).getD 1
+
+/-- The `mapM` body of `testPairLinkP`: adjoin a root of `h₂'` over the field of `K₀`, factor `h₂'`,
+pick a linear factor, evaluate it and match it against the labels of `a₂`. -/
+def linkBody (nf : NFSubProg) (m : ℕ) (F₁₂ : NFData) (h₁' h₂' : NFPoly)
+    (a₁ a₂ : List (ℚ × ℚ)) (x : Fin m) : GProg (Option (Fin m)) := do
+  let (Kx, _, _) ← nf.primElt F₁₂ h₁' (a₁.getD x.1 (0, 0))
+  let fs ← askFactorNF Kx h₂'
+  match fs.find? fun g => g.length == 2 with
+  | none => pure none
+  | some lin =>
+    let v ← nfPolyEvalAtP Kx [qpolyNeg (lin.getD 0 [])] (0, 0)
+      ((Kx.size + lin.size + approxListSize a₂ + 8) ^ 2 + 16)
+    let y ← nearestIdxP v a₂
+    if hy : y < m then pure (some ⟨y, hy⟩) else pure none
 
 /-- Test whether coordinates `c₁` and `c₂` are linked, returning `some (LinkAut m)` if linked. -/
 def testPairLinkP (nf : NFSubProg) (m r : ℕ) (baseNF : Fin r → NFData)
@@ -214,16 +227,7 @@ def testPairLinkP (nf : NFSubProg) (m r : ℕ) (baseNF : Fin r → NFData)
       else
         if ← isIrredNFP K₀ h₂' then pure none
         else
-          let imgs ← (List.finRange m).mapM fun x : Fin m => do
-            let (Kx, _, _) ← nf.primElt F₁₂ h₁' (a₁.getD x.1 (0, 0))
-            let fs ← askFactorNF Kx h₂'
-            match fs.find? fun g => g.length == 2 with
-            | none => pure none
-            | some lin =>
-              let v ← nfPolyEvalAtP Kx [qpolyNeg (lin.getD 0 [])] (0, 0)
-                ((Kx.size + lin.size + approxListSize a₂ + 8) ^ 2 + 16)
-              let y ← nearestIdxP v a₂
-              if hy : y < m then pure (some ⟨y, hy⟩) else pure none
+          let imgs ← (List.finRange m).mapM (linkBody nf m F₁₂ h₁' h₂' a₁ a₂)
           if imgs.all Option.isSome && imgs.length == m then
             let arr : Array (Fin m) := (imgs.map fun o => o.getD ⟨0, by omega⟩).toArray
             pure ((permOfArr arr).map LinkAut.inner)
