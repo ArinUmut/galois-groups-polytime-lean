@@ -476,6 +476,7 @@ import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompBasis
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompField
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.SoundMain
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompAlignA
+import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompAlignB
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompStage3Prep
 
 import GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.ProductAlgebra
