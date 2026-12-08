@@ -1,4 +1,5 @@
 import GaloisGroups.E2E.Primitive.Main.QRHFree
+import GaloisGroups.E2E.Primitive.Main.FullProgLen
 import GaloisGroups.E2E.Primitive.Cost
 
 /-!
@@ -45,6 +46,17 @@ theorem primitiveMainQRHFreeProg_primitiveTheoremAClauses_of_domain
         hSG hAut hLit hPrimLit hO hA
     obtain ⟨Kl, hKl⟩ := hlen O hO hA
     exact mkPrimitiveMainProg_poly_cost hO hA hKp hKl
+
+/-- **`PrimitiveTheoremAClauses` from coverage alone.** The generator-count bound is
+`primitiveQRHFreeProg_len_le`, so the single remaining input is that every primitive good input
+lies in `QRHFreeDomain`. -/
+theorem primitiveMainQRHFreeProg_primitiveTheoremAClauses_of_cover
+    (hcover : ∀ g a ℓ, GoodInput g a ℓ → IsPrimitiveGal g → QRHFreeDomain g ℓ)
+    (hSG : SymplecticTransvectionsGenerate) (hAut : AutAlternating) (hLit : Literature)
+    (hPrimLit : PrimitiveLiterature) :
+    PrimitiveTheoremAClauses primitiveMainQRHFreeProg :=
+  primitiveMainQRHFreeProg_primitiveTheoremAClauses_of_domain (U := QRHFreeDomain)
+    (fun _ _ h => h) hcover primitiveQRHFreeProg_len_le hSG hAut hLit hPrimLit
 
 /-- **`IsPrimitiveMainTheoremA` on a covered domain.** -/
 theorem primitiveMainQRHFreeProg_isPrimitiveMainTheoremA_of_domain
