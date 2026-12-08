@@ -511,3 +511,13 @@ import GaloisGroups.E2E.Primitive.Main.Common
 import GaloisGroups.E2E.Primitive.Main.QRHFree
 import GaloisGroups.E2E.Primitive.Main.TheoremAWrapper
 import GaloisGroups.E2E.Primitive.Cost
+import GaloisGroups.E2E.Primitive.Main.Coverage
+import GaloisGroups.E2E.Primitive.Main.CoverageHA
+import GaloisGroups.E2E.Primitive.Main.CoveragePA
+import GaloisGroups.E2E.Primitive.Main.FullProgLen
+import GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD.PhaseA_TW_HC_CD
+import GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.F1QuotSLP
+import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClB1Outer
+import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Outer
+import GaloisGroups.E2E.Primitive.WreathLift.SubgroupInvRec
+import GaloisGroups.E2E.Primitive.WreathLift.SubgroupInvSLP
