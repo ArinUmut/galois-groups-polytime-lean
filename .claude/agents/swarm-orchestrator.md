@@ -51,7 +51,8 @@ create, not only the ones it edits.
 ## Running Async Rolling-Slot DAG (NO Synchronous Wave Barriers!)
 
 1. Queue all independent and dependency-ordered work into the DAG with `task-add` (`--deps`, `--locks`,
-   `--tier`, `--priority`). Check `ready <run>` to see all free slots and immediately dispatchable tasks.
+   `--tier`, `--priority`; a lower `--priority` value is dispatched first). Check `ready <run>` to see all
+   free slots and immediately dispatchable tasks.
 2. **Rolling-slot async dispatch (NEVER wait for a full wave straggler!):**
    - Launch ready workers with `run_in_background: true` (after `task-start <run> --id <tid> --name <w>`)
      to saturate available slots (up to `max_members = 12`, sizing active Lean writers around `6–10`
