@@ -506,7 +506,10 @@ def main() -> None:
     sp.set_defaults(func=cmd_lake_lock)
 
     args = p.parse_args()
-    with run_mutex(Path(args.run_dir)):
+    run_dir = Path(args.run_dir)
+    if args.cmd != "init" and not (run_dir / "roster.json").exists():
+        sys.exit(f"ERROR: no swarm run at {run_dir} (roster.json missing); check the run directory path")
+    with run_mutex(run_dir):
         args.func(args)
 
 

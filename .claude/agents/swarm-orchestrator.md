@@ -48,19 +48,32 @@ create, not only the ones it edits.
 1. Plan a wave of independent tasks with disjoint file sets. Register each worker with `add` before
    launching it.
 2. Launch the whole wave in one message: one Agent call per worker, `subagent_type` from the tier
-   table, `run_in_background: false`. Calls in the same message run in parallel and the message
+   table, and the parameter `run_in_background: false` written explicitly in every call (the Agent
+   tool defaults to background). Calls in the same message run in parallel and the message
    returns when all workers finish. Each brief states: member name, `<run>`, the locked files, the
    exact goal (Lean statement or signature when known), the files and notes to read, and the
-   verification command.
+   verification command. Member names are never reused once killed; use a fresh name (`w2-cam`).
 3. Lean checks share two OS-lock slots (`galois_lean_locked.ps1`). Workers beyond two queue while
    checking; their output shows `LOCK_WAITED=`. Size waves by measured lock waits.
 4. After the wave, read the board and every final reply. Do not accept a reported result unverified:
    re-run the check of each changed file yourself through `galois_lean_locked.ps1` and grep for
    `sorry|admit|^axiom |native_decide`.
-5. Reuse a worker that finished well for a follow-up task with `SendMessage` (its context is kept)
-   after moving its locks with `locks`; otherwise `kill` it to free the slot.
+5. `kill` each worker once its result is verified, to free the slot; a follow-up task goes to a fresh
+   foreground worker (see Liveness).
 6. On `BLOCKED`: split the task, give it to a fresh worker of the next tier (`haiku-high` ->
    `haiku-xhigh` -> `haiku-max` -> `sonnet-high`), and include the blocker text in the brief.
+
+## Liveness (headless `claude -p` runs)
+
+The session runs headless. When you return, every worker you started in the background is cut off,
+and the root process exits once it has no running task. Therefore:
+
+- Never launch a worker with `run_in_background: true` and never omit the parameter.
+- Never end your turn or return while a worker you launched is still running. Your final reply is
+  written only after the last wave's Agent calls have all returned and every member is killed.
+- Do not use `SendMessage` to resume a worker (a resumed worker runs in the background). For a
+  follow-up, `kill` the finished worker and launch a fresh foreground worker whose brief carries the
+  previous result.
 
 ## Verification gate and commits
 
