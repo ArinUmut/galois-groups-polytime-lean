@@ -17,7 +17,6 @@ Proves:
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace GaloisGroups.E2E.Primitive.PhaseC_HA
 
@@ -351,6 +350,7 @@ lemma c2_stabSp_orbit_ge {p dQ a₀ : ℕ} [hp : Fact p.Prime] (hdQ : 1 ≤ dQ) 
     rw [Module.natCard_eq_pow_finrank (K := K_Q), Nat.card_eq_fintype_card, hQcard] at hle
     exact le_trans (Nat.pow_le_pow_right (Nat.pow_pos hp.out.pos) hU_fr) hle
 
+set_option maxHeartbeats 400000 in
 /-- `Stab_{SU(A, H)}(v₁)` (for isotropic `v₁ ≠ 0`) moves any `u ∉ K_Q • v₁` to at least `Q^(a₀ - 4)` distinct vectors. -/
 lemma c2_stabSU_orbit_ge {p dQ f_u a₀ : ℕ} [hp : Fact p.Prime] (hdQ : 1 ≤ dQ) (h2f : dQ = 2 * f_u) (ha0 : 8 ≤ a₀)
     {σ₀ : GaloisField p dQ ≃+* GaloisField p dQ} (hσ_inv : σ₀.symm = σ₀) (hσ_ne : σ₀ ≠ RingEquiv.refl _)

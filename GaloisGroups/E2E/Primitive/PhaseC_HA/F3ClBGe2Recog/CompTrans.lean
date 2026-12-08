@@ -19,7 +19,6 @@ Proves:
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace GaloisGroups.E2E.Primitive.PhaseC_HA
 
@@ -265,6 +264,7 @@ lemma c2_singleFactor_pres_diag_is_trans {p f₀ dQ a₀ b : ℕ} [hp : Fact p.P
 
 /-! ### Section 2: Completeness of `c2RecoverTransPerms` -/
 
+set_option maxHeartbeats 1000000 in
 /-- Exact completeness of `c2RecoverTransPerms`: given a pure-tensor graph `Γ` and Cartesian coordinates
 `(basisSpaces, coordArr, wBas)`, `c2RecoverTransPerms` returns a list consisting EXCLUSIVELY of true
 translations `addV d` (`d ≠ 0`), and containing EVERY nonzero factor translation `addV (v ⊗ wBas t)`

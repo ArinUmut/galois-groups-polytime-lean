@@ -26,7 +26,6 @@ and `SoundLift`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace GaloisGroups.E2E.Primitive.PhaseC_HA
 
@@ -66,6 +65,7 @@ private lemma not_of_run_ite_pure_none_left {α : Type} {O : GOracle} {c : Prop}
 
 /-! ### Section 3: Main soundness theorem `f3ClBGe2RecogP_sound` -/
 
+set_option maxHeartbeats 800000 in
 theorem f3ClBGe2RecogP_sound {O : GOracle} (hO : Level0Spec O)
     (hPrimLit : PrimitiveLiterature)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
