@@ -531,16 +531,16 @@ lemma famLFZ_sl_inv {n : ℕ} [NeZero n] {Lb : Fin n → Fin n → Fin n → Boo
 
 /-! ### Multivariate Vandermonde polynomial separation (`poly_ne_zero_of_box 5`) -/
 
-private lemma degreeOf_C_zero {σ : Type*} {R : Type*} [CommSemiring R] [DecidableEq σ] (i : σ) (c : R) :
+lemma degreeOf_C_zero {σ : Type*} {R : Type*} [CommSemiring R] [DecidableEq σ] (i : σ) (c : R) :
     (MvPolynomial.C c : MvPolynomial σ R).degreeOf i = 0 := by
   simp
 
-private lemma degreeOf_X_le {σ : Type*} {R : Type*} [CommSemiring R] [Nontrivial R]
+lemma degreeOf_X_le {σ : Type*} {R : Type*} [CommSemiring R] [Nontrivial R]
     [DecidableEq σ] (i j : σ) :
     (MvPolynomial.X j : MvPolynomial σ R).degreeOf i ≤ 1 := by
   by_cases h : i = j <;> simp [MvPolynomial.degreeOf_X, h]
 
-private lemma degreeOf_pow_le {σ : Type*} {R : Type*} [CommSemiring R] [DecidableEq σ]
+lemma degreeOf_pow_le {σ : Type*} {R : Type*} [CommSemiring R] [DecidableEq σ]
     (i : σ) (P : MvPolynomial σ R) : ∀ m : ℕ, (P ^ m).degreeOf i ≤ m * P.degreeOf i
   | 0 => by simp
   | m + 1 => by
@@ -549,7 +549,7 @@ private lemma degreeOf_pow_le {σ : Type*} {R : Type*} [CommSemiring R] [Decidab
     have ih := degreeOf_pow_le i P m
     nlinarith
 
-private lemma degreeOf_sum_le {σ α : Type*} {R : Type*} [CommSemiring R] [DecidableEq σ]
+lemma degreeOf_sum_le {σ α : Type*} {R : Type*} [CommSemiring R] [DecidableEq σ]
     (i : σ) (s : Finset α) (f : α → MvPolynomial σ R) {D : ℕ}
     (hf : ∀ a ∈ s, (f a).degreeOf i ≤ D) :
     (∑ a ∈ s, f a).degreeOf i ≤ D := by
@@ -562,7 +562,7 @@ private lemma degreeOf_sum_le {σ α : Type*} {R : Type*} [CommSemiring R] [Deci
       (max_le (hf a (Finset.mem_insert_self a s))
         (ih fun b hb => hf b (Finset.mem_insert_of_mem hb)))
 
-private lemma degreeOf_prod_le {σ α : Type*} {R : Type*} [CommSemiring R] [DecidableEq σ]
+lemma degreeOf_prod_le {σ α : Type*} {R : Type*} [CommSemiring R] [DecidableEq σ]
     (i : σ) (s : Finset α) (f : α → MvPolynomial σ R) :
     (∏ a ∈ s, f a).degreeOf i ≤ ∑ a ∈ s, (f a).degreeOf i := by
   classical
@@ -572,7 +572,7 @@ private lemma degreeOf_prod_le {σ α : Type*} {R : Type*} [CommSemiring R] [Dec
     rw [Finset.prod_insert ha, Finset.sum_insert ha]
     exact (MvPolynomial.degreeOf_mul_le i (f a) _).trans (Nat.add_le_add_left ih _)
 
-private noncomputable def cycMPoly {n : ℕ} (reps : List (Fin n)) (qm1 : ℕ)
+noncomputable def cycMPoly {n : ℕ} (reps : List (Fin n)) (qm1 : ℕ)
     (ptFn : Fin n → ℕ → Fin n) (ℓv : Fin n → ℂ) (ζ : ℂ) (g : Perm (Fin n)) :
     MvPolynomial (Fin 3) ℂ :=
   ∏ v₀ ∈ reps.toFinset,
@@ -580,7 +580,7 @@ private noncomputable def cycMPoly {n : ℕ} (reps : List (Fin n)) (qm1 : ℕ)
       ∑ d : Fin n, (MvPolynomial.X 0 ^ d.1 + MvPolynomial.X 2 * MvPolynomial.X 1 ^ d.1) *
         MvPolynomial.C ((ℓv (g (ptFn v₀ r.1))) ^ d.1)
 
-private lemma eval_cycMPoly {n : ℕ} [NeZero n] (reps : List (Fin n)) (hnodup : reps.Nodup)
+lemma eval_cycMPoly {n : ℕ} [NeZero n] (reps : List (Fin n)) (hnodup : reps.Nodup)
     (qm1 : ℕ) (hqm1 : 0 < qm1) (Lb : Fin n → Fin n → Fin n → Bool) (bs : ℕ → Fin n) (k : ℕ)
     (prim : FeN Lb bs) (ℓ : Fin n → ℂ) (ζ : ℂ) (hζ : ζ ^ qm1 = 1) (g : Perm (Fin n))
     (u w t : ℤ) :
@@ -610,7 +610,7 @@ private lemma eval_cycMPoly {n : ℕ} [NeZero n] (reps : List (Fin n)) (hnodup :
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons]
 
-private lemma vandermonde_fin_zero {n : ℕ} {ℓv : Fin n → ℂ} (hinj : Function.Injective ℓv)
+lemma vandermonde_fin_zero {n : ℕ} {ℓv : Fin n → ℂ} (hinj : Function.Injective ℓv)
     {c : Fin n → ℂ} (hc : ∀ d : Fin n, ∑ i : Fin n, c i * (ℓv i) ^ d.1 = 0) :
     ∀ i : Fin n, c i = 0 := by
   let V : Matrix (Fin n) (Fin n) ℂ := Matrix.vandermonde ℓv
@@ -631,7 +631,7 @@ private lemma vandermonde_fin_zero {n : ℕ} {ℓv : Fin n → ℂ} (hinj : Func
   intro i
   exact congrFun hc0 i
 
-private lemma cycMPoly_ne_mul {n : ℕ} [NeZero n] (reps : List (Fin n)) (_hnodup : reps.Nodup)
+lemma cycMPoly_ne_mul {n : ℕ} [NeZero n] (reps : List (Fin n)) (_hnodup : reps.Nodup)
     (hne_reps : reps ≠ []) (qm1 : ℕ) (hqm2 : 2 ≤ qm1)
     (ptFn : Fin n → ℕ → Fin n)
     (hpt_inj : ∀ v₁ ∈ reps, ∀ v₂ ∈ reps, ∀ r₁ r₂ : Fin qm1,
