@@ -128,7 +128,978 @@ attribute [local simp] LinearEquiv.ofBijective_apply
 
 /-! ## 2. Partner Pair, Incidence, and `≤ 5` Generator Bound for `Sp` (`N_k`) -/
 
-set_option maxHeartbeats 4000000 in
+/-- Block separation for the `Sp` orbit: two orbit blocks with the same perpendicular points are equal. -/
+lemma nk_sp_block_sep {p e d k : ℕ} [Fact p.Prime]
+    (B : LinearMap.BilinForm (GaloisField p e) (Fin d → GaloisField p e))
+    (hAlt : B.IsAlt) (hNd : B.Nondegenerate)
+    {Ω_sub : Set (SubspaceK (GaloisField p e) (Fin d → GaloisField p e) k)}
+    (hΩ_sub : Ω_sub ⊆ NondegAlt B k) :
+    let K := GaloisField p e
+    let V := Fin d → K
+    ∀ U₁ U₂ : {W : SubspaceK K V k // W ∈ Ω_sub},
+      (∀ P : ℙ K V, (∀ u ∈ U₁.1.1, B P.rep u = 0) ↔ (∀ u ∈ U₂.1.1, B P.rep u = 0)) → U₁ = U₂ := by
+  classical
+  intro K V
+  haveI : Fintype K := Fintype.ofFinite K
+  have hSym : ∀ x y : V, B x y = 0 ↔ B y x = 0 := fun x y => by
+    rw [← LinearMap.BilinForm.IsAlt.neg_eq hAlt x y, neg_eq_zero]
+  intro U₁ U₂ hEq
+  have hperp_eq : ∀ v : V, (∀ u ∈ U₁.1.1, B v u = 0) ↔ (∀ u ∈ U₂.1.1, B v u = 0) := fun v => by
+    by_cases hv : v = 0
+    · subst hv; simp
+    · let P := Projectivization.mk K v hv
+      obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff K _ _ _ _).1 (Projectivization.mk_rep P)
+      have hrep : P.rep = c.1 • v := hc.symm
+      have h1 := hEq P
+      simp only [hrep, LinearMap.BilinForm.smul_left, mul_eq_zero, c.ne_zero, false_or] at h1
+      exact h1
+  apply Subtype.ext; apply Subtype.ext
+  apply Submodule.eq_of_le_of_finrank_eq _ (by rw [U₁.1.2, U₂.1.2])
+  intro x hx1
+  obtain ⟨U2p, -, -, -, -⟩ := exists_nondeg_compl_bilin B hNd hSym U₂.1.1
+  -- `U₂ = (U₂^⊥)^⊥`: since `U₂` is nondegenerate, `V = U₂ ⊕ U₂^⊥`!
+  let Wp : Submodule K V :=
+    { carrier := {v | ∀ u ∈ U₂.1.1, B v u = 0}
+      add_mem' := fun ha hb u hu => by change B (_ + _) u = 0; simp [ha u hu, hb u hu]
+      zero_mem' := fun _ _ => by simp
+      smul_mem' := fun r _ ha u hu => by change B (r • _) u = 0; simp [ha u hu] }
+  have hdisj2 : Disjoint U₂.1.1 Wp := by
+    rw [Submodule.disjoint_def]; intro z hz2 hzP; exact (hΩ_sub U₂.2) z hz2 fun y hy => hzP y hy
+  have hsup2 : U₂.1.1 ⊔ Wp = ⊤ := by
+    have hdimWp : Module.finrank K V - Module.finrank K U₂.1.1 ≤ Module.finrank K Wp := by
+      let b2 := Module.finBasis K U₂.1.1
+      let ev : V →ₗ[K] (Fin (Module.finrank K U₂.1.1) → K) :=
+        { toFun := fun v i => B v (b2 i).1, map_add' := fun _ _ => funext fun _ => by simp,
+          map_smul' := fun _ _ => funext fun _ => by simp }
+      have hker : LinearMap.ker ev ≤ Wp := fun v hv u hu => by
+        have hu_eq : u = ∑ i, (b2.repr ⟨u, hu⟩ i) • (b2 i).1 := by
+          have h1 := congrArg U₂.1.1.subtype (b2.sum_repr ⟨u, hu⟩); rw [map_sum] at h1; simpa [map_smul] using h1.symm
+        have h0 : ∀ i, B v (b2 i).1 = 0 := fun i => congrFun hv i
+        rw [hu_eq, map_sum]
+        simp only [LinearMap.sum_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, h0, mul_zero,
+          Finset.sum_const_zero]
+      have hrk := LinearMap.finrank_range_add_finrank_ker ev
+      have hrg : Module.finrank K (LinearMap.range ev) ≤ Module.finrank K U₂.1.1 := by
+        simpa only [Module.finrank_fin_fun] using Submodule.finrank_le (LinearMap.range ev)
+      have := Submodule.finrank_mono hker; omega
+    have h1 := Submodule.finrank_sup_add_finrank_inf_eq U₂.1.1 Wp
+    rw [hdisj2.eq_bot, finrank_bot, add_zero] at h1
+    exact Submodule.eq_top_of_finrank_eq (le_antisymm (Submodule.finrank_le _) (by omega))
+  obtain ⟨u2, hu2, w, hwP, hx_eq⟩ := Submodule.mem_sup.1 (show x ∈ U₂.1.1 ⊔ Wp by rw [hsup2]; trivial)
+  have hw0 : w = 0 := hNd.1 w fun z => by
+    obtain ⟨a, ha2, b, hbP, rfl⟩ := Submodule.mem_sup.1 (show z ∈ U₂.1.1 ⊔ Wp by rw [hsup2]; trivial)
+    rw [map_add, hwP a ha2, zero_add]
+    have hbx : B b x = 0 := ((hperp_eq b).2 hbP) x hx1
+    have hbu2 : B b u2 = 0 := hbP u2 hu2
+    have hbw : B b w = 0 := by
+      have h1 : w = x - u2 := by rw [← hx_eq]; abel
+      rw [h1, map_sub, hbx, hbu2, sub_self]
+    exact (hSym b w).1 hbw
+  rw [← hx_eq, hw0, add_zero]; exact hu2
+
+/-- Point separation for the `Sp` orbit: two projective points with the same incident orbit blocks
+are equal. -/
+lemma nk_sp_pt_sep (hLit : Literature) {p e d k : ℕ} [Fact p.Prime]
+    (hd24 : 24 ≤ d) (hk2 : 2 ≤ k) (h4k10 : 4 * k + 10 ≤ d)
+    (B : LinearMap.BilinForm (GaloisField p e) (Fin d → GaloisField p e))
+    (hAlt : B.IsAlt) (hNd : B.Nondegenerate)
+    (H : Subgroup (Perm (ℙ (GaloisField p e) (Fin d → GaloisField p e))))
+    (hPSp : PSp (GaloisField p e) (Fin d → GaloisField p e) B ≤ H)
+    (hH_le : H ≤ PGammaSp (GaloisField p e) (Fin d → GaloisField p e) B)
+    {Ω_sub : Set (SubspaceK (GaloisField p e) (Fin d → GaloisField p e) k)}
+    (hΩ_sub : Ω_sub ⊆ NondegAlt B k)
+    (h2 : 2 ≤ Module.finrank (GaloisField p e) (Fin d → GaloisField p e))
+    [Nontrivial (Fin d → GaloisField p e)]
+    (hinv : ∀ σ ∈ (H.subgroupOf (PGammaL (GaloisField p e) (Fin d → GaloisField p e))).map
+      (subspaceActHom (GaloisField p e) (Fin d → GaloisField p e) h2 k), ∀ W, W ∈ Ω_sub ↔ σ W ∈ Ω_sub)
+    (W₀ : {W : SubspaceK (GaloisField p e) (Fin d → GaloisField p e) k // W ∈ Ω_sub}) :
+    let K := GaloisField p e
+    let V := Fin d → K
+    ∀ P₁ P₂ : ℙ K V,
+      (∀ W : {W : SubspaceK K V k // W ∈ Ω_sub},
+        (∀ u ∈ W.1.1, B P₁.rep u = 0) ↔ (∀ u ∈ W.1.1, B P₂.rep u = 0)) → P₁ = P₂ := by
+  classical
+  intro K V
+  haveI : Fintype K := Fintype.ofFinite K
+  let actH : H →* Perm (SubspaceK K V k) :=
+    (subspaceActHom K V h2 k).comp (Subgroup.inclusion (hH_le.trans (PGammaSp_le_PGammaL B)))
+  have hSym : ∀ x y : V, B x y = 0 ↔ B y x = 0 := fun x y => by
+    rw [← LinearMap.BilinForm.IsAlt.neg_eq hAlt x y, neg_eq_zero]
+  have hW0_nd := hΩ_sub W₀.2
+  let mkH (gL : V ≃ₗ[K] V) (hgB : ∀ x y, B (gL x) (gL y) = B x y) : H :=
+    have hgSp : gL.toEquiv ∈ Sp K V B := ⟨gL, hgB, (rfl : linearToPerm K V gL = gL.toEquiv)⟩
+    have hgGL : gL.toEquiv ∈ GammaL K V := GLV_le_GammaL K V ⟨gL, rfl⟩
+    ⟨projHom K V ⟨gL.toEquiv, hgGL⟩, hPSp ⟨gL.toEquiv, hgSp, fun v hv =>
+      ⟨GammaL_apply_ne_zero ⟨gL.toEquiv, hgGL⟩ hv, projPerm_mk ⟨gL.toEquiv, hgGL⟩ v hv _⟩⟩⟩
+  intro P₁ P₂ hEq; by_contra hne
+  -- First show `Ω_sub = NondegAlt B k` (since `PSp` acts transitively on `NondegAlt B k` by Witt)!
+  have hΩ_all : ∀ W : SubspaceK K V k, W ∈ NondegAlt B k → W ∈ Ω_sub := fun W hW => by
+    have hk_even : Even k := even_finrank_of_alt_nondegenerate W₀.1.2
+      (B.comp W₀.1.1.subtype W₀.1.1.subtype) (fun x => hAlt x.1)
+      ⟨fun x hx => Subtype.ext (hW0_nd x.1 x.2 fun y hy => hx ⟨y, hy⟩),
+       fun x hx => Subtype.ext (hW0_nd x.1 x.2 fun y hy => (hSym y x.1).1 (hx ⟨y, hy⟩))⟩
+    obtain ⟨mK, hmK⟩ := hk_even
+    let eW0 : W₀.1.1 ≃ₗ[K] (Fin (2 * mK) → K) := (Module.finBasis K W₀.1.1).equivFun.trans
+      (LinearEquiv.funCongrLeft K K (finCongr (by rw [W₀.1.2]; omega)))
+    let eW : W.1 ≃ₗ[K] (Fin (2 * mK) → K) := (Module.finBasis K W.1).equivFun.trans
+      (LinearEquiv.funCongrLeft K K (finCongr (by rw [W.2]; omega)))
+    let B0 := B.comp (W₀.1.1.subtype.comp eW0.symm.toLinearMap) (W₀.1.1.subtype.comp eW0.symm.toLinearMap)
+    let BW := B.comp (W.1.subtype.comp eW.symm.toLinearMap) (W.1.subtype.comp eW.symm.toLinearMap)
+    have hW0nd : ∀ u ∈ W₀.1.1, (∀ v ∈ W₀.1.1, B u v = 0) → u = 0 :=
+      fun u hu hv => hW0_nd u hu hv
+    have hWnd : ∀ u ∈ W.1, (∀ v ∈ W.1, B u v = 0) → u = 0 :=
+      fun u hu hv => hW u hu hv
+    have hB0_nd : B0.Nondegenerate :=
+      ⟨fun x hx => eW0.symm.injective (Subtype.ext (by simpa using hW0nd (eW0.symm x).1 (eW0.symm x).2 fun y hy => by simpa [B0] using hx (eW0 ⟨y, hy⟩))),
+       fun x hx => eW0.symm.injective (Subtype.ext (by simpa using hW0nd (eW0.symm x).1 (eW0.symm x).2 fun y hy => (hSym _ _).1 (by simpa [B0] using hx (eW0 ⟨y, hy⟩))))⟩
+    have hBW_nd : BW.Nondegenerate :=
+      ⟨fun x hx => eW.symm.injective (Subtype.ext (by simpa using hWnd (eW.symm x).1 (eW.symm x).2 fun y hy => by simpa [BW] using hx (eW ⟨y, hy⟩))),
+       fun x hx => eW.symm.injective (Subtype.ext (by simpa using hWnd (eW.symm x).1 (eW.symm x).2 fun y hy => (hSym _ _).1 (by simpa [BW] using hx (eW ⟨y, hy⟩))))⟩
+    obtain ⟨iso0, hiso0⟩ := exists_symp_basis (K := K) mK B0 (fun x => hAlt (eW0.symm x).1) hB0_nd
+    obtain ⟨isoW, hisoW⟩ := exists_symp_basis (K := K) mK BW (fun x => hAlt (eW.symm x).1) hBW_nd
+    let φW : W₀.1.1 ≃ₗ[K] W.1 := eW0.trans (iso0.trans (isoW.symm.trans eW.symm))
+    have hφW_B : ∀ x y : W₀.1.1, B (φW x).1 (φW y).1 = B x.1 y.1 := fun x y => by
+      have h1 := hisoW (isoW.symm (iso0 (eW0 x))) (isoW.symm (iso0 (eW0 y)))
+      have h2' := hiso0 (eW0 x) (eW0 y); simp only [LinearEquiv.apply_symm_apply] at h1
+      simpa [φW, B0, BW] using h1.symm.trans h2'
+    obtain ⟨g, hgB, hgeq⟩ := hLit.wittSymplectic K d B hAlt hNd W₀.1.1 W.1 φW hφW_B
+    have hact : actH (mkH g hgB) W₀.1 = W := Subtype.ext (by
+      rw [show (actH (mkH g hgB) W₀.1).1 = gammaMapSubspace _ W₀.1.1 from subspaceActHom_apply h2 k _ W₀.1]
+      apply Submodule.eq_of_le_of_finrank_eq _ (by rw [finrank_gammaMapSubspace, W₀.1.2, W.2])
+      intro z hz; rw [mem_gammaMapSubspace] at hz
+      have h1 := hgeq ⟨g.symm z, hz⟩; rw [g.apply_symm_apply] at h1; rw [h1]; exact (φW ⟨g.symm z, hz⟩).2)
+    exact hact ▸ (hinv (actH (mkH g hgB)) (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 (mkH g hgB).2)) W₀.1).1 W₀.2
+  -- Pick a nondegenerate `k`-subspace `W ≤ P₁.rep^⊥` NOT contained in `P₂.rep^⊥`!
+  let A12 : Submodule K V := K ∙ P₁.rep ⊔ K ∙ P₂.rep
+  obtain ⟨C12, hAC12, hdisj12, hC12_dim, hndC12⟩ := exists_nondeg_compl_bilin B hNd hSym A12
+  have hdimA12 : Module.finrank K A12 ≤ 2 := by
+    show Module.finrank K (K ∙ P₁.rep ⊔ K ∙ P₂.rep : Submodule K V) ≤ 2
+    have h1 := Submodule.finrank_add_le_finrank_add_finrank (K ∙ P₁.rep) (K ∙ P₂.rep)
+    have h2' : Module.finrank K (K ∙ P₁.rep) ≤ 1 := finrank_span_singleton P₁.rep_ne_zero |>.le
+    have h3 : Module.finrank K (K ∙ P₂.rep) ≤ 1 := finrank_span_singleton P₂.rep_ne_zero |>.le
+    omega
+  have hC12_ge : d - 4 ≤ Module.finrank K C12 := by
+    have h2m : 2 * Module.finrank K A12 ≤ 4 := by omega
+    have hle : d - 4 ≤ d - 2 * Module.finrank K A12 := by omega
+    rw [Module.finrank_fin_fun] at hC12_dim
+    exact hle.trans hC12_dim
+  -- Find `v_diff ∈ P₁^⊥ \ P₂^⊥` (exists because `P₁ ≠ P₂` ⇒ `P₁^⊥ ≠ P₂^⊥`):
+  have hex_diff : ∃ v : V, B P₁.rep v = 0 ∧ B P₂.rep v ≠ 0 := by
+    by_contra hall; push Not at hall
+    have hle : LinearMap.ker (B P₁.rep) ≤ LinearMap.ker (B P₂.rep) := fun v hv => hall v hv
+    have hker1 : Module.finrank K (LinearMap.ker (B P₁.rep)) = d - 1 := by
+      show Module.finrank K (LinearMap.ker (B P₁.rep)) = d - 1
+      have hne1 : B P₁.rep ≠ 0 := fun h0 => P₁.rep_ne_zero (hNd.1 P₁.rep fun y => LinearMap.congr_fun h0 y)
+      have hsurj : LinearMap.range (B P₁.rep) = ⊤ := by
+        obtain ⟨y, hy⟩ : ∃ y, B P₁.rep y ≠ 0 := by by_contra h; push Not at h; exact hne1 (LinearMap.ext h)
+        rw [eq_top_iff]; intro c _; exact ⟨(c / B P₁.rep y) • y, by simp [div_mul_cancel₀ _ hy]⟩
+      have hrk := LinearMap.finrank_range_add_finrank_ker (B P₁.rep)
+      rw [hsurj, finrank_top, Module.finrank_self, Module.finrank_fin_fun] at hrk
+      have hf : Module.finrank K (LinearMap.ker (B P₁.rep)) + 1 = d := by
+        simpa [add_comm] using hrk
+      omega
+    have hker2 : Module.finrank K (LinearMap.ker (B P₂.rep)) = d - 1 := by
+      show Module.finrank K (LinearMap.ker (B P₂.rep)) = d - 1
+      have hne2 : B P₂.rep ≠ 0 := fun h0 => P₂.rep_ne_zero (hNd.1 P₂.rep fun y => LinearMap.congr_fun h0 y)
+      have hsurj : LinearMap.range (B P₂.rep) = ⊤ := by
+        obtain ⟨y, hy⟩ : ∃ y, B P₂.rep y ≠ 0 := by by_contra h; push Not at h; exact hne2 (LinearMap.ext h)
+        rw [eq_top_iff]; intro c _; exact ⟨(c / B P₂.rep y) • y, by simp [div_mul_cancel₀ _ hy]⟩
+      have hrk := LinearMap.finrank_range_add_finrank_ker (B P₂.rep)
+      rw [hsurj, finrank_top, Module.finrank_self, Module.finrank_fin_fun] at hrk
+      have hf : Module.finrank K (LinearMap.ker (B P₂.rep)) + 1 = d := by
+        simpa [add_comm] using hrk
+      omega
+    have hkeq : LinearMap.ker (B P₁.rep) = LinearMap.ker (B P₂.rep) := by
+      refine Submodule.eq_of_le_of_finrank_eq hle ?_
+      show Module.finrank K (LinearMap.ker (B P₁.rep)) = Module.finrank K (LinearMap.ker (B P₂.rep))
+      omega
+    obtain ⟨y, hy⟩ : ∃ y, B P₁.rep y ≠ 0 := by by_contra h; push Not at h; exact P₁.rep_ne_zero (hNd.1 P₁.rep h)
+    let c := B P₂.rep y / B P₁.rep y
+    have hc0 : c ≠ 0 := div_ne_zero (fun h0 => hy (by rw [← LinearMap.mem_ker, hkeq]; exact h0)) hy
+    have hzero : P₂.rep - c • P₁.rep = 0 := hNd.1 _ fun z => by
+      have hsub : z - (B P₁.rep z / B P₁.rep y) • y ∈ LinearMap.ker (B P₁.rep) := by
+        change B P₁.rep _ = 0; simp [div_mul_cancel₀ _ hy]
+      have h2z : B P₂.rep (z - (B P₁.rep z / B P₁.rep y) • y) = 0 := by
+        rw [← LinearMap.mem_ker, ← hkeq]
+        exact hsub
+      simp only [map_sub, map_smul, smul_eq_mul] at h2z
+      simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, c]
+      have : B P₂.rep z = B P₁.rep z / B P₁.rep y * B P₂.rep y := sub_eq_zero.1 h2z
+      rw [this]; field_simp [hy]; ring
+    exact hne (by
+      rw [← Projectivization.mk_rep P₁, ← Projectivization.mk_rep P₂]
+      exact (Projectivization.mk_eq_mk_iff K _ _ _ _).2 ⟨Units.mk0 c⁻¹ (inv_ne_zero hc0), by
+        change c⁻¹ • P₂.rep = P₁.rep; rw [sub_eq_zero.1 hzero, smul_smul, inv_mul_cancel₀ hc0, one_smul]⟩)
+  obtain ⟨vd, hvd1, hvd2⟩ := hex_diff
+  -- Pick a nondegenerate `k`-subspace `W_c ≤ C12` (dim `k ≤ d - 4`), pick `u_c ∈ W_c`, replace `u_c` by `u_c + vd`?
+  -- Better: pick `(a, b)` hyperbolic pair in `C12` + nondegenerate `(k - 2)`-space `W'` in `C12 ∩ ⟨a, b⟩^⊥`!
+  -- Wait: if `B vd a = 0` and `B vd b = 0` we can replace `a` by `a + vd`! What if `B vd a ≠ 0`? Just subtract `B vd ...` inside `C12`!
+  -- Even simpler: pick `u_c ∈ C12` with `B (vd) x`? Just restrict `C12` to `C12' := C12 ∩ vd^⊥` (codim ≤ 1 in `C12`),
+  -- pick a nondegenerate `k`-subspace `U_c ≤ C12'` (dim `C12' ≥ d - 5`), take a basis `u₁, u₂, ..., u_k` of `U_c`
+  -- (symplectic pairs `(u₁, u₂), ...`), and replace `u₁` by `u₁ + vd`!
+  -- Check: `B (u₁ + vd) u₂ = B u₁ u₂ + 0 = 1`, `B (u₁ + vd) u_j = 0`, `B P₁ (u₁ + vd) = 0 + 0 = 0`, `B P₂ (u₁ + vd) = 0 + B P₂ vd ≠ 0`!!
+  obtain ⟨Cvd, hCvd_p, hCvd_disj, hCvd_dim, hndCvd⟩ := exists_nondeg_compl_bilin B hNd hSym (A12 ⊔ K ∙ vd)
+  have hdimA12vd : Module.finrank K (A12 ⊔ K ∙ vd : Submodule K V) ≤ 3 := by
+    have := Submodule.finrank_add_le_finrank_add_finrank A12 (K ∙ vd)
+    have h1 : Module.finrank K (K ∙ vd) ≤ 1 := by
+      by_cases h0 : vd = 0
+      · rw [h0, Submodule.span_zero_singleton, finrank_bot]; omega
+      · exact (finrank_span_singleton h0).le
+    omega
+  have hCvd_ge : d - 6 ≤ Module.finrank K Cvd := by
+    have h2m : 2 * Module.finrank K (A12 ⊔ K ∙ vd : Submodule K V) ≤ 6 := by omega
+    have hle : d - 6 ≤ d - 2 * Module.finrank K (A12 ⊔ K ∙ vd : Submodule K V) := by omega
+    rw [Module.finrank_fin_fun] at hCvd_dim
+    exact hle.trans hCvd_dim
+  have hk_even : Even k := even_finrank_of_alt_nondegenerate W₀.1.2
+    (B.comp W₀.1.1.subtype W₀.1.1.subtype) (fun x => hAlt x.1)
+    ⟨fun x hx => Subtype.ext (hW0_nd x.1 x.2 fun y hy => hx ⟨y, hy⟩),
+     fun x hx => Subtype.ext (hW0_nd x.1 x.2 fun y hy => (hSym y x.1).1 (hx ⟨y, hy⟩))⟩
+  have hCvd_even : Even (Module.finrank K Cvd) := even_finrank_of_alt_nondegenerate rfl
+    (B.comp Cvd.subtype Cvd.subtype) (fun x => hAlt x.1)
+    ⟨fun x hx => Subtype.ext (hndCvd x.1 x.2 fun y hy => hx ⟨y, hy⟩),
+     fun x hx => Subtype.ext (hndCvd x.1 x.2 fun y hy => (hSym y x.1).1 (hx ⟨y, hy⟩))⟩
+  obtain ⟨mC, hmC⟩ := hCvd_even; obtain ⟨mK, hmK⟩ := hk_even
+  have hk_bound : k ≤ 2 * mC := by
+    have h1 : d - 6 ≤ mC + mC := by rw [← hmC]; exact hCvd_ge
+    omega
+  let eC : Cvd ≃ₗ[K] (Fin (2 * mC) → K) := (Module.finBasis K Cvd).equivFun.trans
+    (LinearEquiv.funCongrLeft K K (finCongr (by omega)))
+  let BC := B.comp (Cvd.subtype.comp eC.symm.toLinearMap) (Cvd.subtype.comp eC.symm.toLinearMap)
+  have hBC_nd : BC.Nondegenerate :=
+    ⟨fun x hx => eC.symm.injective (Subtype.ext (by simpa using hndCvd _ (eC.symm x).2 fun y hy => by simpa [BC] using hx (eC ⟨y, hy⟩))),
+     fun x hx => eC.symm.injective (Subtype.ext (by simpa using hndCvd _ (eC.symm x).2 fun y hy => (hSym _ _).1 (by simpa [BC] using hx (eC ⟨y, hy⟩))))⟩
+  obtain ⟨isoC, hisoC⟩ := exists_symp_basis (K := K) mC BC (fun x => hAlt (eC.symm x).1) hBC_nd
+  have h2m : ∀ i : Fin k, i.1 < 2 * mC := fun i => lt_of_lt_of_le i.2 hk_bound
+  have h2mC : ∀ t : Fin mC, 2 * t.1 < 2 * mC := fun t => by omega
+  have h2mC1 : ∀ t : Fin mC, 2 * t.1 + 1 < 2 * mC := fun t => by omega
+  have stdVec_exists : ∀ i : Fin k, ∃ v : V, v =
+      (if i.1 = 0 then (eC.symm (isoC.symm (Pi.single ⟨i.1, h2m i⟩ (1 : K)))).1 + vd
+       else (eC.symm (isoC.symm (Pi.single ⟨i.1, h2m i⟩ (1 : K)))).1) :=
+    fun i => ⟨_, rfl⟩
+  let stdVec : Fin k → V := fun i => Classical.choose (stdVec_exists i)
+  have stdVec_apply : ∀ i : Fin k, stdVec i =
+      (if i.1 = 0 then (eC.symm (isoC.symm (Pi.single ⟨i.1, h2m i⟩ (1 : K)))).1 + vd
+       else (eC.symm (isoC.symm (Pi.single ⟨i.1, h2m i⟩ (1 : K)))).1) :=
+    fun i => Classical.choose_spec (stdVec_exists i)
+  have hB_stdVec : ∀ i j : Fin k, B (stdVec i) (stdVec j) =
+      stdSympEven K mC (Pi.single ⟨i.1, h2m i⟩ 1) (Pi.single ⟨j.1, h2m j⟩ 1) := fun i j => by
+    have hraw_vd : ∀ r : Fin k, B (eC.symm (isoC.symm (Pi.single ⟨r.1, h2m r⟩ (1 : K)))).1 vd = 0 := fun r =>
+      (hSym vd _).1 (hCvd_p vd (Submodule.mem_sup_right (Submodule.mem_span_singleton_self vd)) _ (eC.symm _).2)
+    have hraw_B : ∀ r t : Fin k,
+        B (eC.symm (isoC.symm (Pi.single ⟨r.1, h2m r⟩ (1 : K)))).1
+          (eC.symm (isoC.symm (Pi.single ⟨t.1, h2m t⟩ (1 : K)))).1 =
+        stdSympEven K mC (Pi.single ⟨r.1, h2m r⟩ 1) (Pi.single ⟨t.1, h2m t⟩ 1) := fun r t => by
+      have := hisoC (isoC.symm (Pi.single ⟨r.1, h2m r⟩ 1)) (isoC.symm (Pi.single ⟨t.1, h2m t⟩ 1))
+      simp only [LinearEquiv.apply_symm_apply] at this; exact this.symm
+    simp only [stdVec_apply]; split_ifs
+    · simp [hAlt vd, hraw_vd, (hSym _ vd).1 (hraw_vd _), hraw_B]
+    · simp [(hSym _ vd).1 (hraw_vd _), hraw_B]
+    · simp [hraw_vd, hraw_B]
+    · exact hraw_B i j
+  have jOf_exists : ∀ i : Fin k, ∃ j : Fin k,
+      (j : ℕ) = if i.1 % 2 = 0 then i.1 + 1 else i.1 - 1 := by
+    intro i
+    have hk2 : ∃ b, k = 2 * b := ⟨mK, by omega⟩
+    split_ifs with h
+    · obtain ⟨a, ha⟩ := Nat.dvd_of_mod_eq_zero h
+      obtain ⟨b, hb⟩ := hk2
+      exact ⟨⟨i.1 + 1, by omega⟩, rfl⟩
+    · exact ⟨⟨i.1 - 1, by omega⟩, rfl⟩
+  let jOf : Fin k → Fin k := fun i => Classical.choose (jOf_exists i)
+  have jOf_apply : ∀ i : Fin k, (jOf i).1 = if i.1 % 2 = 0 then i.1 + 1 else i.1 - 1 :=
+    fun i => Classical.choose_spec (jOf_exists i)
+  have wOf_exists : ∀ i : Fin k, ∃ w : V, w = stdVec (jOf i) := fun i => ⟨_, rfl⟩
+  let wOf : Fin k → V := fun i => Classical.choose (wOf_exists i)
+  have wOf_apply : ∀ i : Fin k, wOf i = stdVec (jOf i) :=
+    fun i => Classical.choose_spec (wOf_exists i)
+  have hpair_std : ∀ (i r : Fin k), B (stdVec r) (wOf i) =
+      if r = i then (if i.1 % 2 = 0 then (1 : K) else -1) else 0 := by
+    intro i r
+    rw [wOf_apply]
+    rcases Nat.even_or_odd i.1 with ⟨a, ha⟩ | ⟨a, ha⟩
+    · have hi : i.1 % 2 = 0 := by omega
+      have hi2 : i.1 = 2 * a := by omega
+      have hai : a < mC := by omega
+      have hj : (jOf i).1 = 2 * a + 1 := by rw [jOf_apply]; simp [hi]; omega
+      have hjfin : (⟨(jOf i).1, h2m (jOf i)⟩ : Fin (2 * mC)) = (⟨2 * a + 1, by omega⟩ : Fin (2 * mC)) :=
+        Fin.ext hj
+      rw [hB_stdVec r (jOf i), hjfin]
+      change (∑ t : Fin mC,
+        ((Pi.single ⟨r.1, h2m r⟩ (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val, h2mC t⟩ *
+          (Pi.single (⟨2 * a + 1, by omega⟩ : Fin (2 * mC)) (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val + 1, h2mC1 t⟩ -
+        (Pi.single ⟨r.1, h2m r⟩ (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val + 1, h2mC1 t⟩ *
+          (Pi.single (⟨2 * a + 1, by omega⟩ : Fin (2 * mC)) (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val, h2mC t⟩)) = _
+      rw [pair_single_even (r := (⟨r.1, h2m r⟩ : Fin (2 * mC))) (a := ⟨a, hai⟩) (c := 1)]
+      by_cases hr : r = i
+      · have hA : (⟨r.1, h2m r⟩ : Fin (2 * mC)) = (⟨2 * a, by omega⟩ : Fin (2 * mC)) := by
+          apply Fin.ext
+          rw [hr, hi2]
+        rw [if_pos hA, if_pos hr, if_pos hi]
+      · have hA : ¬ (⟨r.1, h2m r⟩ : Fin (2 * mC)) = (⟨2 * a, by omega⟩ : Fin (2 * mC)) := by
+          intro h
+          apply hr
+          apply Fin.ext
+          have := congrArg Fin.val h
+          rw [hi2]
+          exact this
+        rw [if_neg hA, if_neg hr]
+    · have hne : ¬ i.1 % 2 = 0 := by omega
+      have hi2 : i.1 = 2 * a + 1 := by omega
+      have hai : a < mC := by omega
+      have hj : (jOf i).1 = 2 * a := by rw [jOf_apply]; simp [hne]; omega
+      have hjfin : (⟨(jOf i).1, h2m (jOf i)⟩ : Fin (2 * mC)) = (⟨2 * a, by omega⟩ : Fin (2 * mC)) :=
+        Fin.ext hj
+      rw [hB_stdVec r (jOf i), hjfin]
+      change (∑ t : Fin mC,
+        ((Pi.single ⟨r.1, h2m r⟩ (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val, h2mC t⟩ *
+          (Pi.single (⟨2 * a, by omega⟩ : Fin (2 * mC)) (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val + 1, h2mC1 t⟩ -
+        (Pi.single ⟨r.1, h2m r⟩ (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val + 1, h2mC1 t⟩ *
+          (Pi.single (⟨2 * a, by omega⟩ : Fin (2 * mC)) (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val, h2mC t⟩)) = _
+      rw [pair_single_odd (r := (⟨r.1, h2m r⟩ : Fin (2 * mC))) (a := ⟨a, hai⟩) (c := 1)]
+      by_cases hr : r = i
+      · have hA : (⟨r.1, h2m r⟩ : Fin (2 * mC)) = (⟨2 * a + 1, by omega⟩ : Fin (2 * mC)) := by
+          apply Fin.ext
+          rw [hr, hi2]
+        rw [if_pos hA, if_pos hr, if_neg hne]
+      · have hA : ¬ (⟨r.1, h2m r⟩ : Fin (2 * mC)) = (⟨2 * a + 1, by omega⟩ : Fin (2 * mC)) := by
+          intro h
+          apply hr
+          apply Fin.ext
+          have := congrArg Fin.val h
+          rw [hi2]
+          exact this
+        rw [if_neg hA, if_neg hr]
+  have hli_std : LinearIndependent K stdVec := Fintype.linearIndependent_iff.2 fun c hc i => by
+    let j : Fin k := jOf i
+    have h1 := congrArg (fun z => B z (stdVec j)) hc
+    rw [map_sum, map_zero] at h1
+    have hpair : ∀ r : Fin k, B (stdVec r) (stdVec j) =
+        if r = i then (if i.1 % 2 = 0 then (1 : K) else -1) else 0 := by
+      intro r
+      change B (stdVec r) (stdVec (jOf i)) =
+        if r = i then (if i.1 % 2 = 0 then (1 : K) else -1) else 0
+      rw [← wOf_apply i]
+      exact hpair_std i r
+    simp only [LinearMap.sum_apply, LinearMap.BilinForm.smul_left, hpair, mul_ite, mul_zero,
+      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at h1
+    split_ifs at h1 <;> simpa using h1
+  have hfin_std : Module.finrank K (Submodule.span K (Set.range stdVec)) = k := by
+    rw [finrank_span_eq_card hli_std, Fintype.card_fin]
+  have W_t_exists : ∃ W : SubspaceK K V k, W.1 = Submodule.span K (Set.range stdVec) :=
+    ⟨⟨Submodule.span K (Set.range stdVec), hfin_std⟩, rfl⟩
+  let W_t : SubspaceK K V k := Classical.choose W_t_exists
+  have W_t_apply : W_t.1 = Submodule.span K (Set.range stdVec) := Classical.choose_spec W_t_exists
+  have hWt_nd : W_t ∈ NondegAlt B k := fun x hx hx0 => by
+    rw [W_t_apply] at hx
+    rw [Finsupp.mem_span_range_iff_exists_finsupp] at hx; obtain ⟨c, rfl⟩ := hx
+    suffices hc0 : ∀ i : Fin k, c i = 0 by simp [Finsupp.sum, hc0]
+    intro i
+    let j : Fin k := jOf i
+    have h1 := hx0 (stdVec j) (by rw [W_t_apply]; exact Submodule.subset_span (Set.mem_range_self j))
+    have hsum_eq : (c.sum fun a r => r • stdVec a) = ∑ a : Fin k, c a • stdVec a :=
+      Finsupp.sum_fintype _ _ (fun _ => zero_smul _ _)
+    rw [hsum_eq, map_sum] at h1
+    have hpair : ∀ r : Fin k, B (stdVec r) (stdVec j) =
+        if r = i then (if i.1 % 2 = 0 then (1 : K) else -1) else 0 := by
+      intro r
+      change B (stdVec r) (stdVec (jOf i)) =
+        if r = i then (if i.1 % 2 = 0 then (1 : K) else -1) else 0
+      rw [← wOf_apply i]
+      exact hpair_std i r
+    simp only [LinearMap.sum_apply, LinearMap.BilinForm.smul_left, hpair, mul_ite, mul_zero,
+      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at h1
+    split_ifs at h1 <;> simpa using h1
+  have hP1_Wt : ∀ u ∈ W_t.1, B P₁.rep u = 0 := fun u hu => by
+    rw [W_t_apply] at hu
+    refine Submodule.span_induction ?_ (by simp) (fun _ _ _ _ ha hb => by rw [map_add, ha, hb, add_zero])
+      (fun a _ _ hx => by rw [map_smul, hx, smul_zero]) hu
+    rintro _ ⟨i, rfl⟩
+    have hraw1 : B P₁.rep (eC.symm (isoC.symm (Pi.single ⟨i.1, by omega⟩ (1 : K)))).1 = 0 :=
+      hCvd_p P₁.rep (Submodule.mem_sup_left (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _))) _ (eC.symm _).2
+    simp only [stdVec_apply]; split_ifs
+    · rw [map_add, hraw1, hvd1, add_zero]
+    · exact hraw1
+  have hP2_Wt := (hEq ⟨W_t, hΩ_all W_t hWt_nd⟩).1 hP1_Wt (stdVec ⟨0, by omega⟩)
+    (by rw [W_t_apply]; exact Submodule.subset_span (Set.mem_range_self (⟨0, by omega⟩ : Fin k)))
+  have hraw2 : B P₂.rep (eC.symm (isoC.symm (Pi.single ⟨0, by omega⟩ (1 : K)))).1 = 0 :=
+    hCvd_p P₂.rep (Submodule.mem_sup_left (Submodule.mem_sup_right (Submodule.mem_span_singleton_self _))) _ (eC.symm _).2
+  have hP2_Wt' : B P₂.rep vd = 0 := by
+    have h := hP2_Wt
+    rw [stdVec_apply] at h
+    rw [if_pos (by simp)] at h
+    simp only [map_add, hraw2, zero_add] at h
+    exact h
+  exact hvd2 hP2_Wt'
+
+set_option maxHeartbeats 600000 in
+/-- `GenOverLE A_sub L_sub 3` inside the `PSp` Levi subgroup (simple `PSp(V₀)` `+2`, cyclic torus `+1`). -/
+private lemma nk_sp_levi_gen3 (hPrimLit : PrimitiveLiterature)
+    {p e d : ℕ} [Fact p.Prime] (hd24 : 24 ≤ d) (hEven : Even d)
+    (B : LinearMap.BilinForm (GaloisField p e) (Fin d → GaloisField p e))
+    (hAlt : B.IsAlt)
+    (H : Subgroup (Perm (ℙ (GaloisField p e) (Fin d → GaloisField p e))))
+    (hPSp : PSp (GaloisField p e) (Fin d → GaloisField p e) B ≤ H)
+    (h2 : 2 ≤ Module.finrank (GaloisField p e) (Fin d → GaloisField p e))
+    [Nontrivial (Fin d → GaloisField p e)]
+    (s s' : Fin d → GaloisField p e)
+    (H₂ V₀ : Submodule (GaloisField p e) (Fin d → GaloisField p e))
+    (hV₀_dim : Module.finrank (GaloisField p e) V₀ = d - 2)
+    (hV₀_nd : ∀ v ∈ V₀, (∀ w ∈ V₀, B v w = 0) → v = 0)
+    (hSym : ∀ x y : Fin d → GaloisField p e, B x y = 0 ↔ B y x = 0)
+    (u0V e0V : V₀) (hBu0e0 : B u0V.1 e0V.1 = 1)
+    (A_sub : Subgroup H)
+    (mkH : ∀ gL : (Fin d → GaloisField p e) ≃ₗ[GaloisField p e] (Fin d → GaloisField p e),
+      (∀ x y, B (gL x) (gL y) = B x y) → H)
+    (hmkH_coe : ∀ gL hgB, (mkH gL hgB : H).1 =
+      projHom (GaloisField p e) (Fin d → GaloisField p e)
+        ⟨gL.toEquiv, GLV_le_GammaL (GaloisField p e) (Fin d → GaloisField p e) ⟨gL, rfl⟩⟩)
+    (eH₂ : (GaloisField p e × GaloisField p e) ≃ₗ[GaloisField p e] H₂)
+    (eHV : (H₂ × V₀) ≃ₗ[GaloisField p e] (Fin d → GaloisField p e))
+    (mkLevi : (GaloisField p e)ˣ → (V₀ ≃ₗ[GaloisField p e] V₀) →
+      ((Fin d → GaloisField p e) ≃ₗ[GaloisField p e] (Fin d → GaloisField p e)))
+    (mkLevi_apply : ∀ (lam : (GaloisField p e)ˣ) (m₀ : V₀ ≃ₗ[GaloisField p e] V₀)
+      (a b : GaloisField p e) (v : V₀),
+      mkLevi lam m₀ (eHV (eH₂ (a, b), v)) =
+        (lam.1 * a) • s + (lam.1⁻¹ * b) • s' + (m₀ v).1)
+    (eHV_eH₂_apply : ∀ (a b : GaloisField p e) (v : V₀),
+      eHV (eH₂ (a, b), v) = a • s + b • s' + v.1)
+    (mkLevi_comp : ∀ (lam₁ lam₂ : (GaloisField p e)ˣ) (m₁ m₂ : V₀ ≃ₗ[GaloisField p e] V₀),
+      mkLevi (lam₁ * lam₂) (m₂.trans m₁) = (mkLevi lam₂ m₂).trans (mkLevi lam₁ m₁))
+    (mkLevi_one : mkLevi 1 (LinearEquiv.refl (GaloisField p e) V₀) =
+      LinearEquiv.refl (GaloisField p e) (Fin d → GaloisField p e))
+    (hmkLevi_B : ∀ (lam : (GaloisField p e)ˣ) (m₀ : V₀ ≃ₗ[GaloisField p e] V₀),
+      (∀ x y : V₀, B (m₀ x).1 (m₀ y).1 = B x.1 y.1) →
+      ∀ x y, B (mkLevi lam m₀ x) (mkLevi lam m₀ y) = B x y)
+    (L_sub : Subgroup H)
+    (hL_mem : ∀ π : H, π ∈ L_sub ↔ ∃ (lam : (GaloisField p e)ˣ) (m₀ : V₀ ≃ₗ[GaloisField p e] V₀)
+      (hm₀ : ∀ x y : V₀, B (m₀ x).1 (m₀ y).1 = B x.1 y.1),
+      π = mkH (mkLevi lam m₀) (hmkLevi_B lam m₀ hm₀)) :
+    GenOverLE A_sub L_sub 3 := by
+  let K := GaloisField p e
+  let V := Fin d → K
+  haveI : Fintype K := Fintype.ofFinite K
+  have projPerm_mk' : ∀ (g : V ≃ₗ[K] V) (hgGL : g.toEquiv ∈ GammaL K V) (v : V) (hv : v ≠ 0),
+      projPerm (K := K) (V := V) ⟨g.toEquiv, hgGL⟩ (Projectivization.mk K v hv) =
+        Projectivization.mk K (g v) (g.map_ne_zero_iff.2 hv) := fun g hgGL v hv =>
+    projPerm_mk ⟨g.toEquiv, hgGL⟩ v hv (g.map_ne_zero_iff.2 hv)
+  let eV₀ : V₀ ≃ₗ[K] (Fin (d - 2) → K) :=
+    (Module.finBasis K V₀).equivFun.trans (LinearEquiv.funCongrLeft K K (finCongr hV₀_dim.symm))
+  let BV₀ : LinearMap.BilinForm K (Fin (d - 2) → K) :=
+    B.comp (V₀.subtype.comp eV₀.symm.toLinearMap) (V₀.subtype.comp eV₀.symm.toLinearMap)
+  have hBV₀_alt : BV₀.IsAlt := fun x => hAlt (eV₀.symm x).1
+  have hBV₀_nd : BV₀.Nondegenerate :=
+    ⟨fun x hx => eV₀.symm.injective (Subtype.ext (by simpa using hV₀_nd _ (eV₀.symm x).2 fun z hz => by simpa [BV₀] using hx (eV₀ ⟨z, hz⟩))),
+     fun x hx => eV₀.symm.injective (Subtype.ext (by simpa using hV₀_nd _ (eV₀.symm x).2 fun z hz => (hSym _ _).1 (by simpa [BV₀] using hx (eV₀ ⟨z, hz⟩))))⟩
+  haveI : Nontrivial (Fin (d - 2) → K) := ⟨⟨fun _ => 1, 0, fun h => one_ne_zero (congrFun h ⟨0, by omega⟩)⟩⟩
+  let gOf (π : L_sub) : (Fin (d - 2) → K) ≃ₗ[K] (Fin (d - 2) → K) :=
+    eV₀.symm.trans ((Classical.choose (Classical.choose_spec ((hL_mem π.1).1 π.2))).trans eV₀)
+  have gOf_apply : ∀ (π : L_sub) (v : Fin (d - 2) → K),
+      gOf π v = eV₀ ((Classical.choose (Classical.choose_spec ((hL_mem π.1).1 π.2))) (eV₀.symm v)) := fun π v => by
+    simp only [gOf, LinearEquiv.trans_apply]
+  have gOf_sp : ∀ (π : L_sub), (gOf π).toEquiv ∈ Sp K (Fin (d - 2) → K) BV₀ := fun π => by
+    let hπ2 := (hL_mem π.1).1 π.2
+    let m₀ := Classical.choose (Classical.choose_spec hπ2)
+    let hm₀ := Classical.choose (Classical.choose_spec (Classical.choose_spec hπ2))
+    exact ⟨gOf π, fun x y => by
+      have := hm₀ (eV₀.symm x) (eV₀.symm y)
+      simpa [BV₀, gOf, m₀, LinearEquiv.trans_apply] using this, rfl⟩
+  have gOf_GL : ∀ (π : L_sub), (gOf π).toEquiv ∈ GammaL K (Fin (d - 2) → K) := fun π =>
+    GLV_le_GammaL K _ (Sp_le_GLV K _ BV₀ (gOf_sp π))
+  let GOf (π : L_sub) : GammaL K (Fin (d - 2) → K) := ⟨(gOf π).toEquiv, gOf_GL π⟩
+  let projV₀_val (π : L_sub) : PSp K (Fin (d - 2) → K) BV₀ :=
+    ⟨projHom K (Fin (d - 2) → K) (GOf π),
+      ⟨(gOf π).toEquiv, gOf_sp π, fun v hv =>
+        ⟨GammaL_apply_ne_zero (GOf π) hv,
+         projPerm_mk (GOf π) v hv (GammaL_apply_ne_zero (GOf π) hv)⟩⟩⟩
+  have hprojV₀_val_perm : ∀ (π : L_sub), (projV₀_val π).1 = projPerm (GOf π) := fun π => rfl
+  have hprojV₀_eq : ∀ (π : L_sub) (lam : Kˣ) (m₀ : V₀ ≃ₗ[K] V₀) (hm₀ : ∀ x y : V₀, B (m₀ x).1 (m₀ y).1 = B x.1 y.1),
+      π.1 = mkH (mkLevi lam m₀) (hmkLevi_B lam m₀ hm₀) →
+      ∀ v (hv : v ≠ 0), (projV₀_val π).1 (Projectivization.mk K v hv) =
+        Projectivization.mk K (eV₀ (m₀ (eV₀.symm v)))
+          (by
+            intro h0
+            apply hv
+            have h1 : eV₀.symm (eV₀ (m₀ (eV₀.symm v))) = eV₀.symm 0 := congrArg eV₀.symm h0
+            simp only [LinearEquiv.symm_apply_apply, map_zero] at h1
+            have h2' : m₀.symm (m₀ (eV₀.symm v)) = m₀.symm 0 := congrArg m₀.symm h1
+            simp only [LinearEquiv.symm_apply_apply, map_zero] at h2'
+            have h3 : eV₀ (eV₀.symm v) = eV₀ 0 := congrArg eV₀ h2'
+            simpa only [LinearEquiv.apply_symm_apply, map_zero] using h3) := by
+    intro π lam m₀ hm₀ hπ v hv
+    have hπ2 := (hL_mem π.1).1 π.2
+    set lam' := Classical.choose hπ2
+    set m₀' := Classical.choose (Classical.choose_spec hπ2)
+    set hm₀' := Classical.choose (Classical.choose_spec (Classical.choose_spec hπ2))
+    have hπ' : π.1 = mkH (mkLevi lam' m₀') (hmkLevi_B lam' m₀' hm₀') :=
+      Classical.choose_spec (Classical.choose_spec (Classical.choose_spec hπ2))
+    have hsame : projHom K V ⟨(mkLevi lam m₀).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam m₀, rfl⟩⟩ =
+        projHom K V ⟨(mkLevi lam' m₀').toEquiv, GLV_le_GammaL K V ⟨mkLevi lam' m₀', rfl⟩⟩ := by
+      rw [← hmkH_coe (mkLevi lam m₀) (hmkLevi_B lam m₀ hm₀), ← hmkH_coe (mkLevi lam' m₀') (hmkLevi_B lam' m₀' hm₀')]
+      exact congrArg Subtype.val (hπ.symm.trans hπ')
+    have hk : ⟨(mkLevi lam m₀).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam m₀, rfl⟩⟩⁻¹ *
+        ⟨(mkLevi lam' m₀').toEquiv, GLV_le_GammaL K V ⟨mkLevi lam' m₀', rfl⟩⟩ ∈ (projHom K V).ker := by
+      rw [MonoidHom.mem_ker, map_mul, map_inv, hsame, inv_mul_cancel]
+    rw [gammaL_ker_projHom_eq_scalars h2] at hk
+    obtain ⟨t, ht⟩ := hk
+    have hLv : ∀ x, mkLevi lam' m₀' x = t.1 • mkLevi lam m₀ x := fun x => by
+      have h1 : ⟨(mkLevi lam' m₀').toEquiv, GLV_le_GammaL K V ⟨mkLevi lam' m₀', rfl⟩⟩ =
+          ⟨(mkLevi lam m₀).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam m₀, rfl⟩⟩ * scalarHom K V t := by rw [ht]; group
+      have h2' := Equiv.congr_fun (congrArg Subtype.val h1) x
+      change mkLevi lam' m₀' x = mkLevi lam m₀ (t.1 • x) at h2'; rw [h2', (mkLevi lam m₀).map_smul]
+    have hm_eq : m₀' (eV₀.symm v) = t.1 • m₀ (eV₀.symm v) := by
+      apply Subtype.ext
+      have h1 := hLv (eHV (eH₂ (0, 0), eV₀.symm v))
+      rw [mkLevi_apply, mkLevi_apply] at h1
+      simpa [smul_add, smul_smul, smul_zero, zero_smul, add_zero, zero_add] using h1
+    rw [hprojV₀_val_perm, projPerm_mk (hv' := GammaL_apply_ne_zero (GOf π) hv)]
+    have hGOf_apply : (GOf π : Perm (Fin (d - 2) → K)) v = eV₀ (m₀' (eV₀.symm v)) := by
+      simpa [GOf, m₀'] using gOf_apply π v
+    refine (Projectivization.mk_eq_mk_iff K _ _ _ _).2 ⟨t, ?_⟩
+    rw [hGOf_apply, hm_eq, map_smul, Units.smul_def]
+  let φ_psp : L_sub →* PSp K (Fin (d - 2) → K) BV₀ :=
+    { toFun := projV₀_val
+      map_one' := Subtype.ext (Equiv.ext fun P => by
+        induction P using Projectivization.ind with
+        | h v hv =>
+          have hone1 : (↑(1 : L_sub) : H) = mkH (mkLevi 1 (LinearEquiv.refl K V₀)) (hmkLevi_B 1 (LinearEquiv.refl K V₀) fun _ _ => rfl) := by
+            apply Subtype.ext
+            rw [hmkH_coe]
+            apply Equiv.ext
+            intro Q
+            change Q = projPerm (K := K) (V := V) ⟨(mkLevi 1 (LinearEquiv.refl K V₀)).toEquiv, GLV_le_GammaL K V ⟨mkLevi 1 (LinearEquiv.refl K V₀), rfl⟩⟩ Q
+            induction Q using Projectivization.ind with
+            | h u hu =>
+              rw [projPerm_mk']
+              exact mk_congr _ _ (congrArg (fun (f : V ≃ₗ[K] V) => f u) mkLevi_one).symm
+          rw [hprojV₀_eq 1 1 (LinearEquiv.refl K V₀) (fun _ _ => rfl) hone1 v hv]
+          change Projectivization.mk K (eV₀ ((LinearEquiv.refl K V₀) (eV₀.symm v))) _ = Projectivization.mk K v hv
+          simp only [LinearEquiv.refl_apply, LinearEquiv.apply_symm_apply])
+      map_mul' := fun π₁ π₂ => Subtype.ext (Equiv.ext fun P => by
+        obtain ⟨lam₁, m₁, hm₁, hπ₁⟩ := (hL_mem π₁.1).1 π₁.2
+        obtain ⟨lam₂, m₂, hm₂, hπ₂⟩ := (hL_mem π₂.1).1 π₂.2
+        have hπ₁₂ : (π₁ * π₂).1 = mkH (mkLevi (lam₁ * lam₂) (m₂.trans m₁)) (hmkLevi_B (lam₁ * lam₂) (m₂.trans m₁) (fun x y => by
+          simpa only [LinearEquiv.trans_apply] using (hm₁ (m₂ x) (m₂ y)).trans (hm₂ x y))) := by
+          rw [Subgroup.coe_mul, hπ₁, hπ₂]; apply Subtype.ext
+          rw [Subgroup.coe_mul,
+            hmkH_coe (mkLevi lam₁ m₁) (hmkLevi_B lam₁ m₁ hm₁),
+            hmkH_coe (mkLevi lam₂ m₂) (hmkLevi_B lam₂ m₂ hm₂),
+            hmkH_coe (mkLevi (lam₁ * lam₂) (m₂.trans m₁)) _]
+          apply Equiv.ext; intro Q
+          have hcomp : mkLevi (lam₁ * lam₂) (m₂.trans m₁) = (mkLevi lam₂ m₂).trans (mkLevi lam₁ m₁) :=
+            mkLevi_comp lam₁ lam₂ m₁ m₂
+          induction Q using Projectivization.ind with
+          | h u hu =>
+            change projPerm (K := K) (V := V) ⟨(mkLevi lam₁ m₁).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam₁ m₁, rfl⟩⟩
+              (projPerm (K := K) (V := V) ⟨(mkLevi lam₂ m₂).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam₂ m₂, rfl⟩⟩ (Projectivization.mk K u hu)) =
+              projPerm (K := K) (V := V) ⟨(mkLevi (lam₁ * lam₂) (m₂.trans m₁)).toEquiv, GLV_le_GammaL K V ⟨mkLevi (lam₁ * lam₂) (m₂.trans m₁), rfl⟩⟩ (Projectivization.mk K u hu)
+            rw [projPerm_mk', projPerm_mk', projPerm_mk']
+            exact mk_congr _ _ (LinearEquiv.congr_fun hcomp u).symm
+        induction P using Projectivization.ind with
+        | h v hv =>
+          rw [hprojV₀_eq (π₁ * π₂) (lam₁ * lam₂) (m₂.trans m₁)
+            (fun x y => by simpa only [LinearEquiv.trans_apply] using (hm₁ (m₂ x) (m₂ y)).trans (hm₂ x y))
+            hπ₁₂ v hv]
+          simp only [Subgroup.coe_mul, Perm.mul_apply]
+          rw [hprojV₀_eq π₂ lam₂ m₂ hm₂ hπ₂ v hv]
+          rw [hprojV₀_eq π₁ lam₁ m₁ hm₁ hπ₁ _ _]
+          simp) }
+  have hφ_surj : Function.Surjective φ_psp := fun ⟨π₀, g₀, hg₀Sp, hproj₀⟩ => by
+    obtain ⟨L₀, hL₀B, hL₀eq⟩ := hg₀Sp
+    let m₀ : V₀ ≃ₗ[K] V₀ := eV₀.trans (L₀.trans eV₀.symm)
+    have hm₀B : ∀ x y : V₀, B (m₀ x).1 (m₀ y).1 = B x.1 y.1 := fun x y => by
+      have h1 : B (eV₀.symm (L₀ (eV₀ x))).1 (eV₀.symm (L₀ (eV₀ y))).1 =
+          B (eV₀.symm (eV₀ x)).1 (eV₀.symm (eV₀ y)).1 := by
+        simpa [BV₀, LinearEquiv.trans_apply] using hL₀B (eV₀ x) (eV₀ y)
+      rw [show m₀ x = eV₀.symm (L₀ (eV₀ x)) from rfl, show m₀ y = eV₀.symm (L₀ (eV₀ y)) from rfl]
+      rw [h1]
+      simp only [LinearEquiv.symm_apply_apply]
+    refine ⟨⟨mkH (mkLevi 1 m₀) (hmkLevi_B 1 m₀ hm₀B), (hL_mem _).2 ⟨1, m₀, hm₀B, rfl⟩⟩, Subtype.ext (Equiv.ext fun P => ?_)⟩
+    induction P using Projectivization.ind with
+    | h v hv =>
+      change (projV₀_val ⟨mkH (mkLevi 1 m₀) (hmkLevi_B 1 m₀ hm₀B), (hL_mem _).2 ⟨1, m₀, hm₀B, rfl⟩⟩).1 (Projectivization.mk K v hv) =
+        π₀ (Projectivization.mk K v hv)
+      rw [hprojV₀_eq ⟨mkH (mkLevi 1 m₀) (hmkLevi_B 1 m₀ hm₀B), (hL_mem _).2 ⟨1, m₀, hm₀B, rfl⟩⟩ 1 m₀ hm₀B (by rfl) v hv]
+      obtain ⟨hne, hmk⟩ := hproj₀ v hv
+      rw [hmk]; congr 1
+      have hgv : g₀ v = L₀ v := (congrArg (fun p : Perm _ => p v) hL₀eq).symm
+      simpa [m₀, hgv] using rfl
+  have hPSp_simple : IsSimpleGroup (PSp K (Fin (d - 2) → K) BV₀) := by
+    have hd2_even : Even (d - 2) := by obtain ⟨t, ht⟩ := hEven; exact ⟨t - 1, by omega⟩
+    exact PSp_isSimpleGroup (K := K) (d := d - 2) (B := BV₀) (by omega) hBV₀_alt hBV₀_nd
+  refine genOverLE_of_hom_simple hPrimLit hPSp_simple φ_psp hφ_surj ?_
+  have hreflB : ∀ x y : V₀, B ((LinearEquiv.refl K V₀) x).1 ((LinearEquiv.refl K V₀) y).1 = B x.1 y.1 :=
+    fun _ _ => rfl
+  have hmkLevi_refl : ∀ (lam : Kˣ), ∀ x y : V,
+      B (mkLevi lam (LinearEquiv.refl K V₀) x) (mkLevi lam (LinearEquiv.refl K V₀) y) = B x y :=
+    fun lam => hmkLevi_B lam (LinearEquiv.refl K V₀) hreflB
+  let f : Kˣ → H := fun lam => (mkH (mkLevi lam (LinearEquiv.refl K V₀)) (hmkLevi_refl lam) : H)
+  let torusHom : Kˣ →* H :=
+    { toFun := f
+      map_one' := by
+        have happ : ∀ x : V, mkLevi (1 : Kˣ) (LinearEquiv.refl K V₀) x = x := by
+          intro x
+          obtain ⟨⟨⟨a, b⟩, v⟩, rfl⟩ := (eH₂.prodCongr (LinearEquiv.refl K V₀) |>.trans eHV).surjective x
+          simp only [LinearEquiv.trans_apply, LinearEquiv.prodCongr_apply, Prod.map_apply]
+          rw [mkLevi_apply, eHV_eH₂_apply]
+          simp
+        have hgB : ∀ x y : V,
+            B (mkLevi 1 (LinearEquiv.refl K V₀) x) (mkLevi 1 (LinearEquiv.refl K V₀) y) = B x y :=
+          fun x y => by rw [happ x, happ y]
+        show (mkH (mkLevi 1 (LinearEquiv.refl K V₀)) hgB : H) = 1
+        apply Subtype.ext
+        rw [hmkH_coe]
+        apply Equiv.ext
+        intro P
+        induction P using Projectivization.ind with
+        | h u hu =>
+          change projPerm (K := K) (V := V) ⟨(mkLevi 1 (LinearEquiv.refl K V₀)).toEquiv, GLV_le_GammaL K V ⟨mkLevi 1 (LinearEquiv.refl K V₀), rfl⟩⟩ (Projectivization.mk K u hu) =
+            Projectivization.mk K u hu
+          rw [projPerm_mk']
+          exact mk_congr _ _ (congrArg (fun (f : V ≃ₗ[K] V) => f u) mkLevi_one)
+      map_mul' := fun lam₁ lam₂ => Subtype.ext (by
+        rw [Subgroup.coe_mul,
+          hmkH_coe (mkLevi (lam₁ * lam₂) (LinearEquiv.refl K V₀)) (hmkLevi_refl (lam₁ * lam₂)),
+          hmkH_coe (mkLevi lam₁ (LinearEquiv.refl K V₀)) (hmkLevi_refl lam₁),
+          hmkH_coe (mkLevi lam₂ (LinearEquiv.refl K V₀)) (hmkLevi_refl lam₂)]
+        apply Equiv.ext; intro P
+        have hcomp : mkLevi (lam₁ * lam₂) (LinearEquiv.refl K V₀) =
+            (mkLevi lam₂ (LinearEquiv.refl K V₀)).trans (mkLevi lam₁ (LinearEquiv.refl K V₀)) :=
+          mkLevi_comp lam₁ lam₂ (LinearEquiv.refl K V₀) (LinearEquiv.refl K V₀)
+        induction P using Projectivization.ind with
+        | h u hu =>
+          change projPerm (K := K) (V := V) ⟨(mkLevi (lam₁ * lam₂) (LinearEquiv.refl K V₀)).toEquiv, GLV_le_GammaL K V ⟨mkLevi (lam₁ * lam₂) (LinearEquiv.refl K V₀), rfl⟩⟩ (Projectivization.mk K u hu) =
+            projPerm (K := K) (V := V) ⟨(mkLevi lam₁ (LinearEquiv.refl K V₀)).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam₁ (LinearEquiv.refl K V₀), rfl⟩⟩
+              (projPerm (K := K) (V := V) ⟨(mkLevi lam₂ (LinearEquiv.refl K V₀)).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam₂ (LinearEquiv.refl K V₀), rfl⟩⟩ (Projectivization.mk K u hu))
+          rw [projPerm_mk', projPerm_mk', projPerm_mk']
+          exact mk_congr _ _ (LinearEquiv.congr_fun hcomp u)) }
+  have hker_le_torus : φ_psp.ker.map L_sub.subtype ≤ torusHom.range := by
+    rintro _ ⟨πL, hker_p, rfl⟩
+    obtain ⟨lam, m₀, hm₀, hπ⟩ := (hL_mem πL.1).1 πL.2
+    have hm₀_sc : ∃ c : Kˣ, ∀ v : V₀, m₀ v = c.1 • v := by
+      let g₀ : (Fin (d - 2) → K) ≃ₗ[K] (Fin (d - 2) → K) := eV₀.symm.trans (m₀.trans eV₀)
+      have hg₀GL : g₀.toEquiv ∈ GammaL K (Fin (d - 2) → K) := GLV_le_GammaL K _ ⟨g₀, rfl⟩
+      have hproj1 : projHom K (Fin (d - 2) → K) ⟨g₀.toEquiv, hg₀GL⟩ = 1 := Equiv.ext fun P => by
+        induction P using Projectivization.ind with
+        | h v hv =>
+          have h1 := congrArg (fun q : PSp K (Fin (d - 2) → K) BV₀ => q.1 (Projectivization.mk K v hv)) hker_p
+          change (projV₀_val πL).1 (Projectivization.mk K v hv) =
+            (1 : PSp K (Fin (d - 2) → K) BV₀).1 (Projectivization.mk K v hv) at h1
+          rw [hprojV₀_eq πL lam m₀ hm₀ hπ v hv] at h1
+          change Projectivization.mk K (g₀ v) (g₀.map_ne_zero_iff.2 hv) = Projectivization.mk K v hv
+          exact h1
+      have hk : ⟨g₀.toEquiv, hg₀GL⟩ ∈ (projHom K (Fin (d - 2) → K)).ker := hproj1
+      rw [gammaL_ker_projHom_eq_scalars (by rw [Module.finrank_fin_fun]; omega)] at hk
+      obtain ⟨c, hc⟩ := hk
+      refine ⟨c, fun v => eV₀.injective ?_⟩
+      have h1 := Equiv.congr_fun (congrArg Subtype.val hc.symm) (eV₀ v)
+      rw [scalarHom_apply c (eV₀ v)] at h1
+      simpa [g₀, Units.smul_def] using h1
+    obtain ⟨c, hc⟩ := hm₀_sc
+    have hc2 : c ^ 2 = 1 := Units.ext (by
+      have h1 := hm₀ u0V e0V
+      rw [hc, hc] at h1
+      change B (c.1 • u0V.1) (c.1 • e0V.1) = B u0V.1 e0V.1 at h1
+      rw [LinearMap.BilinForm.smul_left, LinearMap.BilinForm.smul_right, hBu0e0, mul_one] at h1
+      change c.1 ^ 2 = 1; rw [sq]; exact h1)
+    have hc_inv : c⁻¹ = c := by rw [inv_eq_iff_mul_eq_one, ← sq, hc2]
+    have hc2' : c.1 ^ 2 = 1 := by simpa using congrArg Units.val hc2
+    have hc2'' : c.1 * c.1 = 1 := by rw [← pow_two]; exact hc2'
+    have hcval : (c.1)⁻¹ = c.1 := by
+      rw [← Units.val_inv_eq_inv_val]
+      exact congrArg Units.val hc_inv
+    refine ⟨c⁻¹ * lam, Subtype.ext ?_⟩
+    change (↑(torusHom (c⁻¹ * lam)) : Perm (ℙ K V)) = (↑πL.1 : Perm (ℙ K V))
+    rw [hπ]
+    change (mkH (mkLevi (c⁻¹ * lam) (LinearEquiv.refl K V₀)) (hmkLevi_refl (c⁻¹ * lam))).1 =
+      (mkH (mkLevi lam m₀) (hmkLevi_B lam m₀ hm₀)).1
+    have hperm_eq : (mkH (mkLevi (c⁻¹ * lam) (LinearEquiv.refl K V₀)) (hmkLevi_refl (c⁻¹ * lam))).1 =
+        (mkH (mkLevi lam m₀) (hmkLevi_B lam m₀ hm₀)).1 := by
+      rw [hmkH_coe (mkLevi (c⁻¹ * lam) (LinearEquiv.refl K V₀)) (hmkLevi_refl (c⁻¹ * lam)),
+        hmkH_coe (mkLevi lam m₀) (hmkLevi_B lam m₀ hm₀)]
+      apply Equiv.ext; intro P
+      have hsc_eq : ∀ v : V, mkLevi (c⁻¹ * lam) (LinearEquiv.refl K V₀) v = c.1⁻¹ • mkLevi lam m₀ v := fun v => by
+        obtain ⟨⟨⟨a, b⟩, w⟩, rfl⟩ := (eH₂.prodCongr (LinearEquiv.refl K V₀) |>.trans eHV).surjective v
+        have h1 : mkLevi (c⁻¹ * lam) (LinearEquiv.refl K V₀) (eHV (eH₂ (a, b), w)) =
+            (c.1⁻¹ * lam.1 * a) • s + (c.1 * lam.1⁻¹ * b) • s' + w.1 := by
+          rw [mkLevi_apply]
+          simp only [Units.val_mul, Units.val_inv_eq_inv_val, mul_inv_rev, inv_inv, hcval, LinearEquiv.refl_apply, mul_assoc, mul_comm, mul_left_comm]
+        have h2' : mkLevi lam m₀ (eHV (eH₂ (a, b), w)) = (lam.1 * a) • s + (lam.1⁻¹ * b) • s' + c.1 • w.1 := by
+          rw [mkLevi_apply]
+          rw [show (m₀ w).1 = c.1 • w.1 from congrArg Subtype.val (hc w)]
+        change mkLevi (c⁻¹ * lam) (LinearEquiv.refl K V₀) (eHV (eH₂ (a, b), w)) =
+          c.1⁻¹ • mkLevi lam m₀ (eHV (eH₂ (a, b), w))
+        rw [h1, h2', smul_add, smul_add, smul_smul, smul_smul, smul_smul]
+        simp only [mul_assoc, mul_comm, mul_left_comm, smul_smul, inv_inv, hcval, hc2', hc2'',
+          inv_mul_cancel₀ c.ne_zero, one_smul, pow_two]
+      induction P using Projectivization.ind with
+      | h v hv =>
+        change projPerm (K := K) (V := V) ⟨(mkLevi (c⁻¹ * lam) (LinearEquiv.refl K V₀)).toEquiv, GLV_le_GammaL K V ⟨mkLevi (c⁻¹ * lam) (LinearEquiv.refl K V₀), rfl⟩⟩ (Projectivization.mk K v hv) =
+          projPerm (K := K) (V := V) ⟨(mkLevi lam m₀).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam m₀, rfl⟩⟩ (Projectivization.mk K v hv)
+        rw [projPerm_mk', projPerm_mk']
+        exact (Projectivization.mk_eq_mk_iff K _ _ _ _).2 ⟨c⁻¹, by simpa [Units.smul_def, Units.val_inv_eq_inv_val] using (hsc_eq v).symm⟩
+    exact hperm_eq
+  haveI : IsCyclic torusHom.range := isCyclic_of_surjective torusHom.rangeRestrict torusHom.rangeRestrict_surjective
+  haveI : IsCyclic (φ_psp.ker.map L_sub.subtype) := by
+    let emb : (φ_psp.ker.map L_sub.subtype) →* torusHom.range :=
+      { toFun := fun x => ⟨x.1, hker_le_torus x.2⟩, map_one' := rfl, map_mul' := fun _ _ => rfl }
+    have hemb_inj : Function.Injective emb := fun a b h => Subtype.ext (congrArg (fun x => x.1) h)
+    exact isCyclic_of_injective emb hemb_inj
+  obtain ⟨g0, hg0⟩ := IsCyclic.exists_generator (α := φ_psp.ker.map L_sub.subtype)
+  refine ⟨[g0.1], by simp, fun g hg => by rw [List.mem_singleton.1 hg]; exact g0.2, fun x hx => ?_⟩
+  obtain ⟨m, hm⟩ := hg0 ⟨x, hx⟩
+  have hxm : x = g0.1 ^ m := (congrArg Subtype.val hm).symm
+  rw [hxm]; exact Subgroup.zpow_mem _ (Subgroup.subset_closure (Or.inr (by simp))) m
+
+/-- Incidence equivalence for `PSp ≤ H ≤ PΓSp` acting on a non-degenerate `k`-subspace orbit. -/
+private lemma nk_sp_inc_iff (hLit : Literature)
+    {p e d k : ℕ} [Fact p.Prime] (hk2 : 2 ≤ k)
+    (B : LinearMap.BilinForm (GaloisField p e) (Fin d → GaloisField p e))
+    (hAlt : B.IsAlt) (hNd : B.Nondegenerate)
+    (H : Subgroup (Perm (ℙ (GaloisField p e) (Fin d → GaloisField p e))))
+    (hPSp : PSp (GaloisField p e) (Fin d → GaloisField p e) B ≤ H)
+    (hH_le : H ≤ PGammaSp (GaloisField p e) (Fin d → GaloisField p e) B)
+    (Ω_sub : Set (SubspaceK (GaloisField p e) (Fin d → GaloisField p e) k))
+    (hΩ_sub : Ω_sub ⊆ NondegAlt B k)
+    (h2 : 2 ≤ Module.finrank (GaloisField p e) (Fin d → GaloisField p e))
+    [Nontrivial (Fin d → GaloisField p e)]
+    (W₀ : {W : SubspaceK (GaloisField p e) (Fin d → GaloisField p e) k // W ∈ Ω_sub})
+    (hW0_nd : ∀ u ∈ W₀.1.1, (∀ v ∈ W₀.1.1, B u v = 0) → u = 0)
+    (s s' : Fin d → GaloisField p e) (hs0 : s ≠ 0) (hBss' : B s s' = 1)
+    (s₀ : ℙ (GaloisField p e) (Fin d → GaloisField p e))
+    (hs₀_eq : s₀ = Projectivization.mk (GaloisField p e) s hs0)
+    (H₂ V₀ : Submodule (GaloisField p e) (Fin d → GaloisField p e))
+    (hcompl_HV : IsCompl H₂ V₀)
+    (hW0_le_V₀ : W₀.1.1 ≤ V₀)
+    (hW0_s : ∀ u ∈ W₀.1.1, B u s = 0) (hW0_s' : ∀ u ∈ W₀.1.1, B u s' = 0)
+    (eH₂ : (GaloisField p e × GaloisField p e) ≃ₗ[GaloisField p e] H₂)
+    (eH₂_apply : ∀ a b : GaloisField p e, (eH₂ (a, b) : H₂).1 = a • s + b • s') :
+    let K := GaloisField p e
+    let V := Fin d → K
+    let actH : H →* Perm (SubspaceK K V k) :=
+      (subspaceActHom K V h2 k).comp (Subgroup.inclusion (hH_le.trans (PGammaSp_le_PGammaL B)))
+    ∀ W : {W : SubspaceK K V k // W ∈ Ω_sub},
+      (∀ u ∈ W.1.1, B s₀.rep u = 0) ↔ ∃ π : H, π.1 s₀ = s₀ ∧ actH π W₀.1 = W.1 := by
+  let K := GaloisField p e
+  let V := Fin d → K
+  haveI : Fintype K := Fintype.ofFinite K
+  let actH : H →* Perm (SubspaceK K V k) :=
+    (subspaceActHom K V h2 k).comp (Subgroup.inclusion (hH_le.trans (PGammaSp_le_PGammaL B)))
+  have hSym : ∀ x y : V, B x y = 0 ↔ B y x = 0 := fun x y => by
+    rw [← LinearMap.BilinForm.IsAlt.neg_eq hAlt x y, neg_eq_zero]
+  let mkH (gL : V ≃ₗ[K] V) (hgB : ∀ x y, B (gL x) (gL y) = B x y) : H :=
+    have hgSp : gL.toEquiv ∈ Sp K V B := ⟨gL, hgB, (rfl : linearToPerm K V gL = gL.toEquiv)⟩
+    have hgGL : gL.toEquiv ∈ GammaL K V := GLV_le_GammaL K V ⟨gL, rfl⟩
+    ⟨projHom K V ⟨gL.toEquiv, hgGL⟩, hPSp ⟨gL.toEquiv, hgSp, fun v hv =>
+      ⟨GammaL_apply_ne_zero ⟨gL.toEquiv, hgGL⟩ hv, projPerm_mk ⟨gL.toEquiv, hgGL⟩ v hv _⟩⟩⟩
+  dsimp only
+  intro W
+  have hs_mk : Projectivization.mk K s₀.rep s₀.rep_ne_zero = Projectivization.mk K s hs0 :=
+    (Projectivization.mk_rep s₀).trans hs₀_eq
+  obtain ⟨cs, hcs⟩ := (Projectivization.mk_eq_mk_iff K _ _ _ _).1 hs_mk
+  have hsrep : s₀.rep = cs.1 • s := hcs.symm
+  constructor
+  · intro hW_perp
+    have hWs : ∀ u ∈ W.1.1, B s u = 0 := fun u hu => by
+      have h1 := hW_perp u hu; rw [hsrep, LinearMap.BilinForm.smul_left] at h1
+      exact (mul_eq_zero.1 h1).resolve_left cs.ne_zero
+    obtain ⟨Cw', hWC', -, -, hndCw'⟩ := exists_nondeg_compl_bilin B hNd hSym W.1.1
+    let Wp : Submodule K V :=
+      { carrier := {v | ∀ u ∈ W.1.1, B u v = 0}
+        add_mem' := fun ha hb u hu => by change B u (_ + _) = 0; simp [ha u hu, hb u hu]
+        zero_mem' := fun _ _ => by simp
+        smul_mem' := fun r _ ha u hu => by change B u (r • _) = 0; simp [ha u hu] }
+    have hW_nd' := hΩ_sub W.2
+    have hWp_disj : Disjoint W.1.1 Wp := by
+      rw [Submodule.disjoint_def]; intro x hxW hxP; exact hW_nd' x hxW fun y hy => (hSym y x).1 (hxP y hy)
+    have hWp_sup : W.1.1 ⊔ Wp = ⊤ := by
+      have hdimWp : Module.finrank K V - Module.finrank K W.1.1 ≤ Module.finrank K Wp := by
+        let bW := Module.finBasis K W.1.1
+        let ev : V →ₗ[K] (Fin (Module.finrank K W.1.1) → K) :=
+          { toFun := fun v i => B (bW i).1 v, map_add' := fun _ _ => funext fun _ => by simp,
+            map_smul' := fun _ _ => funext fun _ => by simp }
+        have hker : LinearMap.ker ev ≤ Wp := fun v hv u hu => by
+          have hu_eq : u = ∑ i, (bW.repr ⟨u, hu⟩ i) • (bW i).1 := by
+            have h1 := congrArg W.1.1.subtype (bW.sum_repr ⟨u, hu⟩); rw [map_sum] at h1; simpa [map_smul] using h1.symm
+          have h0 : ∀ i, B (bW i).1 v = 0 := fun i => congrFun hv i
+          rw [hu_eq, map_sum]
+          simp only [LinearMap.sum_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, h0, mul_zero,
+            Finset.sum_const_zero]
+        have hrk := LinearMap.finrank_range_add_finrank_ker ev
+        have hrg : Module.finrank K (LinearMap.range ev) ≤ Module.finrank K W.1.1 := by
+          simpa only [Module.finrank_fin_fun] using Submodule.finrank_le (LinearMap.range ev)
+        have := Submodule.finrank_mono hker; omega
+      have h1 := Submodule.finrank_sup_add_finrank_inf_eq W.1.1 Wp
+      rw [hWp_disj.eq_bot, finrank_bot, add_zero] at h1
+      dsimp only [K, V] at hdimWp h1 ⊢
+      have hleW : Module.finrank (GaloisField p e) W.1.1 ≤ Module.finrank (GaloisField p e) (Fin d → GaloisField p e) :=
+        Submodule.finrank_le _
+      exact Submodule.eq_top_of_finrank_eq (le_antisymm (Submodule.finrank_le _) (by omega))
+    obtain ⟨s''0, hs''0W, hBss''0⟩ : ∃ y ∈ Wp, B s y ≠ 0 := by
+      by_contra hall; push Not at hall
+      exact hs0 (hNd.1 s fun z => by
+        obtain ⟨u, huW, y, hyP, rfl⟩ := Submodule.mem_sup.1 (show z ∈ W.1.1 ⊔ Wp by rw [hWp_sup]; trivial)
+        rw [map_add, hWs u huW, hall y hyP, add_zero])
+    let s'' : V := (B s s''0)⁻¹ • s''0
+    have hs''P : s'' ∈ Wp := Wp.smul_mem _ hs''0W
+    have hBss'' : B s s'' = 1 := by simp [s'', inv_mul_cancel₀ hBss''0]
+    have hk_even : Even k := even_finrank_of_alt_nondegenerate W₀.1.2
+      (B.comp W₀.1.1.subtype W₀.1.1.subtype) (fun x => hAlt x.1)
+      ⟨fun x hx => Subtype.ext (hW0_nd x.1 x.2 fun y hy => hx ⟨y, hy⟩),
+       fun x hx => Subtype.ext (hW0_nd x.1 x.2 fun y hy => (hSym y x.1).1 (hx ⟨y, hy⟩))⟩
+    obtain ⟨mK, hmK⟩ := hk_even
+    let eW0 : W₀.1.1 ≃ₗ[K] (Fin (2 * mK) → K) := (Module.finBasis K W₀.1.1).equivFun.trans
+      (LinearEquiv.funCongrLeft K K (finCongr (by rw [W₀.1.2]; omega)))
+    let eW : W.1.1 ≃ₗ[K] (Fin (2 * mK) → K) := (Module.finBasis K W.1.1).equivFun.trans
+      (LinearEquiv.funCongrLeft K K (finCongr (by rw [W.1.2]; omega)))
+    let B0 := B.comp (W₀.1.1.subtype.comp eW0.symm.toLinearMap) (W₀.1.1.subtype.comp eW0.symm.toLinearMap)
+    let BW := B.comp (W.1.1.subtype.comp eW.symm.toLinearMap) (W.1.1.subtype.comp eW.symm.toLinearMap)
+    have hB0_nd : B0.Nondegenerate :=
+      ⟨fun x hx => eW0.symm.injective (Subtype.ext (by simpa using hW0_nd _ (eW0.symm x).2 fun y hy => by simpa [B0] using hx (eW0 ⟨y, hy⟩))),
+       fun x hx => eW0.symm.injective (Subtype.ext (by simpa using hW0_nd _ (eW0.symm x).2 fun y hy => (hSym _ _).1 (by simpa [B0] using hx (eW0 ⟨y, hy⟩))))⟩
+    have hBW_nd : BW.Nondegenerate :=
+      ⟨fun x hx => eW.symm.injective (Subtype.ext (by simpa using hW_nd' _ (eW.symm x).2 fun y hy => by simpa [BW] using hx (eW ⟨y, hy⟩))),
+       fun x hx => eW.symm.injective (Subtype.ext (by simpa using hW_nd' _ (eW.symm x).2 fun y hy => (hSym _ _).1 (by simpa [BW] using hx (eW ⟨y, hy⟩))))⟩
+    obtain ⟨iso0, hiso0⟩ := exists_symp_basis (K := K) mK B0 (fun x => hAlt (eW0.symm x).1) hB0_nd
+    obtain ⟨isoW, hisoW⟩ := exists_symp_basis (K := K) mK BW (fun x => hAlt (eW.symm x).1) hBW_nd
+    let φW : W₀.1.1 ≃ₗ[K] W.1.1 := eW0.trans (iso0.trans (isoW.symm.trans eW.symm))
+    have hφW_B : ∀ x y : W₀.1.1, B (φW x).1 (φW y).1 = B x.1 y.1 := fun x y => by
+      have h1 := hisoW (isoW.symm (iso0 (eW0 x))) (isoW.symm (iso0 (eW0 y)))
+      have h2' := hiso0 (eW0 x) (eW0 y)
+      simp only [LinearEquiv.apply_symm_apply] at h1
+      simpa [φW, B0, BW] using h1.symm.trans h2'
+    let H₂' : Submodule K V := K ∙ s ⊔ K ∙ s''
+    have hdisj_HW : Disjoint H₂ W₀.1.1 := hcompl_HV.disjoint.mono_right hW0_le_V₀
+    have hdisj_H'W : Disjoint H₂' W.1.1 := by
+      rw [Submodule.disjoint_def]; intro z hzH hzW
+      obtain ⟨x, hx, y, hy, rfl⟩ := Submodule.mem_sup.1 hzH
+      obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 hx
+      obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.1 hy
+      have h1 : b = 0 := by have := hWs _ hzW; simp [hAlt s, hBss', hBss''] at this; exact this
+      have h2' : a = 0 := by
+        have := (hSym _ _).1 (hs''P _ hzW); have hss : B s'' s = -1 := by rw [← LinearMap.BilinForm.IsAlt.neg_eq hAlt s s'', hBss'']
+        simp [hAlt s'', hss] at this; exact this
+      simp [h1, h2']
+    let eH₂' : (K × K) ≃ₗ[K] H₂' :=
+      LinearEquiv.ofBijective
+        { toFun := fun p => ⟨p.1 • s + p.2 • s'', Submodule.add_mem _
+            (Submodule.mem_sup_left (Submodule.mem_span_singleton.2 ⟨p.1, rfl⟩))
+            (Submodule.mem_sup_right (Submodule.mem_span_singleton.2 ⟨p.2, rfl⟩))⟩
+          map_add' := fun a b => Subtype.ext (by simp [add_smul]; abel)
+          map_smul' := fun r a => Subtype.ext (by simp [smul_add, smul_smul]) }
+        ⟨fun a b hab => by
+          have h0 := congrArg Subtype.val hab
+          have h2' : (a.1 - b.1) • s + (a.2 - b.2) • s'' = 0 := by
+            have h := sub_eq_zero.2 h0
+            change (a.1 • s + a.2 • s'') - (b.1 • s + b.2 • s'') = 0 at h
+            rw [sub_smul, sub_smul, ← h]
+            abel
+          have hB1 := congrArg (B s) h2'; simp [hAlt s, hBss''] at hB1
+          have hB2 := congrArg (B s'') h2'; have hss : B s'' s = -1 := by rw [← LinearMap.BilinForm.IsAlt.neg_eq hAlt s s'', hBss'']
+          simp [hAlt s'', hss] at hB2
+          exact Prod.ext (sub_eq_zero.1 hB2).symm (sub_eq_zero.1 hB1),
+         fun z => by
+          obtain ⟨x, hx, y, hy, hEq⟩ := Submodule.mem_sup.1 z.2
+          obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 hx
+          obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.1 hy
+          exact ⟨(a, b), Subtype.ext hEq⟩⟩
+    let mkSumEquiv : ∀ (A C : Submodule K V), Disjoint A C → (A × C) ≃ₗ[K] (A ⊔ C : Submodule K V) :=
+      fun A C hD => LinearEquiv.ofBijective
+        { toFun := fun p => ⟨p.1.1 + p.2.1, Submodule.add_mem_sup p.1.2 p.2.2⟩
+          map_add' := fun a b => Subtype.ext (by simp; abel)
+          map_smul' := fun r a => Subtype.ext (by simp [smul_add]) }
+        ⟨fun a b hab => by
+          have h0 : a.1.1 - b.1.1 = b.2.1 - a.2.1 := by
+            rw [sub_eq_sub_iff_add_eq_add]
+            have h := congrArg Subtype.val hab
+            simpa [add_comm, add_left_comm, add_assoc] using h
+          have hA0 : a.1.1 - b.1.1 = 0 := (Submodule.disjoint_def.1 hD) _ (A.sub_mem a.1.2 b.1.2)
+            (h0 ▸ C.sub_mem b.2.2 a.2.2)
+          exact Prod.ext (Subtype.ext (sub_eq_zero.1 hA0)) (Subtype.ext (sub_eq_zero.1 (h0.symm.trans hA0)).symm),
+         fun z => by obtain ⟨a, ha, c, hc, hEq⟩ := Submodule.mem_sup.1 z.2; exact ⟨(⟨a, ha⟩, ⟨c, hc⟩), Subtype.ext hEq⟩⟩
+    have mkSumEquiv_apply : ∀ (A C : Submodule K V) (hD : Disjoint A C) (a : A) (c : C),
+        (mkSumEquiv A C hD (a, c)).1 = a.1 + c.1 := fun A C hD a c => rfl
+    have eH₂'_apply : ∀ a b : K, (eH₂' (a, b) : H₂').1 = a • s + b • s'' := fun a b => rfl
+    let φFull : (H₂ ⊔ W₀.1.1 : Submodule K V) ≃ₗ[K] (H₂' ⊔ W.1.1 : Submodule K V) :=
+      (mkSumEquiv H₂ W₀.1.1 hdisj_HW).symm.trans (((eH₂.symm.trans eH₂').prodCongr φW).trans (mkSumEquiv H₂' W.1.1 hdisj_H'W))
+    have hL : ∀ a b (w : W₀.1.1), (φFull (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (a, b), w))).1 =
+        a • s + b • s'' + (φW w).1 := fun a b w => by
+      simp only [φFull, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
+        LinearEquiv.prodCongr_apply, Prod.map_apply]
+      rw [mkSumEquiv_apply (hD := hdisj_H'W), eH₂'_apply]
+    have hR : ∀ a b (w : W₀.1.1), (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (a, b), w)).1 =
+        a • s + b • s' + w.1 := fun a b w => by
+      rw [mkSumEquiv_apply (hD := hdisj_HW), eH₂_apply]
+    have hφFull_B : ∀ x y : (H₂ ⊔ W₀.1.1 : Submodule K V), B (φFull x).1 (φFull y).1 = B x.1 y.1 := fun x y => by
+      obtain ⟨⟨h1, w1⟩, rfl⟩ := (mkSumEquiv H₂ W₀.1.1 hdisj_HW).surjective x
+      obtain ⟨⟨h2', w2⟩, rfl⟩ := (mkSumEquiv H₂ W₀.1.1 hdisj_HW).surjective y
+      obtain ⟨⟨a1, b1⟩, rfl⟩ := eH₂.surjective h1; obtain ⟨⟨a2, b2⟩, rfl⟩ := eH₂.surjective h2'
+      rw [hL, hL, hR, hR]
+      have hs's : B s' s = -1 := by rw [← LinearMap.BilinForm.IsAlt.neg_eq hAlt s s', hBss']
+      have hs''s : B s'' s = -1 := by rw [← LinearMap.BilinForm.IsAlt.neg_eq hAlt s s'', hBss'']
+      simp only [map_add, LinearMap.add_apply, LinearMap.BilinForm.smul_left, LinearMap.BilinForm.smul_right,
+        hAlt s, hAlt s', hAlt s'', hBss', hBss'', hs's, hs''s,
+        (hSym _ s).1 (hW0_s _ w1.2), (hSym _ s').1 (hW0_s' _ w1.2),
+        (hSym _ s).1 (hW0_s _ w2.2), (hSym _ s').1 (hW0_s' _ w2.2),
+        hW0_s w1.1 w1.2, hW0_s w2.1 w2.2, hW0_s' w1.1 w1.2, hW0_s' w2.1 w2.2,
+        hWs (φW w1).1 (φW w1).2, hWs (φW w2).1 (φW w2).2,
+        (hSym s _).1 (hWs (φW w1).1 (φW w1).2), (hSym s _).1 (hWs (φW w2).1 (φW w2).2),
+        hs''P (φW w1).1 (φW w1).2, hs''P (φW w2).1 (φW w2).2,
+        (hSym _ s'').1 (hs''P (φW w1).1 (φW w1).2), (hSym _ s'').1 (hs''P (φW w2).1 (φW w2).2),
+        hφW_B w1 w2, mul_zero, zero_mul, add_zero, zero_add]
+    obtain ⟨g, hgB, hgeq⟩ := hLit.wittSymplectic K d B hAlt hNd (H₂ ⊔ W₀.1.1) (H₂' ⊔ W.1.1) φFull hφFull_B
+    have hgs : g s = s := by
+      have h1 := hgeq (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (1, 0), (0 : W₀.1.1)))
+      change g ((mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (1, 0), (0 : W₀.1.1))).1) =
+        (φFull (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (1, 0), (0 : W₀.1.1)))).1 at h1
+      have harg : (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (1, 0), (0 : W₀.1.1))).1 = s := by
+        rw [hR 1 0 0]; simp only [one_smul, zero_smul, add_zero, zero_add, Submodule.coe_zero]
+      have harg2 : (φFull (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (1, 0), (0 : W₀.1.1)))).1 = s := by
+        rw [hL 1 0 0]; simp only [one_smul, zero_smul, add_zero, zero_add, map_zero, Submodule.coe_zero]
+      rw [harg, harg2] at h1
+      exact h1
+    have hgW0 : ∀ u ∈ W₀.1.1, g u ∈ W.1.1 := fun u hu => by
+      have h1 := hgeq (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (0, 0), (⟨u, hu⟩ : W₀.1.1)))
+      change g ((mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (0, 0), (⟨u, hu⟩ : W₀.1.1))).1) =
+        (φFull (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (0, 0), (⟨u, hu⟩ : W₀.1.1)))).1 at h1
+      have harg : (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (0, 0), (⟨u, hu⟩ : W₀.1.1))).1 = u := by
+        rw [hR 0 0 ⟨u, hu⟩]; simp only [zero_smul, add_zero, zero_add]
+      have harg2 : (φFull (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (0, 0), (⟨u, hu⟩ : W₀.1.1)))).1 = (φW ⟨u, hu⟩).1 := by
+        rw [hL 0 0 ⟨u, hu⟩]; simp only [zero_smul, add_zero, zero_add]
+      rw [harg, harg2] at h1
+      rw [h1]
+      exact (φW ⟨u, hu⟩).2
+    refine ⟨mkH g hgB, ?_, Subtype.ext ?_⟩
+    · change projPerm _ s₀ = s₀
+      rw [show s₀ = Projectivization.mk K s hs0 from hs₀_eq, projPerm_mk]
+      · exact mk_congr _ _ hgs
+      · simpa [hgs] using hs0
+    · rw [show (actH (mkH g hgB) W₀.1).1 = gammaMapSubspace _ W₀.1.1 from subspaceActHom_apply h2 k _ W₀.1]
+      apply Submodule.eq_of_le_of_finrank_eq _ (by rw [finrank_gammaMapSubspace, W₀.1.2, W.1.2])
+      intro z hz; rw [mem_gammaMapSubspace] at hz
+      have h1 := hgW0 (g.symm z) hz; rwa [g.apply_symm_apply] at h1
+  · rintro ⟨π, hπs, hπW⟩ u hu
+    obtain ⟨g, ⟨τ, c, hc0, hadd, hsmul, hgB⟩, hproj⟩ := hH_le π.2
+    have hgGL : g ∈ GammaL K V := ⟨τ, hadd, hsmul⟩
+    have hπ_eq : π.1 = projHom K V ⟨g, hgGL⟩ := Equiv.ext fun P => by
+      induction P using Projectivization.ind with
+      | h v hv => obtain ⟨hne, hmk⟩ := hproj v hv; rw [hmk]; exact (projPerm_mk ⟨g, hgGL⟩ v hv hne).symm
+    have hmap : gammaMapSubspace ⟨g, hgGL⟩ W₀.1.1 = W.1.1 := by
+      have := congrArg Subtype.val hπW
+      change (subspaceActHom K V h2 k ⟨π.1, _⟩ W₀.1).1 = W.1.1 at this
+      rwa [subspaceActHom_apply_of_eq h2 k hπ_eq W₀.1] at this
+    have hgs : ∃ a : Kˣ, g s = a.1 • s := by
+      obtain ⟨hne, hmk⟩ := hproj s hs0
+      have h1 : Projectivization.mk K (g s) hne = Projectivization.mk K s hs0 := hs₀_eq ▸ (hmk.symm.trans (hs₀_eq ▸ hπs))
+      obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff K _ _ _ _).1 h1
+      exact ⟨a, ha.symm⟩
+    obtain ⟨a, ha⟩ := hgs
+    have hu0 : g⁻¹ u ∈ W₀.1.1 := by rwa [← hmap, mem_gammaMapSubspace] at hu
+    have h0 := hgB s (g⁻¹ u)
+    rw [ha, perm_apply_inv_self g, LinearMap.BilinForm.smul_left, (hSym _ s).1 (hW0_s _ hu0), map_zero, mul_zero] at h0
+    rw [hsrep, LinearMap.BilinForm.smul_left, (mul_eq_zero.1 h0).resolve_left a.ne_zero, mul_zero]
+
+set_option maxHeartbeats 750000 in
 /-- Complete partner-pair, incidence, and `≤ 5` Levi-generator theorem for `PSp ≤ H ≤ PΓSp` acting
 on a non-degenerate `k`-subspace orbit `Ω_sub ⊆ NondegAlt B k` (`24 ≤ d`, `4 * k + 10 ≤ d`). -/
 theorem nk_partner_and_gens_sp (hLit : Literature) (hPrimLit : PrimitiveLiterature)
@@ -183,6 +1154,10 @@ theorem nk_partner_and_gens_sp (hLit : Literature) (hPrimLit : PrimitiveLiteratu
   let K := GaloisField p e
   let V := Fin d → K
   haveI : Fintype K := Fintype.ofFinite K
+  have projPerm_mk' : ∀ (g : V ≃ₗ[K] V) (hgGL : g.toEquiv ∈ GammaL K V) (v : V) (hv : v ≠ 0),
+      projPerm (K := K) (V := V) ⟨g.toEquiv, hgGL⟩ (Projectivization.mk K v hv) =
+        Projectivization.mk K (g v) (g.map_ne_zero_iff.2 hv) := fun g hgGL v hv =>
+    projPerm_mk ⟨g.toEquiv, hgGL⟩ v hv (g.map_ne_zero_iff.2 hv)
   letI : Nontrivial V := ⟨⟨fun _ => 1, 0, fun h => one_ne_zero (congrFun h ⟨0, by omega⟩)⟩⟩
   let actH : H →* Perm (SubspaceK K V k) :=
     (subspaceActHom K V h2 k).comp (Subgroup.inclusion (hH_le.trans (PGammaSp_le_PGammaL B)))
@@ -1060,825 +2035,22 @@ theorem nk_partner_and_gens_sp (hLit : Literature) (hPrimLit : PrimitiveLiteratu
         (M_cl.inv_mem (Subgroup.subset_closure (Or.inl (htrans_A c_tr)))))
         (Subgroup.subset_closure (Or.inr ⟨lam, m₀, hm₀B, rfl⟩))
     refine genOverLE_of_le_closure_union hL_le_K2 hK2_cl ?_
-    -- Layer 3 (`+2` for simple `PSp(V₀)` + `+1` for cyclic torus `lam ↦ mkLevi lam 1`): `GenOverLE A_sub L_sub 3`!
-    let eV₀ : V₀ ≃ₗ[K] (Fin (d - 2) → K) :=
-      (Module.finBasis K V₀).equivFun.trans (LinearEquiv.funCongrLeft K K (finCongr hV₀_dim.symm))
-    let BV₀ : LinearMap.BilinForm K (Fin (d - 2) → K) :=
-      B.comp (V₀.subtype.comp eV₀.symm.toLinearMap) (V₀.subtype.comp eV₀.symm.toLinearMap)
-    have hBV₀_alt : BV₀.IsAlt := fun x => hAlt (eV₀.symm x).1
-    have hBV₀_nd : BV₀.Nondegenerate :=
-      ⟨fun x hx => eV₀.symm.injective (Subtype.ext (by simpa using hV₀_nd _ (eV₀.symm x).2 fun z hz => by simpa [BV₀] using hx (eV₀ ⟨z, hz⟩))),
-       fun x hx => eV₀.symm.injective (Subtype.ext (by simpa using hV₀_nd _ (eV₀.symm x).2 fun z hz => (hSym _ _).1 (by simpa [BV₀] using hx (eV₀ ⟨z, hz⟩))))⟩
-    haveI : Nontrivial (Fin (d - 2) → K) := ⟨⟨fun _ => 1, 0, fun h => one_ne_zero (congrFun h ⟨0, by omega⟩)⟩⟩
-    -- Project `L_sub` onto `PSp K (Fin (d - 2) → K) BV₀` via the `V₀`-component!
-    let gOf (π : L_sub) : (Fin (d - 2) → K) ≃ₗ[K] (Fin (d - 2) → K) :=
-      eV₀.symm.trans ((Classical.choose (Classical.choose_spec π.2)).trans eV₀)
-    have gOf_apply : ∀ (π : L_sub) (v : Fin (d - 2) → K),
-        gOf π v = eV₀ ((Classical.choose (Classical.choose_spec π.2)) (eV₀.symm v)) := fun π v => by
-      simp only [gOf, LinearEquiv.trans_apply]
-    have gOf_sp : ∀ (π : L_sub), (gOf π).toEquiv ∈ Sp K (Fin (d - 2) → K) BV₀ := fun π => by
-      let m₀ := Classical.choose (Classical.choose_spec π.2)
-      let hm₀ := Classical.choose (Classical.choose_spec (Classical.choose_spec π.2))
-      exact ⟨gOf π, fun x y => by
-        have := hm₀ (eV₀.symm x) (eV₀.symm y)
-        simpa [BV₀, gOf, m₀, LinearEquiv.trans_apply] using this, rfl⟩
-    have gOf_GL : ∀ (π : L_sub), (gOf π).toEquiv ∈ GammaL K (Fin (d - 2) → K) := fun π =>
-      GLV_le_GammaL K _ (Sp_le_GLV K _ BV₀ (gOf_sp π))
-    let GOf (π : L_sub) : GammaL K (Fin (d - 2) → K) := ⟨(gOf π).toEquiv, gOf_GL π⟩
-    let projV₀_val (π : L_sub) : PSp K (Fin (d - 2) → K) BV₀ :=
-      ⟨projHom K (Fin (d - 2) → K) (GOf π),
-        ⟨(gOf π).toEquiv, gOf_sp π, fun v hv =>
-          ⟨GammaL_apply_ne_zero (GOf π) hv,
-           projPerm_mk (GOf π) v hv (GammaL_apply_ne_zero (GOf π) hv)⟩⟩⟩
-    have hprojV₀_val_perm : ∀ (π : L_sub), (projV₀_val π).1 = projPerm (GOf π) := fun π => rfl
-    have hprojV₀_eq : ∀ (π : L_sub) (lam : Kˣ) (m₀ : V₀ ≃ₗ[K] V₀) (hm₀ : ∀ x y : V₀, B (m₀ x).1 (m₀ y).1 = B x.1 y.1),
-        π.1 = mkH (mkLevi lam m₀) (hmkLevi_B lam m₀ hm₀) →
-        ∀ v (hv : v ≠ 0), (projV₀_val π).1 (Projectivization.mk K v hv) =
-          Projectivization.mk K (eV₀ (m₀ (eV₀.symm v)))
-            (by
-              intro h0
-              apply hv
-              have h1 : eV₀.symm (eV₀ (m₀ (eV₀.symm v))) = eV₀.symm 0 := congrArg eV₀.symm h0
-              simp only [LinearEquiv.symm_apply_apply, map_zero] at h1
-              have h2 : m₀.symm (m₀ (eV₀.symm v)) = m₀.symm 0 := congrArg m₀.symm h1
-              simp only [LinearEquiv.symm_apply_apply, map_zero] at h2
-              have h3 : eV₀ (eV₀.symm v) = eV₀ 0 := congrArg eV₀ h2
-              simpa only [LinearEquiv.apply_symm_apply, map_zero] using h3) := by
-      intro π lam m₀ hm₀ hπ v hv
-      set lam' := Classical.choose π.2
-      set m₀' := Classical.choose (Classical.choose_spec π.2)
-      set hm₀' := Classical.choose (Classical.choose_spec (Classical.choose_spec π.2))
-      have hπ' : π.1 = mkH (mkLevi lam' m₀') (hmkLevi_B lam' m₀' hm₀') :=
-        Classical.choose_spec (Classical.choose_spec (Classical.choose_spec π.2))
-      have hsame : projHom K V ⟨(mkLevi lam m₀).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam m₀, rfl⟩⟩ =
-          projHom K V ⟨(mkLevi lam' m₀').toEquiv, GLV_le_GammaL K V ⟨mkLevi lam' m₀', rfl⟩⟩ :=
-        (congrArg Subtype.val (hπ.symm.trans hπ'))
-      have hk : ⟨(mkLevi lam m₀).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam m₀, rfl⟩⟩⁻¹ *
-          ⟨(mkLevi lam' m₀').toEquiv, GLV_le_GammaL K V ⟨mkLevi lam' m₀', rfl⟩⟩ ∈ (projHom K V).ker := by
-        rw [MonoidHom.mem_ker, map_mul, map_inv, hsame, inv_mul_cancel]
-      rw [gammaL_ker_projHom_eq_scalars h2] at hk
-      obtain ⟨t, ht⟩ := hk
-      have hLv : ∀ x, mkLevi lam' m₀' x = t.1 • mkLevi lam m₀ x := fun x => by
-        have h1 : ⟨(mkLevi lam' m₀').toEquiv, GLV_le_GammaL K V ⟨mkLevi lam' m₀', rfl⟩⟩ =
-            ⟨(mkLevi lam m₀).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam m₀, rfl⟩⟩ * scalarHom K V t := by rw [ht]; group
-        have h2' := Equiv.congr_fun (congrArg Subtype.val h1) x
-        change mkLevi lam' m₀' x = mkLevi lam m₀ (t.1 • x) at h2'; rw [h2', (mkLevi lam m₀).map_smul]
-      have hm_eq : m₀' (eV₀.symm v) = t.1 • m₀ (eV₀.symm v) := by
-        apply Subtype.ext
-        have h1 := hLv (eHV (eH₂ (0, 0), eV₀.symm v))
-        rw [mkLevi_apply, mkLevi_apply] at h1
-        simpa [smul_add, smul_smul, smul_zero, zero_smul, add_zero, zero_add] using h1
-      rw [hprojV₀_val_perm, projPerm_mk (hv' := GammaL_apply_ne_zero (GOf π) hv)]
-      have hGOf_apply : (GOf π : Perm (Fin (d - 2) → K)) v = eV₀ (m₀' (eV₀.symm v)) := by
-        simpa [GOf, m₀'] using gOf_apply π v
-      refine (Projectivization.mk_eq_mk_iff K _ _ _ _).2 ⟨t, ?_⟩
-      rw [hGOf_apply, hm_eq, map_smul, Units.smul_def]
-    let φ_psp : L_sub →* PSp K (Fin (d - 2) → K) BV₀ :=
-      { toFun := projV₀_val
-        map_one' := Subtype.ext (Equiv.ext fun P => by
-          induction P using Projectivization.ind with
-          | h v hv =>
-            have hone1 : (↑(1 : L_sub) : H) = mkH (mkLevi 1 (LinearEquiv.refl K V₀)) (hmkLevi_B 1 (LinearEquiv.refl K V₀) fun _ _ => rfl) := by
-              apply Subtype.ext
-              apply Equiv.ext
-              intro Q
-              change Q = projPerm (K := K) (V := V) ⟨(mkLevi 1 (LinearEquiv.refl K V₀)).toEquiv, GLV_le_GammaL K V ⟨mkLevi 1 (LinearEquiv.refl K V₀), rfl⟩⟩ Q
-              simp only [mkLevi_one]
-              induction Q using Projectivization.ind with
-              | h u hu =>
-                rw [projPerm_mk']
-                exact mk_congr _ _ rfl
-            rw [hprojV₀_eq 1 1 (LinearEquiv.refl K V₀) (fun _ _ => rfl) hone1 v hv]
-            change Projectivization.mk K (eV₀ ((LinearEquiv.refl K V₀) (eV₀.symm v))) _ = Projectivization.mk K v hv
-            simp only [LinearEquiv.refl_apply, LinearEquiv.apply_symm_apply])
-        map_mul' := fun π₁ π₂ => Subtype.ext (Equiv.ext fun P => by
-          obtain ⟨lam₁, m₁, hm₁, hπ₁⟩ := π₁.2; obtain ⟨lam₂, m₂, hm₂, hπ₂⟩ := π₂.2
-          have hπ₁₂ : (π₁ * π₂).1 = mkH (mkLevi (lam₁ * lam₂) (m₂.trans m₁)) (hmkLevi_B (lam₁ * lam₂) (m₂.trans m₁) (fun x y => by
-            simpa only [LinearEquiv.trans_apply] using (hm₁ (m₂ x) (m₂ y)).trans (hm₂ x y))) := by
-            rw [Subgroup.coe_mul, hπ₁, hπ₂]; apply Subtype.ext; apply Equiv.ext; intro Q
-            have hcomp : mkLevi (lam₁ * lam₂) (m₂.trans m₁) = (mkLevi lam₂ m₂).trans (mkLevi lam₁ m₁) :=
-              mkLevi_comp lam₁ lam₂ m₁ m₂
-            induction Q using Projectivization.ind with
-            | h u hu =>
-              change projPerm (K := K) (V := V) ⟨(mkLevi lam₁ m₁).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam₁ m₁, rfl⟩⟩
-                (projPerm (K := K) (V := V) ⟨(mkLevi lam₂ m₂).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam₂ m₂, rfl⟩⟩ (Projectivization.mk K u hu)) =
-                projPerm (K := K) (V := V) ⟨(mkLevi (lam₁ * lam₂) (m₂.trans m₁)).toEquiv, GLV_le_GammaL K V ⟨mkLevi (lam₁ * lam₂) (m₂.trans m₁), rfl⟩⟩ (Projectivization.mk K u hu)
-              rw [projPerm_mk', projPerm_mk', projPerm_mk']
-              exact mk_congr _ _ (LinearEquiv.congr_fun hcomp u).symm
-          induction P using Projectivization.ind with
-          | h v hv =>
-            rw [hprojV₀_eq (π₁ * π₂) (lam₁ * lam₂) (m₂.trans m₁)
-              (fun x y => by simpa only [LinearEquiv.trans_apply] using (hm₁ (m₂ x) (m₂ y)).trans (hm₂ x y))
-              hπ₁₂ v hv]
-            simp only [Subgroup.coe_mul, Perm.mul_apply]
-            rw [hprojV₀_eq π₂ lam₂ m₂ hm₂ hπ₂ v hv]
-            rw [hprojV₀_eq π₁ lam₁ m₁ hm₁ hπ₁ _ _]
-            simp) }
-    have hφ_surj : Function.Surjective φ_psp := fun ⟨π₀, g₀, hg₀Sp, hproj₀⟩ => by
-      obtain ⟨L₀, hL₀B, hL₀eq⟩ := hg₀Sp
-      let m₀ : V₀ ≃ₗ[K] V₀ := eV₀.trans (L₀.trans eV₀.symm)
-      have hm₀B : ∀ x y : V₀, B (m₀ x).1 (m₀ y).1 = B x.1 y.1 := fun x y => by
-        have h1 : B (eV₀.symm (L₀ (eV₀ x))).1 (eV₀.symm (L₀ (eV₀ y))).1 =
-            B (eV₀.symm (eV₀ x)).1 (eV₀.symm (eV₀ y)).1 := by
-          simpa [BV₀, LinearEquiv.trans_apply] using hL₀B (eV₀ x) (eV₀ y)
-        rw [show m₀ x = eV₀.symm (L₀ (eV₀ x)) from rfl, show m₀ y = eV₀.symm (L₀ (eV₀ y)) from rfl]
-        rw [h1]
-        simp only [LinearEquiv.symm_apply_apply]
-      refine ⟨⟨mkH (mkLevi 1 m₀) (hmkLevi_B 1 m₀ hm₀B), ⟨1, m₀, hm₀B, rfl⟩⟩, Subtype.ext (Equiv.ext fun P => ?_)⟩
-      induction P using Projectivization.ind with
-      | h v hv =>
-        change (projV₀_val ⟨mkH (mkLevi 1 m₀) (hmkLevi_B 1 m₀ hm₀B), ⟨1, m₀, hm₀B, rfl⟩⟩).1 (Projectivization.mk K v hv) =
-          π₀ (Projectivization.mk K v hv)
-        rw [hprojV₀_eq ⟨mkH (mkLevi 1 m₀) (hmkLevi_B 1 m₀ hm₀B), ⟨1, m₀, hm₀B, rfl⟩⟩ 1 m₀ hm₀B (by rfl) v hv]
-        obtain ⟨hne, hmk⟩ := hproj₀ v hv
-        rw [hmk]; congr 1
-        have hgv : g₀ v = L₀ v := (congrArg (fun p : Perm _ => p v) hL₀eq).symm
-        simpa [m₀, hgv] using rfl
-    have hPSp_simple : IsSimpleGroup (PSp K (Fin (d - 2) → K) BV₀) := by
-      have hd2_even : Even (d - 2) := by obtain ⟨t, ht⟩ := hEven; exact ⟨t - 1, by omega⟩
-      exact PSp_isSimpleGroup (K := K) (d := d - 2) (B := BV₀) (by omega) hBV₀_alt hBV₀_nd
-    refine genOverLE_of_hom_simple hPrimLit hPSp_simple φ_psp hφ_surj ?_
-    -- Kernel of `φ_psp` is contained in the cyclic torus `{mkH (mkLevi lam 1) | lam ∈ Kˣ}` (`+1` generator)!
-    have hreflB : ∀ x y : V₀, B ((LinearEquiv.refl K V₀) x).1 ((LinearEquiv.refl K V₀) y).1 = B x.1 y.1 :=
-      fun _ _ => rfl
-    have hmkLevi_refl : ∀ (lam : Kˣ), ∀ x y : V,
-        B (mkLevi lam (LinearEquiv.refl K V₀) x) (mkLevi lam (LinearEquiv.refl K V₀) y) = B x y :=
-      fun lam => hmkLevi_B lam (LinearEquiv.refl K V₀) hreflB
-    let f : Kˣ → H := fun lam => (mkH (mkLevi lam (LinearEquiv.refl K V₀)) (hmkLevi_refl lam) : H)
-    let torusHom : Kˣ →* H :=
-      { toFun := f
-        map_one' := by
-          have happ : ∀ x : V, mkLevi (1 : Kˣ) (LinearEquiv.refl K V₀) x = x := by
-            intro x
-            obtain ⟨⟨⟨a, b⟩, v⟩, rfl⟩ := (eH₂.prodCongr (LinearEquiv.refl K V₀) |>.trans eHV).surjective x
-            simp only [LinearEquiv.trans_apply, LinearEquiv.prodCongr_apply, Prod.map_apply]
-            rw [mkLevi_apply, eHV_eH₂_apply]
-            simp
-          have hgB : ∀ x y : V,
-              B (mkLevi 1 (LinearEquiv.refl K V₀) x) (mkLevi 1 (LinearEquiv.refl K V₀) y) = B x y :=
-            fun x y => by rw [happ x, happ y]
-          show (mkH (mkLevi 1 (LinearEquiv.refl K V₀)) hgB : H) = 1
-          apply Subtype.ext
-          apply Equiv.ext
-          intro P
-          induction P using Projectivization.ind with
-          | h u hu =>
-            rw [mkH_coe (gL := mkLevi 1 (LinearEquiv.refl K V₀)) (hgB := hgB), projPerm_mk']
-            simp only [mkLevi_one]
-            exact mk_congr _ _ rfl
-        map_mul' := fun lam₁ lam₂ => Subtype.ext (Equiv.ext fun P => by
-          have hcomp : mkLevi (lam₁ * lam₂) (LinearEquiv.refl K V₀) =
-              (mkLevi lam₂ (LinearEquiv.refl K V₀)).trans (mkLevi lam₁ (LinearEquiv.refl K V₀)) :=
-            mkLevi_comp lam₁ lam₂ (LinearEquiv.refl K V₀) (LinearEquiv.refl K V₀)
-          induction P using Projectivization.ind with
-          | h u hu =>
-            change projPerm (K := K) (V := V) ⟨(mkLevi (lam₁ * lam₂) (LinearEquiv.refl K V₀)).toEquiv, GLV_le_GammaL K V ⟨mkLevi (lam₁ * lam₂) (LinearEquiv.refl K V₀), rfl⟩⟩ (Projectivization.mk K u hu) =
-              projPerm (K := K) (V := V) ⟨(mkLevi lam₁ (LinearEquiv.refl K V₀)).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam₁ (LinearEquiv.refl K V₀), rfl⟩⟩
-                (projPerm (K := K) (V := V) ⟨(mkLevi lam₂ (LinearEquiv.refl K V₀)).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam₂ (LinearEquiv.refl K V₀), rfl⟩⟩ (Projectivization.mk K u hu))
-            rw [projPerm_mk', projPerm_mk', projPerm_mk']
-            exact mk_congr _ _ (LinearEquiv.congr_fun hcomp u)) }
-    have hker_le_torus : φ_psp.ker.map L_sub.subtype ≤ torusHom.range := by
-      rintro _ ⟨⟨π, lam, m₀, hm₀, hπ⟩, hker_p, rfl⟩
-      have hm₀_sc : ∃ c : Kˣ, ∀ v : V₀, m₀ v = c.1 • v := by
-        let g₀ : (Fin (d - 2) → K) ≃ₗ[K] (Fin (d - 2) → K) := eV₀.symm.trans (m₀.trans eV₀)
-        have hg₀GL : g₀.toEquiv ∈ GammaL K (Fin (d - 2) → K) := GLV_le_GammaL K _ ⟨g₀, rfl⟩
-        have hproj1 : projHom K (Fin (d - 2) → K) ⟨g₀.toEquiv, hg₀GL⟩ = 1 := Equiv.ext fun P => by
-          induction P using Projectivization.ind with
-          | h v hv =>
-            have h1 := congrArg (fun q : PSp K (Fin (d - 2) → K) BV₀ => q.1 (Projectivization.mk K v hv)) hker_p
-            change (projV₀_val ⟨π, lam, m₀, hm₀, hπ⟩).1 (Projectivization.mk K v hv) =
-              (1 : PSp K (Fin (d - 2) → K) BV₀).1 (Projectivization.mk K v hv) at h1
-            rw [hprojV₀_eq ⟨π, lam, m₀, hm₀, hπ⟩ lam m₀ hm₀ hπ v hv] at h1
-            change Projectivization.mk K (g₀ v) (g₀.map_ne_zero_iff.2 hv) = Projectivization.mk K v hv
-            exact h1
-        have hk : ⟨g₀.toEquiv, hg₀GL⟩ ∈ (projHom K (Fin (d - 2) → K)).ker := hproj1
-        rw [gammaL_ker_projHom_eq_scalars (by rw [Module.finrank_fin_fun]; omega)] at hk
-        obtain ⟨c, hc⟩ := hk
-        refine ⟨c, fun v => eV₀.injective ?_⟩
-        have h1 := Equiv.congr_fun (congrArg Subtype.val hc.symm) (eV₀ v)
-        rw [scalarHom_apply c (eV₀ v)] at h1
-        simpa [g₀, Units.smul_def] using h1
-      obtain ⟨c, hc⟩ := hm₀_sc
-      have hc2 : c ^ 2 = 1 := Units.ext (by
-        have h1 := hm₀ ⟨u0, hW0_le_V₀ (bW0 ⟨0, hW0_pos⟩).2⟩ ⟨e0, he0_V₀⟩
-        rw [hc, hc] at h1
-        change B (c.1 • u0) (c.1 • e0) = B u0 e0 at h1
-        rw [LinearMap.BilinForm.smul_left, LinearMap.BilinForm.smul_right, hBu0e0, mul_one] at h1
-        change c.1 ^ 2 = 1; rw [sq]; exact h1)
-      have hc_inv : c⁻¹ = c := by rw [inv_eq_iff_mul_eq_one, ← sq, hc2]
-      have hc2' : c.1 ^ 2 = 1 := by
-        simpa using congrArg Units.val hc2
-      have hc2'' : c.1 * c.1 = 1 := by rw [← pow_two]; exact hc2'
-      have hcval : (c.1)⁻¹ = c.1 := by
-        rw [← Units.val_inv_eq_inv_val]
-        exact congrArg Units.val hc_inv
-      refine ⟨c⁻¹ * lam, Subtype.ext (Equiv.ext fun P => ?_)⟩
-      change (↑(torusHom (c⁻¹ * lam)) : Perm (ℙ K V)) P = (↑π : Perm (ℙ K V)) P
-      rw [hπ]
-      have hsc_eq : ∀ v : V, mkLevi (c⁻¹ * lam) (LinearEquiv.refl K V₀) v = c.1⁻¹ • mkLevi lam m₀ v := fun v => by
-        obtain ⟨⟨⟨a, b⟩, w⟩, rfl⟩ := (eH₂.prodCongr (LinearEquiv.refl K V₀) |>.trans eHV).surjective v
-        have h1 : mkLevi (c⁻¹ * lam) (LinearEquiv.refl K V₀) (eHV (eH₂ (a, b), w)) =
-            (c.1⁻¹ * lam.1 * a) • s + (c.1 * lam.1⁻¹ * b) • s' + w.1 := by
-          rw [mkLevi_apply]
-          simp only [Units.val_mul, Units.val_inv_eq_inv_val, mul_inv_rev, inv_inv, hcval, LinearEquiv.refl_apply, mul_assoc, mul_comm, mul_left_comm]
-        have h2' : mkLevi lam m₀ (eHV (eH₂ (a, b), w)) = (lam.1 * a) • s + (lam.1⁻¹ * b) • s' + c.1 • w.1 := by
-          rw [mkLevi_apply]
-          rw [show (m₀ w).1 = c.1 • w.1 from congrArg Subtype.val (hc w)]
-        change mkLevi (c⁻¹ * lam) (LinearEquiv.refl K V₀) (eHV (eH₂ (a, b), w)) =
-          c.1⁻¹ • mkLevi lam m₀ (eHV (eH₂ (a, b), w))
-        rw [h1, h2', smul_add, smul_add, smul_smul, smul_smul, smul_smul]
-        simp only [mul_assoc, mul_comm, mul_left_comm, smul_smul, inv_inv, hcval, hc2', hc2'',
-          inv_mul_cancel₀ c.ne_zero, one_smul, pow_two]
-        module <;> first | simpa [pow_two] using hc2'.symm | simp [inv_inv, hcval, hc2', hc2, Units.val_pow_eq_pow_val, pow_two, sub_self]
-      induction P using Projectivization.ind with
-      | h v hv =>
-        change projPerm (K := K) (V := V) ⟨(mkLevi (c⁻¹ * lam) (LinearEquiv.refl K V₀)).toEquiv, GLV_le_GammaL K V ⟨mkLevi (c⁻¹ * lam) (LinearEquiv.refl K V₀), rfl⟩⟩ (Projectivization.mk K v hv) =
-          projPerm (K := K) (V := V) ⟨(mkLevi lam m₀).toEquiv, GLV_le_GammaL K V ⟨mkLevi lam m₀, rfl⟩⟩ (Projectivization.mk K v hv)
-        rw [projPerm_mk', projPerm_mk']
-        exact (Projectivization.mk_eq_mk_iff K _ _ _ _).2 ⟨c⁻¹, by simpa [Units.smul_def, Units.val_inv_eq_inv_val] using (hsc_eq v).symm⟩
-    haveI : IsCyclic torusHom.range := isCyclic_of_surjective torusHom.rangeRestrict torusHom.rangeRestrict_surjective
-    haveI : IsCyclic (φ_psp.ker.map L_sub.subtype) := by
-      let emb : (φ_psp.ker.map L_sub.subtype) →* torusHom.range :=
-        { toFun := fun x => ⟨x.1, hker_le_torus x.2⟩, map_one' := rfl, map_mul' := fun _ _ => rfl }
-      have hemb_inj : Function.Injective emb := fun a b h =>
-        Subtype.ext (congrArg (fun x => x.1) h)
-      exact isCyclic_of_injective emb hemb_inj
-    obtain ⟨g0, hg0⟩ := IsCyclic.exists_generator (α := φ_psp.ker.map L_sub.subtype)
-    refine ⟨[g0.1], by simp, fun g hg => by rw [List.mem_singleton.1 hg]; exact g0.2, fun x hx => ?_⟩
-    obtain ⟨m, hm⟩ := hg0 ⟨x, hx⟩
-    have hxm : x = g0.1 ^ m := (congrArg Subtype.val hm).symm
-    rw [hxm]; exact Subgroup.zpow_mem _ (Subgroup.subset_closure (Or.inr (by simp))) m
+    exact nk_sp_levi_gen3 hPrimLit hd24 hEven B hAlt H hPSp h2 s s' H₂ V₀ hV₀_dim hV₀_nd hSym
+      ⟨u0, hW0_le_V₀ (bW0 ⟨0, hW0_pos⟩).2⟩ ⟨e0, he0_V₀⟩ hBu0e0 A_sub mkH
+      (fun _ _ => rfl) eH₂ eHV mkLevi mkLevi_apply eHV_eH₂_apply mkLevi_comp mkLevi_one hmkLevi_B
+      L_sub (fun _ => Iff.rfl)
   -- Step 3: Orbit/incidence characterization, point separation, and block separation!
-  have hinc_iff : ∀ W : {W : SubspaceK K V k // W ∈ Ω_sub},
-      (∀ u ∈ W.1.1, B s₀.rep u = 0) ↔ ∃ π : H, π.1 s₀ = s₀ ∧ actH π W₀.1 = W.1 := fun W => by
-    obtain ⟨cs, hcs⟩ := (Projectivization.mk_eq_mk_iff K _ _ _ _).1 (Projectivization.mk_rep s₀)
-    have hsrep : s₀.rep = cs.1 • s := hcs.symm
-    constructor
-    · intro hW_perp
-      have hWs : ∀ u ∈ W.1.1, B s u = 0 := fun u hu => by
-        have h1 := hW_perp u hu; rw [hsrep, LinearMap.BilinForm.smul_left] at h1
-        exact (mul_eq_zero.1 h1).resolve_left cs.ne_zero
-      -- `s ∈ W^⊥`, and `W` is nondegenerate so `W^⊥` is nondegenerate; find `s'' ∈ W^⊥` with `B s s'' = 1`!
-      obtain ⟨Cw', hWC', -, -, hndCw'⟩ := exists_nondeg_compl_bilin B hNd hSym W.1.1
-      have hsCw' : s ∈ {v : V | ∀ u ∈ W.1.1, B u v = 0} := fun u hu => (hSym s u).1 (hWs u hu)
-      let Wp : Submodule K V :=
-        { carrier := {v | ∀ u ∈ W.1.1, B u v = 0}
-          add_mem' := fun ha hb u hu => by change B u (_ + _) = 0; simp [ha u hu, hb u hu]
-          zero_mem' := fun _ _ => by simp
-          smul_mem' := fun r _ ha u hu => by change B u (r • _) = 0; simp [ha u hu] }
-      have hW_nd' := hΩ_sub W.2
-      have hWp_disj : Disjoint W.1.1 Wp := by
-        rw [Submodule.disjoint_def]; intro x hxW hxP; exact hW_nd' x hxW fun y hy => (hSym y x).1 (hxP y hy)
-      have hWp_sup : W.1.1 ⊔ Wp = ⊤ := by
-        have hdimWp : Module.finrank K V - Module.finrank K W.1.1 ≤ Module.finrank K Wp := by
-          let bW := Module.finBasis K W.1.1
-          let ev : V →ₗ[K] (Fin (Module.finrank K W.1.1) → K) :=
-            { toFun := fun v i => B (bW i).1 v, map_add' := fun _ _ => funext fun _ => by simp,
-              map_smul' := fun _ _ => funext fun _ => by simp }
-          have hker : LinearMap.ker ev ≤ Wp := fun v hv u hu => by
-            have hu_eq : u = ∑ i, (bW.repr ⟨u, hu⟩ i) • (bW i).1 := by
-              have h1 := congrArg W.1.1.subtype (bW.sum_repr ⟨u, hu⟩); rw [map_sum] at h1; simpa [map_smul] using h1.symm
-            have h0 : ∀ i, B (bW i).1 v = 0 := fun i => congrFun hv i
-            rw [hu_eq, map_sum]
-            simp only [LinearMap.sum_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, h0, mul_zero,
-              Finset.sum_const_zero]
-          have hrk := LinearMap.finrank_range_add_finrank_ker ev
-          have hrg : Module.finrank K (LinearMap.range ev) ≤ Module.finrank K W.1.1 := by
-            simpa only [Module.finrank_fin_fun] using Submodule.finrank_le (LinearMap.range ev)
-          have := Submodule.finrank_mono hker; omega
-        have h1 := Submodule.finrank_sup_add_finrank_inf_eq W.1.1 Wp
-        rw [hWp_disj.eq_bot, finrank_bot, add_zero] at h1
-        exact Submodule.eq_top_of_finrank_eq (le_antisymm (Submodule.finrank_le _) (by omega))
-      obtain ⟨s''0, hs''0W, hBss''0⟩ : ∃ y ∈ Wp, B s y ≠ 0 := by
-        by_contra hall; push Not at hall
-        exact hs0 (hNd.1 s fun z => by
-          obtain ⟨u, huW, y, hyP, rfl⟩ := Submodule.mem_sup.1 (show z ∈ W.1.1 ⊔ Wp by rw [hWp_sup]; trivial)
-          rw [map_add, hWs u huW, hall y hyP, add_zero])
-      let s'' : V := (B s s''0)⁻¹ • s''0
-      have hs''P : s'' ∈ Wp := Wp.smul_mem _ hs''0W
-      have hBss'' : B s s'' = 1 := by simp [s'', inv_mul_cancel₀ hBss''0]
-      -- Construct symplectic isometry `(H₂ ⊔ W₀) ≃ₗ (H₂' ⊔ W)` sending `s ↦ s`, `s' ↦ s''`, `W₀ ↦ W`!
-      -- Use Witt on `H₂` (`s ↦ s, s' ↦ s''`) first? No, do it in ONE step via `hLit.wittSymplectic`!
-      -- First extend any symplectic isometry `W₀ ≃ₗ W`? `hLit.wittSymplectic` needs an isometry `W₀ ≃ₗ W`!
-      -- We already have `π_W ∈ H` with `actH π_W W₀ = W` from `htransΩ W₀ W`! Or just build a symplectic basis!
-      -- Even better: `htransΩ W₀ W` gives `πW ∈ H` with `πW W₀ = W`, wait `πW` may be semilinear!
-      -- Use `stdSympEven` on `W₀` and `W` (via `symp_iso_std` on `Fin k → K`)!
-      have hk_even : Even k := even_finrank_of_alt_nondegenerate W₀.1.2
-        (B.comp W₀.1.1.subtype W₀.1.1.subtype) (fun x => hAlt x.1)
-        ⟨fun x hx => Subtype.ext (hW0_nd x.1 x.2 fun y hy => hx ⟨y, hy⟩),
-         fun x hx => Subtype.ext (hW0_nd x.1 x.2 fun y hy => (hSym y x.1).1 (hx ⟨y, hy⟩))⟩
-      obtain ⟨mK, hmK⟩ := hk_even
-      let eW0 : W₀.1.1 ≃ₗ[K] (Fin (2 * mK) → K) := (Module.finBasis K W₀.1.1).equivFun.trans
-        (LinearEquiv.funCongrLeft K K (finCongr (by rw [W₀.1.2]; omega)))
-      let eW : W.1.1 ≃ₗ[K] (Fin (2 * mK) → K) := (Module.finBasis K W.1.1).equivFun.trans
-        (LinearEquiv.funCongrLeft K K (finCongr (by rw [W.1.2]; omega)))
-      let B0 := B.comp (W₀.1.1.subtype.comp eW0.symm.toLinearMap) (W₀.1.1.subtype.comp eW0.symm.toLinearMap)
-      let BW := B.comp (W.1.1.subtype.comp eW.symm.toLinearMap) (W.1.1.subtype.comp eW.symm.toLinearMap)
-      have hB0_nd : B0.Nondegenerate :=
-        ⟨fun x hx => eW0.symm.injective (Subtype.ext (by simpa using hW0_nd _ (eW0.symm x).2 fun y hy => by simpa [B0] using hx (eW0 ⟨y, hy⟩))),
-         fun x hx => eW0.symm.injective (Subtype.ext (by simpa using hW0_nd _ (eW0.symm x).2 fun y hy => (hSym _ _).1 (by simpa [B0] using hx (eW0 ⟨y, hy⟩))))⟩
-      have hBW_nd : BW.Nondegenerate :=
-        ⟨fun x hx => eW.symm.injective (Subtype.ext (by simpa using hW_nd' _ (eW.symm x).2 fun y hy => by simpa [BW] using hx (eW ⟨y, hy⟩))),
-         fun x hx => eW.symm.injective (Subtype.ext (by simpa using hW_nd' _ (eW.symm x).2 fun y hy => (hSym _ _).1 (by simpa [BW] using hx (eW ⟨y, hy⟩))))⟩
-      obtain ⟨iso0, hiso0⟩ := exists_symp_basis (K := K) mK B0 (fun x => hAlt (eW0.symm x).1) hB0_nd
-      obtain ⟨isoW, hisoW⟩ := exists_symp_basis (K := K) mK BW (fun x => hAlt (eW.symm x).1) hBW_nd
-      let φW : W₀.1.1 ≃ₗ[K] W.1.1 := eW0.trans (iso0.trans (isoW.symm.trans eW.symm))
-      have hφW_B : ∀ x y : W₀.1.1, B (φW x).1 (φW y).1 = B x.1 y.1 := fun x y => by
-        have h1 := hisoW (isoW.symm (iso0 (eW0 x))) (isoW.symm (iso0 (eW0 y)))
-        have h2' := hiso0 (eW0 x) (eW0 y)
-        simp only [LinearEquiv.apply_symm_apply] at h1
-        simpa [φW, B0, BW] using h1.symm.trans h2'
-      let H₂' : Submodule K V := K ∙ s ⊔ K ∙ s''
-      have hdisj_HW : Disjoint H₂ W₀.1.1 := hcompl_HV.disjoint.mono_right hW0_le_V₀
-      have hdisj_H'W : Disjoint H₂' W.1.1 := by
-        rw [Submodule.disjoint_def]; intro z hzH hzW
-        obtain ⟨x, hx, y, hy, rfl⟩ := Submodule.mem_sup.1 hzH
-        obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 hx
-        obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.1 hy
-        have h1 : b = 0 := by have := hWs _ hzW; simp [hAlt s, hBss', hBss''] at this; exact this
-        have h2' : a = 0 := by
-          have := (hSym _ _).1 (hs''P _ hzW); have hss : B s'' s = -1 := by rw [← LinearMap.BilinForm.IsAlt.neg_eq hAlt s s'', hBss'']
-          simp [hAlt s'', hss] at this; exact this
-        simp [h1, h2']
-      let eH₂' : (K × K) ≃ₗ[K] H₂' :=
-        LinearEquiv.ofBijective
-          { toFun := fun p => ⟨p.1 • s + p.2 • s'', Submodule.add_mem _
-              (Submodule.mem_sup_left (Submodule.mem_span_singleton.2 ⟨p.1, rfl⟩))
-              (Submodule.mem_sup_right (Submodule.mem_span_singleton.2 ⟨p.2, rfl⟩))⟩
-            map_add' := fun a b => Subtype.ext (by simp [add_smul]; abel)
-            map_smul' := fun r a => Subtype.ext (by simp [smul_add, smul_smul]) }
-          ⟨fun a b hab => by
-            have h0 := congrArg Subtype.val hab
-            have h2' : (a.1 - b.1) • s + (a.2 - b.2) • s'' = 0 := by
-              have h := sub_eq_zero.2 h0
-              change (a.1 • s + a.2 • s'') - (b.1 • s + b.2 • s'') = 0 at h
-              rw [sub_smul, sub_smul, ← h]
-              abel
-            have hB1 := congrArg (B s) h2'; simp [hAlt s, hBss''] at hB1
-            have hB2 := congrArg (B s'') h2'; have hss : B s'' s = -1 := by rw [← LinearMap.BilinForm.IsAlt.neg_eq hAlt s s'', hBss'']
-            simp [hAlt s'', hss] at hB2
-            exact Prod.ext (sub_eq_zero.1 hB2).symm (sub_eq_zero.1 hB1),
-           fun z => by
-            obtain ⟨x, hx, y, hy, hEq⟩ := Submodule.mem_sup.1 z.2
-            obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 hx
-            obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.1 hy
-            exact ⟨(a, b), Subtype.ext hEq⟩⟩
-      -- Wait: `Submodule.prodEquivOfIsCompl` is for `IsCompl` (i.e., `= ⊤`), not general `H₂ ⊔ W₀`!
-      -- Use `LinearEquiv.ofBijective` directly on `(H₂ × W₀) → (H₂ ⊔ W₀)`!
-      let mkSumEquiv : ∀ (A C : Submodule K V), Disjoint A C → (A × C) ≃ₗ[K] (A ⊔ C : Submodule K V) :=
-        fun A C hD => LinearEquiv.ofBijective
-          { toFun := fun p => ⟨p.1.1 + p.2.1, Submodule.add_mem_sup p.1.2 p.2.2⟩
-            map_add' := fun a b => Subtype.ext (by simp; abel)
-            map_smul' := fun r a => Subtype.ext (by simp [smul_add]) }
-          ⟨fun a b hab => by
-            have h0 : a.1.1 - b.1.1 = b.2.1 - a.2.1 := by
-              rw [sub_eq_sub_iff_add_eq_add]
-              have h := congrArg Subtype.val hab
-              simpa [add_comm, add_left_comm, add_assoc] using h
-            have hA0 : a.1.1 - b.1.1 = 0 := (Submodule.disjoint_def.1 hD) _ (A.sub_mem a.1.2 b.1.2)
-              (h0 ▸ C.sub_mem b.2.2 a.2.2)
-            exact Prod.ext (Subtype.ext (sub_eq_zero.1 hA0)) (Subtype.ext (sub_eq_zero.1 (h0.symm.trans hA0)).symm),
-           fun z => by obtain ⟨a, ha, c, hc, hEq⟩ := Submodule.mem_sup.1 z.2; exact ⟨(⟨a, ha⟩, ⟨c, hc⟩), Subtype.ext hEq⟩⟩
-      have mkSumEquiv_apply : ∀ (A C : Submodule K V) (hD : Disjoint A C) (a : A) (c : C),
-          (mkSumEquiv A C hD (a, c)).1 = a.1 + c.1 := fun A C hD a c => rfl
-      have eH₂'_apply : ∀ a b : K, (eH₂' (a, b) : H₂').1 = a • s + b • s'' := fun a b => rfl
-      let φFull : (H₂ ⊔ W₀.1.1 : Submodule K V) ≃ₗ[K] (H₂' ⊔ W.1.1 : Submodule K V) :=
-        (mkSumEquiv H₂ W₀.1.1 hdisj_HW).symm.trans (((eH₂.symm.trans eH₂').prodCongr φW).trans (mkSumEquiv H₂' W.1.1 hdisj_H'W))
-      have hL : ∀ a b (w : W₀.1.1), (φFull (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (a, b), w))).1 =
-          a • s + b • s'' + (φW w).1 := fun a b w => by
-        simp only [φFull, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
-          LinearEquiv.prodCongr_apply, Prod.map_apply]
-        rw [mkSumEquiv_apply (hD := hdisj_H'W), eH₂'_apply]
-      have hR : ∀ a b (w : W₀.1.1), (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (a, b), w)).1 =
-          a • s + b • s' + w.1 := fun a b w => by
-        rw [mkSumEquiv_apply (hD := hdisj_HW), eH₂_apply]
-      have hφFull_B : ∀ x y : (H₂ ⊔ W₀.1.1 : Submodule K V), B (φFull x).1 (φFull y).1 = B x.1 y.1 := fun x y => by
-        obtain ⟨⟨h1, w1⟩, rfl⟩ := (mkSumEquiv H₂ W₀.1.1 hdisj_HW).surjective x
-        obtain ⟨⟨h2', w2⟩, rfl⟩ := (mkSumEquiv H₂ W₀.1.1 hdisj_HW).surjective y
-        obtain ⟨⟨a1, b1⟩, rfl⟩ := eH₂.surjective h1; obtain ⟨⟨a2, b2⟩, rfl⟩ := eH₂.surjective h2'
-        rw [hL, hL, hR, hR]
-        have hs's : B s' s = -1 := by rw [← LinearMap.BilinForm.IsAlt.neg_eq hAlt s s', hBss']
-        have hs''s : B s'' s = -1 := by rw [← LinearMap.BilinForm.IsAlt.neg_eq hAlt s s'', hBss'']
-        simp only [map_add, LinearMap.add_apply, LinearMap.BilinForm.smul_left, LinearMap.BilinForm.smul_right,
-          hAlt s, hAlt s', hAlt s'', hBss', hBss'', hs's, hs''s,
-          (hW0_le_V₀ w1.2).1, (hW0_le_V₀ w1.2).2, (hW0_le_V₀ w2.2).1, (hW0_le_V₀ w2.2).2,
-          hW0_s w1.1 w1.2, hW0_s w2.1 w2.2, hW0_s' w1.1 w1.2, hW0_s' w2.1 w2.2,
-          hWs (φW w1).1 (φW w1).2, hWs (φW w2).1 (φW w2).2,
-          (hSym s _).1 (hWs (φW w1).1 (φW w1).2), (hSym s _).1 (hWs (φW w2).1 (φW w2).2),
-          hs''P (φW w1).1 (φW w1).2, hs''P (φW w2).1 (φW w2).2,
-          (hSym _ s'').1 (hs''P (φW w1).1 (φW w1).2), (hSym _ s'').1 (hs''P (φW w2).1 (φW w2).2),
-          hφW_B w1 w2, mul_zero, zero_mul, add_zero, zero_add]
-      obtain ⟨g, hgB, hgeq⟩ := hLit.wittSymplectic K d B hAlt hNd (H₂ ⊔ W₀.1.1) (H₂' ⊔ W.1.1) φFull hφFull_B
-      have hgs : g s = s := by
-        have h1 := hgeq (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (1, 0), (0 : W₀.1.1)))
-        change g ((mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (1, 0), (0 : W₀.1.1))).1) =
-          (φFull (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (1, 0), (0 : W₀.1.1)))).1 at h1
-        have harg : (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (1, 0), (0 : W₀.1.1))).1 = s := by
-          rw [hR 1 0 0]; simp only [one_smul, zero_smul, add_zero, zero_add, Submodule.coe_zero]
-        have harg2 : (φFull (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (1, 0), (0 : W₀.1.1)))).1 = s := by
-          rw [hL 1 0 0]; simp only [one_smul, zero_smul, add_zero, zero_add, map_zero, Submodule.coe_zero]
-        rw [harg, harg2] at h1
-        exact h1
-      have hgW0 : ∀ u ∈ W₀.1.1, g u ∈ W.1.1 := fun u hu => by
-        have h1 := hgeq (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (0, 0), (⟨u, hu⟩ : W₀.1.1)))
-        change g ((mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (0, 0), (⟨u, hu⟩ : W₀.1.1))).1) =
-          (φFull (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (0, 0), (⟨u, hu⟩ : W₀.1.1)))).1 at h1
-        have harg : (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (0, 0), (⟨u, hu⟩ : W₀.1.1))).1 = u := by
-          rw [hR 0 0 ⟨u, hu⟩]; simp only [zero_smul, add_zero, zero_add]
-        have harg2 : (φFull (mkSumEquiv H₂ W₀.1.1 hdisj_HW (eH₂ (0, 0), (⟨u, hu⟩ : W₀.1.1)))).1 = (φW ⟨u, hu⟩).1 := by
-          rw [hL 0 0 ⟨u, hu⟩]; simp only [zero_smul, add_zero, zero_add]
-        rw [harg, harg2] at h1
-        rw [h1]
-        exact (φW ⟨u, hu⟩).2
-      refine ⟨mkH g hgB, ?_, Subtype.ext ?_⟩
-      · change projPerm _ s₀ = s₀
-        rw [show s₀ = Projectivization.mk K s hs0 from rfl, projPerm_mk]
-        · exact mk_congr _ _ hgs
-        · simpa [hgs] using hs0
-      · rw [show (actH (mkH g hgB) W₀.1).1 = gammaMapSubspace _ W₀.1.1 from subspaceActHom_apply h2 k _ W₀.1]
-        apply Submodule.eq_of_le_of_finrank_eq _ (by rw [finrank_gammaMapSubspace, W₀.1.2, W.1.2])
-        intro z hz; rw [mem_gammaMapSubspace] at hz
-        have h1 := hgW0 (g.symm z) hz; rwa [g.apply_symm_apply] at h1
-    · rintro ⟨π, hπs, hπW⟩ u hu
-      obtain ⟨g, ⟨τ, c, hc0, hadd, hsmul, hgB⟩, hproj⟩ := hH_le π.2
-      have hgGL : g ∈ GammaL K V := ⟨τ, hadd, hsmul⟩
-      have hπ_eq : π.1 = projHom K V ⟨g, hgGL⟩ := Equiv.ext fun P => by
-        induction P using Projectivization.ind with
-        | h v hv => obtain ⟨hne, hmk⟩ := hproj v hv; rw [hmk]; exact (projPerm_mk ⟨g, hgGL⟩ v hv hne).symm
-      have hmap : gammaMapSubspace ⟨g, hgGL⟩ W₀.1.1 = W.1.1 := by
-        have := congrArg Subtype.val hπW
-        change (subspaceActHom K V h2 k ⟨π.1, _⟩ W₀.1).1 = W.1.1 at this
-        rwa [subspaceActHom_apply_of_eq h2 k hπ_eq W₀.1] at this
-      have hgs : ∃ a : Kˣ, g s = a.1 • s := by
-        obtain ⟨hne, hmk⟩ := hproj s hs0
-        have h1 : Projectivization.mk K (g s) hne = Projectivization.mk K s hs0 := hmk.symm.trans hπs
-        obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff K _ _ _ _).1 h1
-        exact ⟨a, ha.symm⟩
-      obtain ⟨a, ha⟩ := hgs
-      have hu0 : g⁻¹ u ∈ W₀.1.1 := by rwa [← hmap, mem_gammaMapSubspace] at hu
-      have h0 := hgB s (g⁻¹ u)
-      rw [ha, perm_apply_inv_self g, LinearMap.BilinForm.smul_left, (hSym _ s).1 (hW0_s _ hu0), map_zero, mul_zero] at h0
-      rw [hsrep, LinearMap.BilinForm.smul_left, (mul_eq_zero.1 h0).resolve_left a.ne_zero, mul_zero]
+  have hinc_iff := nk_sp_inc_iff hLit hk2 B hAlt hNd H hPSp hH_le Ω_sub hΩ_sub h2 W₀ hW0_nd
+    s s' hs0 hBss' s₀ rfl H₂ V₀ hcompl_HV hW0_le_V₀ hW0_s hW0_s' eH₂ eH₂_apply
   -- Point separation: `P₁ ≠ P₂ ⇒ ∃ W ∈ Ω_sub, (P₁ ⊥ W) ≠ (P₂ ⊥ W)`!
   have hpt_sep : ∀ P₁ P₂ : ℙ K V,
       (∀ W : {W : SubspaceK K V k // W ∈ Ω_sub},
-        (∀ u ∈ W.1.1, B P₁.rep u = 0) ↔ (∀ u ∈ W.1.1, B P₂.rep u = 0)) → P₁ = P₂ := by
-    intro P₁ P₂ hEq; by_contra hne
-    -- First show `Ω_sub = NondegAlt B k` (since `PSp` acts transitively on `NondegAlt B k` by Witt)!
-    have hΩ_all : ∀ W : SubspaceK K V k, W ∈ NondegAlt B k → W ∈ Ω_sub := fun W hW => by
-      have hk_even : Even k := even_finrank_of_alt_nondegenerate W₀.1.2
-        (B.comp W₀.1.1.subtype W₀.1.1.subtype) (fun x => hAlt x.1)
-        ⟨fun x hx => Subtype.ext (hW0_nd x.1 x.2 fun y hy => hx ⟨y, hy⟩),
-         fun x hx => Subtype.ext (hW0_nd x.1 x.2 fun y hy => (hSym y x.1).1 (hx ⟨y, hy⟩))⟩
-      obtain ⟨mK, hmK⟩ := hk_even
-      let eW0 : W₀.1.1 ≃ₗ[K] (Fin (2 * mK) → K) := (Module.finBasis K W₀.1.1).equivFun.trans
-        (LinearEquiv.funCongrLeft K K (finCongr (by rw [W₀.1.2]; omega)))
-      let eW : W.1 ≃ₗ[K] (Fin (2 * mK) → K) := (Module.finBasis K W.1).equivFun.trans
-        (LinearEquiv.funCongrLeft K K (finCongr (by rw [W.2]; omega)))
-      let B0 := B.comp (W₀.1.1.subtype.comp eW0.symm.toLinearMap) (W₀.1.1.subtype.comp eW0.symm.toLinearMap)
-      let BW := B.comp (W.1.subtype.comp eW.symm.toLinearMap) (W.1.subtype.comp eW.symm.toLinearMap)
-      have hW0nd : ∀ u ∈ W₀.1.1, (∀ v ∈ W₀.1.1, B u v = 0) → u = 0 :=
-        fun u hu hv => hW0_nd u hu hv
-      have hWnd : ∀ u ∈ W.1, (∀ v ∈ W.1, B u v = 0) → u = 0 :=
-        fun u hu hv => hW u hu hv
-      have hB0_nd : B0.Nondegenerate :=
-        ⟨fun x hx => eW0.symm.injective (Subtype.ext (by simpa using hW0nd (eW0.symm x).1 (eW0.symm x).2 fun y hy => by simpa [B0] using hx (eW0 ⟨y, hy⟩))),
-         fun x hx => eW0.symm.injective (Subtype.ext (by simpa using hW0nd (eW0.symm x).1 (eW0.symm x).2 fun y hy => (hSym _ _).1 (by simpa [B0] using hx (eW0 ⟨y, hy⟩))))⟩
-      have hBW_nd : BW.Nondegenerate :=
-        ⟨fun x hx => eW.symm.injective (Subtype.ext (by simpa using hWnd (eW.symm x).1 (eW.symm x).2 fun y hy => by simpa [BW] using hx (eW ⟨y, hy⟩))),
-         fun x hx => eW.symm.injective (Subtype.ext (by simpa using hWnd (eW.symm x).1 (eW.symm x).2 fun y hy => (hSym _ _).1 (by simpa [BW] using hx (eW ⟨y, hy⟩))))⟩
-      obtain ⟨iso0, hiso0⟩ := exists_symp_basis (K := K) mK B0 (fun x => hAlt (eW0.symm x).1) hB0_nd
-      obtain ⟨isoW, hisoW⟩ := exists_symp_basis (K := K) mK BW (fun x => hAlt (eW.symm x).1) hBW_nd
-      let φW : W₀.1.1 ≃ₗ[K] W.1 := eW0.trans (iso0.trans (isoW.symm.trans eW.symm))
-      have hφW_B : ∀ x y : W₀.1.1, B (φW x).1 (φW y).1 = B x.1 y.1 := fun x y => by
-        have h1 := hisoW (isoW.symm (iso0 (eW0 x))) (isoW.symm (iso0 (eW0 y)))
-        have h2' := hiso0 (eW0 x) (eW0 y); simp only [LinearEquiv.apply_symm_apply] at h1
-        simpa [φW, B0, BW] using h1.symm.trans h2'
-      obtain ⟨g, hgB, hgeq⟩ := hLit.wittSymplectic K d B hAlt hNd W₀.1.1 W.1 φW hφW_B
-      have hact : actH (mkH g hgB) W₀.1 = W := Subtype.ext (by
-        rw [show (actH (mkH g hgB) W₀.1).1 = gammaMapSubspace _ W₀.1.1 from subspaceActHom_apply h2 k _ W₀.1]
-        apply Submodule.eq_of_le_of_finrank_eq _ (by rw [finrank_gammaMapSubspace, W₀.1.2, W.2])
-        intro z hz; rw [mem_gammaMapSubspace] at hz
-        have h1 := hgeq ⟨g.symm z, hz⟩; rw [g.apply_symm_apply] at h1; rw [h1]; exact (φW ⟨g.symm z, hz⟩).2)
-      exact hact ▸ (hinv (actH (mkH g hgB)) (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 (mkH g hgB).2)) W₀.1).1 W₀.2
-    -- Pick a nondegenerate `k`-subspace `W ≤ P₁.rep^⊥` NOT contained in `P₂.rep^⊥`!
-    let A12 : Submodule K V := K ∙ P₁.rep ⊔ K ∙ P₂.rep
-    obtain ⟨C12, hAC12, hdisj12, hC12_dim, hndC12⟩ := exists_nondeg_compl_bilin B hNd hSym A12
-    have hdimA12 : Module.finrank K A12 ≤ 2 := by
-      show Module.finrank K (K ∙ P₁.rep ⊔ K ∙ P₂.rep : Submodule K V) ≤ 2
-      have h1 := Submodule.finrank_add_le_finrank_add_finrank (K ∙ P₁.rep) (K ∙ P₂.rep)
-      have h2' : Module.finrank K (K ∙ P₁.rep) ≤ 1 := finrank_span_singleton P₁.rep_ne_zero |>.le
-      have h3 : Module.finrank K (K ∙ P₂.rep) ≤ 1 := finrank_span_singleton P₂.rep_ne_zero |>.le
-      omega
-    have hC12_ge : d - 4 ≤ Module.finrank K C12 := by
-      have h2m : 2 * Module.finrank K A12 ≤ 4 := by omega
-      have hle : d - 4 ≤ d - 2 * Module.finrank K A12 := by omega
-      rw [Module.finrank_fin_fun] at hC12_dim
-      exact hle.trans hC12_dim
-    -- Find `v_diff ∈ P₁^⊥ \ P₂^⊥` (exists because `P₁ ≠ P₂` ⇒ `P₁^⊥ ≠ P₂^⊥`):
-    have hex_diff : ∃ v : V, B P₁.rep v = 0 ∧ B P₂.rep v ≠ 0 := by
-      by_contra hall; push Not at hall
-      have hle : LinearMap.ker (B P₁.rep) ≤ LinearMap.ker (B P₂.rep) := fun v hv => hall v hv
-      have hker1 : Module.finrank K (LinearMap.ker (B P₁.rep)) = d - 1 := by
-        show Module.finrank K (LinearMap.ker (B P₁.rep)) = d - 1
-        have hne1 : B P₁.rep ≠ 0 := fun h0 => P₁.rep_ne_zero (hNd.1 P₁.rep fun y => LinearMap.congr_fun h0 y)
-        have hsurj : LinearMap.range (B P₁.rep) = ⊤ := by
-          obtain ⟨y, hy⟩ : ∃ y, B P₁.rep y ≠ 0 := by by_contra h; push Not at h; exact hne1 (LinearMap.ext h)
-          rw [eq_top_iff]; intro c _; exact ⟨(c / B P₁.rep y) • y, by simp [div_mul_cancel₀ _ hy]⟩
-        have hrk := LinearMap.finrank_range_add_finrank_ker (B P₁.rep)
-        rw [hsurj, finrank_top, Module.finrank_self, Module.finrank_fin_fun] at hrk
-        have hf : Module.finrank K (LinearMap.ker (B P₁.rep)) + 1 = d := by
-          simpa [add_comm] using hrk
-        omega
-      have hker2 : Module.finrank K (LinearMap.ker (B P₂.rep)) = d - 1 := by
-        show Module.finrank K (LinearMap.ker (B P₂.rep)) = d - 1
-        have hne2 : B P₂.rep ≠ 0 := fun h0 => P₂.rep_ne_zero (hNd.1 P₂.rep fun y => LinearMap.congr_fun h0 y)
-        have hsurj : LinearMap.range (B P₂.rep) = ⊤ := by
-          obtain ⟨y, hy⟩ : ∃ y, B P₂.rep y ≠ 0 := by by_contra h; push Not at h; exact hne2 (LinearMap.ext h)
-          rw [eq_top_iff]; intro c _; exact ⟨(c / B P₂.rep y) • y, by simp [div_mul_cancel₀ _ hy]⟩
-        have hrk := LinearMap.finrank_range_add_finrank_ker (B P₂.rep)
-        rw [hsurj, finrank_top, Module.finrank_self, Module.finrank_fin_fun] at hrk
-        have hf : Module.finrank K (LinearMap.ker (B P₂.rep)) + 1 = d := by
-          simpa [add_comm] using hrk
-        omega
-      have hkeq : LinearMap.ker (B P₁.rep) = LinearMap.ker (B P₂.rep) := by
-        refine Submodule.eq_of_le_of_finrank_eq hle ?_
-        show Module.finrank K (LinearMap.ker (B P₁.rep)) = Module.finrank K (LinearMap.ker (B P₂.rep))
-        omega
-      obtain ⟨y, hy⟩ : ∃ y, B P₁.rep y ≠ 0 := by by_contra h; push Not at h; exact P₁.rep_ne_zero (hNd.1 P₁.rep h)
-      let c := B P₂.rep y / B P₁.rep y
-      have hc0 : c ≠ 0 := div_ne_zero (fun h0 => hy (by rw [← LinearMap.mem_ker, hkeq]; exact h0)) hy
-      have hzero : P₂.rep - c • P₁.rep = 0 := hNd.1 _ fun z => by
-        have hsub : z - (B P₁.rep z / B P₁.rep y) • y ∈ LinearMap.ker (B P₁.rep) := by
-          change B P₁.rep _ = 0; simp [div_mul_cancel₀ _ hy]
-        have h2z : B P₂.rep (z - (B P₁.rep z / B P₁.rep y) • y) = 0 := by
-          rw [← LinearMap.mem_ker, ← hkeq]
-          exact hsub
-        simp only [map_sub, map_smul, smul_eq_mul] at h2z
-        simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, c]
-        have : B P₂.rep z = B P₁.rep z / B P₁.rep y * B P₂.rep y := sub_eq_zero.1 h2z
-        rw [this]; field_simp [hy]; ring
-      exact hne (by
-        rw [← Projectivization.mk_rep P₁, ← Projectivization.mk_rep P₂]
-        exact (Projectivization.mk_eq_mk_iff K _ _ _ _).2 ⟨Units.mk0 c⁻¹ (inv_ne_zero hc0), by
-          change c⁻¹ • P₂.rep = P₁.rep; rw [sub_eq_zero.1 hzero, smul_smul, inv_mul_cancel₀ hc0, one_smul]⟩)
-    obtain ⟨vd, hvd1, hvd2⟩ := hex_diff
-    -- Pick a nondegenerate `k`-subspace `W_c ≤ C12` (dim `k ≤ d - 4`), pick `u_c ∈ W_c`, replace `u_c` by `u_c + vd`?
-    -- Better: pick `(a, b)` hyperbolic pair in `C12` + nondegenerate `(k - 2)`-space `W'` in `C12 ∩ ⟨a, b⟩^⊥`!
-    -- Wait: if `B vd a = 0` and `B vd b = 0` we can replace `a` by `a + vd`! What if `B vd a ≠ 0`? Just subtract `B vd ...` inside `C12`!
-    -- Even simpler: pick `u_c ∈ C12` with `B (vd) x`? Just restrict `C12` to `C12' := C12 ∩ vd^⊥` (codim ≤ 1 in `C12`),
-    -- pick a nondegenerate `k`-subspace `U_c ≤ C12'` (dim `C12' ≥ d - 5`), take a basis `u₁, u₂, ..., u_k` of `U_c`
-    -- (symplectic pairs `(u₁, u₂), ...`), and replace `u₁` by `u₁ + vd`!
-    -- Check: `B (u₁ + vd) u₂ = B u₁ u₂ + 0 = 1`, `B (u₁ + vd) u_j = 0`, `B P₁ (u₁ + vd) = 0 + 0 = 0`, `B P₂ (u₁ + vd) = 0 + B P₂ vd ≠ 0`!!
-    obtain ⟨Cvd, hCvd_p, hCvd_disj, hCvd_dim, hndCvd⟩ := exists_nondeg_compl_bilin B hNd hSym (A12 ⊔ K ∙ vd)
-    have hdimA12vd : Module.finrank K (A12 ⊔ K ∙ vd : Submodule K V) ≤ 3 := by
-      have := Submodule.finrank_add_le_finrank_add_finrank A12 (K ∙ vd)
-      have h1 : Module.finrank K (K ∙ vd) ≤ 1 := by
-        by_cases h0 : vd = 0
-        · rw [h0, Submodule.span_zero_singleton, finrank_bot]; omega
-        · exact (finrank_span_singleton h0).le
-      omega
-    have hCvd_ge : d - 6 ≤ Module.finrank K Cvd := by
-      have h2m : 2 * Module.finrank K (A12 ⊔ K ∙ vd : Submodule K V) ≤ 6 := by omega
-      have hle : d - 6 ≤ d - 2 * Module.finrank K (A12 ⊔ K ∙ vd : Submodule K V) := by omega
-      rw [Module.finrank_fin_fun] at hCvd_dim
-      exact hle.trans hCvd_dim
-    have hk_even : Even k := even_finrank_of_alt_nondegenerate W₀.1.2
-      (B.comp W₀.1.1.subtype W₀.1.1.subtype) (fun x => hAlt x.1)
-      ⟨fun x hx => Subtype.ext (hW0_nd x.1 x.2 fun y hy => hx ⟨y, hy⟩),
-       fun x hx => Subtype.ext (hW0_nd x.1 x.2 fun y hy => (hSym y x.1).1 (hx ⟨y, hy⟩))⟩
-    have hCvd_even : Even (Module.finrank K Cvd) := even_finrank_of_alt_nondegenerate rfl
-      (B.comp Cvd.subtype Cvd.subtype) (fun x => hAlt x.1)
-      ⟨fun x hx => Subtype.ext (hndCvd x.1 x.2 fun y hy => hx ⟨y, hy⟩),
-       fun x hx => Subtype.ext (hndCvd x.1 x.2 fun y hy => (hSym y x.1).1 (hx ⟨y, hy⟩))⟩
-    obtain ⟨mC, hmC⟩ := hCvd_even; obtain ⟨mK, hmK⟩ := hk_even
-    have hk_bound : k ≤ 2 * mC := by
-      have h1 : d - 6 ≤ mC + mC := by rw [← hmC]; exact hCvd_ge
-      omega
-    let eC : Cvd ≃ₗ[K] (Fin (2 * mC) → K) := (Module.finBasis K Cvd).equivFun.trans
-      (LinearEquiv.funCongrLeft K K (finCongr (by omega)))
-    let BC := B.comp (Cvd.subtype.comp eC.symm.toLinearMap) (Cvd.subtype.comp eC.symm.toLinearMap)
-    have hBC_nd : BC.Nondegenerate :=
-      ⟨fun x hx => eC.symm.injective (Subtype.ext (by simpa using hndCvd _ (eC.symm x).2 fun y hy => by simpa [BC] using hx (eC ⟨y, hy⟩))),
-       fun x hx => eC.symm.injective (Subtype.ext (by simpa using hndCvd _ (eC.symm x).2 fun y hy => (hSym _ _).1 (by simpa [BC] using hx (eC ⟨y, hy⟩))))⟩
-    obtain ⟨isoC, hisoC⟩ := exists_symp_basis (K := K) mC BC (fun x => hAlt (eC.symm x).1) hBC_nd
-    have h2m : ∀ i : Fin k, i.1 < 2 * mC := fun i => lt_of_lt_of_le i.2 hk_bound
-    have h2mC : ∀ t : Fin mC, 2 * t.1 < 2 * mC := fun t => by omega
-    have h2mC1 : ∀ t : Fin mC, 2 * t.1 + 1 < 2 * mC := fun t => by omega
-    have stdVec_exists : ∀ i : Fin k, ∃ v : V, v =
-        (if i.1 = 0 then (eC.symm (isoC.symm (Pi.single ⟨i.1, h2m i⟩ (1 : K)))).1 + vd
-         else (eC.symm (isoC.symm (Pi.single ⟨i.1, h2m i⟩ (1 : K)))).1) :=
-      fun i => ⟨_, rfl⟩
-    let stdVec : Fin k → V := fun i => Classical.choose (stdVec_exists i)
-    have stdVec_apply : ∀ i : Fin k, stdVec i =
-        (if i.1 = 0 then (eC.symm (isoC.symm (Pi.single ⟨i.1, h2m i⟩ (1 : K)))).1 + vd
-         else (eC.symm (isoC.symm (Pi.single ⟨i.1, h2m i⟩ (1 : K)))).1) :=
-      fun i => Classical.choose_spec (stdVec_exists i)
-    have hB_stdVec : ∀ i j : Fin k, B (stdVec i) (stdVec j) =
-        stdSympEven K mC (Pi.single ⟨i.1, h2m i⟩ 1) (Pi.single ⟨j.1, h2m j⟩ 1) := fun i j => by
-      have hraw_vd : ∀ r : Fin k, B (eC.symm (isoC.symm (Pi.single ⟨r.1, h2m r⟩ (1 : K)))).1 vd = 0 := fun r =>
-        (hSym vd _).1 (hCvd_p vd (Submodule.mem_sup_right (Submodule.mem_span_singleton_self vd)) _ (eC.symm _).2)
-      have hraw_B : ∀ r t : Fin k,
-          B (eC.symm (isoC.symm (Pi.single ⟨r.1, h2m r⟩ (1 : K)))).1
-            (eC.symm (isoC.symm (Pi.single ⟨t.1, h2m t⟩ (1 : K)))).1 =
-          stdSympEven K mC (Pi.single ⟨r.1, h2m r⟩ 1) (Pi.single ⟨t.1, h2m t⟩ 1) := fun r t => by
-        have := hisoC (isoC.symm (Pi.single ⟨r.1, h2m r⟩ 1)) (isoC.symm (Pi.single ⟨t.1, h2m t⟩ 1))
-        simp only [LinearEquiv.apply_symm_apply] at this; exact this.symm
-      simp only [stdVec_apply]; split_ifs
-      · simp [hAlt vd, hraw_vd, (hSym _ vd).1 (hraw_vd _), hraw_B]
-      · simp [(hSym _ vd).1 (hraw_vd _), hraw_B]
-      · simp [hraw_vd, hraw_B]
-      · exact hraw_B i j
-    have jOf_exists : ∀ i : Fin k, ∃ j : Fin k,
-        (j : ℕ) = if i.1 % 2 = 0 then i.1 + 1 else i.1 - 1 := by
-      intro i
-      have hk2 : ∃ b, k = 2 * b := ⟨mK, by omega⟩
-      split_ifs with h
-      · obtain ⟨a, ha⟩ := Nat.dvd_of_mod_eq_zero h
-        obtain ⟨b, hb⟩ := hk2
-        exact ⟨⟨i.1 + 1, by omega⟩, rfl⟩
-      · exact ⟨⟨i.1 - 1, by omega⟩, rfl⟩
-    let jOf : Fin k → Fin k := fun i => Classical.choose (jOf_exists i)
-    have jOf_apply : ∀ i : Fin k, (jOf i).1 = if i.1 % 2 = 0 then i.1 + 1 else i.1 - 1 :=
-      fun i => Classical.choose_spec (jOf_exists i)
-    have wOf_exists : ∀ i : Fin k, ∃ w : V, w = stdVec (jOf i) := fun i => ⟨_, rfl⟩
-    let wOf : Fin k → V := fun i => Classical.choose (wOf_exists i)
-    have wOf_apply : ∀ i : Fin k, wOf i = stdVec (jOf i) :=
-      fun i => Classical.choose_spec (wOf_exists i)
-    have hpair_std : ∀ (i r : Fin k), B (stdVec r) (wOf i) =
-        if r = i then (if i.1 % 2 = 0 then (1 : K) else -1) else 0 := by
-      intro i r
-      rw [wOf_apply]
-      rcases Nat.even_or_odd i.1 with ⟨a, ha⟩ | ⟨a, ha⟩
-      · have hi : i.1 % 2 = 0 := by omega
-        have hi2 : i.1 = 2 * a := by omega
-        have hai : a < mC := by omega
-        have hj : (jOf i).1 = 2 * a + 1 := by rw [jOf_apply]; simp [hi]; omega
-        have hjfin : (⟨(jOf i).1, h2m (jOf i)⟩ : Fin (2 * mC)) = (⟨2 * a + 1, by omega⟩ : Fin (2 * mC)) :=
-          Fin.ext hj
-        rw [hB_stdVec r (jOf i), hjfin]
-        change (∑ t : Fin mC,
-          ((Pi.single ⟨r.1, h2m r⟩ (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val, h2mC t⟩ *
-            (Pi.single (⟨2 * a + 1, by omega⟩ : Fin (2 * mC)) (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val + 1, h2mC1 t⟩ -
-          (Pi.single ⟨r.1, h2m r⟩ (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val + 1, h2mC1 t⟩ *
-            (Pi.single (⟨2 * a + 1, by omega⟩ : Fin (2 * mC)) (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val, h2mC t⟩)) = _
-        rw [pair_single_even (r := (⟨r.1, h2m r⟩ : Fin (2 * mC))) (a := ⟨a, hai⟩) (c := 1)]
-        by_cases hr : r = i
-        · have hA : (⟨r.1, h2m r⟩ : Fin (2 * mC)) = (⟨2 * a, by omega⟩ : Fin (2 * mC)) := by
-            apply Fin.ext
-            rw [hr, hi2]
-          rw [if_pos hA, if_pos hr, if_pos hi]
-        · have hA : ¬ (⟨r.1, h2m r⟩ : Fin (2 * mC)) = (⟨2 * a, by omega⟩ : Fin (2 * mC)) := by
-            intro h
-            apply hr
-            apply Fin.ext
-            have := congrArg Fin.val h
-            rw [hi2]
-            exact this
-          rw [if_neg hA, if_neg hr]
-      · have hne : ¬ i.1 % 2 = 0 := by omega
-        have hi2 : i.1 = 2 * a + 1 := by omega
-        have hai : a < mC := by omega
-        have hj : (jOf i).1 = 2 * a := by rw [jOf_apply]; simp [hne]; omega
-        have hjfin : (⟨(jOf i).1, h2m (jOf i)⟩ : Fin (2 * mC)) = (⟨2 * a, by omega⟩ : Fin (2 * mC)) :=
-          Fin.ext hj
-        rw [hB_stdVec r (jOf i), hjfin]
-        change (∑ t : Fin mC,
-          ((Pi.single ⟨r.1, h2m r⟩ (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val, h2mC t⟩ *
-            (Pi.single (⟨2 * a, by omega⟩ : Fin (2 * mC)) (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val + 1, h2mC1 t⟩ -
-          (Pi.single ⟨r.1, h2m r⟩ (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val + 1, h2mC1 t⟩ *
-            (Pi.single (⟨2 * a, by omega⟩ : Fin (2 * mC)) (1 : K) : Fin (2 * mC) → K) ⟨2 * t.val, h2mC t⟩)) = _
-        rw [pair_single_odd (r := (⟨r.1, h2m r⟩ : Fin (2 * mC))) (a := ⟨a, hai⟩) (c := 1)]
-        by_cases hr : r = i
-        · have hA : (⟨r.1, h2m r⟩ : Fin (2 * mC)) = (⟨2 * a + 1, by omega⟩ : Fin (2 * mC)) := by
-            apply Fin.ext
-            rw [hr, hi2]
-          rw [if_pos hA, if_pos hr, if_neg hne]
-        · have hA : ¬ (⟨r.1, h2m r⟩ : Fin (2 * mC)) = (⟨2 * a + 1, by omega⟩ : Fin (2 * mC)) := by
-            intro h
-            apply hr
-            apply Fin.ext
-            have := congrArg Fin.val h
-            rw [hi2]
-            exact this
-          rw [if_neg hA, if_neg hr]
-    have hli_std : LinearIndependent K stdVec := Fintype.linearIndependent_iff.2 fun c hc i => by
-      let j : Fin k := jOf i
-      have h1 := congrArg (fun z => B z (stdVec j)) hc
-      rw [map_sum, map_zero] at h1
-      have hpair : ∀ r : Fin k, B (stdVec r) (stdVec j) =
-          if r = i then (if i.1 % 2 = 0 then (1 : K) else -1) else 0 := by
-        intro r
-        change B (stdVec r) (stdVec (jOf i)) =
-          if r = i then (if i.1 % 2 = 0 then (1 : K) else -1) else 0
-        rw [← wOf_apply i]
-        exact hpair_std i r
-      simp only [LinearMap.sum_apply, LinearMap.BilinForm.smul_left, hpair, mul_ite, mul_zero,
-        Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at h1
-      split_ifs at h1 <;> simpa using h1
-    have hfin_std : Module.finrank K (Submodule.span K (Set.range stdVec)) = k := by
-      rw [finrank_span_eq_card hli_std, Fintype.card_fin]
-    have W_t_exists : ∃ W : SubspaceK K V k, W.1 = Submodule.span K (Set.range stdVec) :=
-      ⟨⟨Submodule.span K (Set.range stdVec), hfin_std⟩, rfl⟩
-    let W_t : SubspaceK K V k := Classical.choose W_t_exists
-    have W_t_apply : W_t.1 = Submodule.span K (Set.range stdVec) := Classical.choose_spec W_t_exists
-    have hWt_nd : W_t ∈ NondegAlt B k := fun x hx hx0 => by
-      rw [W_t_apply] at hx
-      rw [Finsupp.mem_span_range_iff_exists_finsupp] at hx; obtain ⟨c, rfl⟩ := hx
-      suffices hc0 : ∀ i : Fin k, c i = 0 by simp [Finsupp.sum, hc0]
-      intro i
-      let j : Fin k := jOf i
-      have h1 := hx0 (stdVec j) (by rw [W_t_apply]; exact Submodule.subset_span (Set.mem_range_self j))
-      have hsum_eq : (c.sum fun a r => r • stdVec a) = ∑ a : Fin k, c a • stdVec a :=
-        Finsupp.sum_fintype _ _ (fun _ => zero_smul _ _)
-      rw [hsum_eq, map_sum] at h1
-      have hpair : ∀ r : Fin k, B (stdVec r) (stdVec j) =
-          if r = i then (if i.1 % 2 = 0 then (1 : K) else -1) else 0 := by
-        intro r
-        change B (stdVec r) (stdVec (jOf i)) =
-          if r = i then (if i.1 % 2 = 0 then (1 : K) else -1) else 0
-        rw [← wOf_apply i]
-        exact hpair_std i r
-      simp only [LinearMap.sum_apply, LinearMap.BilinForm.smul_left, hpair, mul_ite, mul_zero,
-        Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at h1
-      split_ifs at h1 <;> simpa using h1
-    have hP1_Wt : ∀ u ∈ W_t.1, B P₁.rep u = 0 := fun u hu => by
-      rw [W_t_apply] at hu
-      refine Submodule.span_induction ?_ (by simp) (fun _ _ _ _ ha hb => by rw [map_add, ha, hb, add_zero])
-        (fun a _ _ hx => by rw [map_smul, hx, smul_zero]) hu
-      rintro _ ⟨i, rfl⟩
-      have hraw1 : B P₁.rep (eC.symm (isoC.symm (Pi.single ⟨i.1, by omega⟩ (1 : K)))).1 = 0 :=
-        hCvd_p P₁.rep (Submodule.mem_sup_left (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _))) _ (eC.symm _).2
-      simp only [stdVec_apply]; split_ifs
-      · rw [map_add, hraw1, hvd1, add_zero]
-      · exact hraw1
-    have hP2_Wt := (hEq ⟨W_t, hΩ_all W_t hWt_nd⟩).1 hP1_Wt (stdVec ⟨0, by omega⟩)
-      (by rw [W_t_apply]; exact Submodule.subset_span (Set.mem_range_self (⟨0, by omega⟩ : Fin k)))
-    have hraw2 : B P₂.rep (eC.symm (isoC.symm (Pi.single ⟨0, by omega⟩ (1 : K)))).1 = 0 :=
-      hCvd_p P₂.rep (Submodule.mem_sup_left (Submodule.mem_sup_right (Submodule.mem_span_singleton_self _))) _ (eC.symm _).2
-    have hP2_Wt' : B P₂.rep vd = 0 := by
-      have h := hP2_Wt
-      rw [stdVec_apply] at h
-      rw [if_pos (by simp)] at h
-      simp only [map_add, hraw2, zero_add] at h
-      exact h
-    exact hvd2 hP2_Wt'
+        (∀ u ∈ W.1.1, B P₁.rep u = 0) ↔ (∀ u ∈ W.1.1, B P₂.rep u = 0)) → P₁ = P₂ :=
+    nk_sp_pt_sep hLit hd24 hk2 h4k10 B hAlt hNd H hPSp hH_le hΩ_sub h2 hinv W₀
   -- Block separation: `W₁^⊥ = W₂^⊥ ⇒ W₁ = W₂`!
   have hblk_sep : ∀ U₁ U₂ : {W : SubspaceK K V k // W ∈ Ω_sub},
-      (∀ P : ℙ K V, (∀ u ∈ U₁.1.1, B P.rep u = 0) ↔ (∀ u ∈ U₂.1.1, B P.rep u = 0)) → U₁ = U₂ := by
-    intro U₁ U₂ hEq
-    have hperp_eq : ∀ v : V, (∀ u ∈ U₁.1.1, B v u = 0) ↔ (∀ u ∈ U₂.1.1, B v u = 0) := fun v => by
-      by_cases hv : v = 0
-      · subst hv; simp
-      · let P := Projectivization.mk K v hv
-        obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff K _ _ _ _).1 (Projectivization.mk_rep P)
-        have hrep : P.rep = c.1 • v := hc.symm
-        have h1 := hEq P
-        simp only [hrep, LinearMap.BilinForm.smul_left, mul_eq_zero, c.ne_zero, false_or] at h1
-        exact h1
-    apply Subtype.ext; apply Subtype.ext
-    apply Submodule.eq_of_le_of_finrank_eq _ (by rw [U₁.1.2, U₂.1.2])
-    intro x hx1
-    obtain ⟨U2p, -, -, -, -⟩ := exists_nondeg_compl_bilin B hNd hSym U₂.1.1
-    -- `U₂ = (U₂^⊥)^⊥`: since `U₂` is nondegenerate, `V = U₂ ⊕ U₂^⊥`!
-    let Wp : Submodule K V :=
-      { carrier := {v | ∀ u ∈ U₂.1.1, B v u = 0}
-        add_mem' := fun ha hb u hu => by change B (_ + _) u = 0; simp [ha u hu, hb u hu]
-        zero_mem' := fun _ _ => by simp
-        smul_mem' := fun r _ ha u hu => by change B (r • _) u = 0; simp [ha u hu] }
-    have hdisj2 : Disjoint U₂.1.1 Wp := by
-      rw [Submodule.disjoint_def]; intro z hz2 hzP; exact (hΩ_sub U₂.2) z hz2 fun y hy => hzP y hy
-    have hsup2 : U₂.1.1 ⊔ Wp = ⊤ := by
-      have hdimWp : Module.finrank K V - Module.finrank K U₂.1.1 ≤ Module.finrank K Wp := by
-        let b2 := Module.finBasis K U₂.1.1
-        let ev : V →ₗ[K] (Fin (Module.finrank K U₂.1.1) → K) :=
-          { toFun := fun v i => B v (b2 i).1, map_add' := fun _ _ => funext fun _ => by simp,
-            map_smul' := fun _ _ => funext fun _ => by simp }
-        have hker : LinearMap.ker ev ≤ Wp := fun v hv u hu => by
-          have hu_eq : u = ∑ i, (b2.repr ⟨u, hu⟩ i) • (b2 i).1 := by
-            have h1 := congrArg U₂.1.1.subtype (b2.sum_repr ⟨u, hu⟩); rw [map_sum] at h1; simpa [map_smul] using h1.symm
-          have h0 : ∀ i, B v (b2 i).1 = 0 := fun i => congrFun hv i
-          rw [hu_eq, map_sum]
-          simp only [LinearMap.sum_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, h0, mul_zero,
-            Finset.sum_const_zero]
-        have hrk := LinearMap.finrank_range_add_finrank_ker ev
-        have hrg : Module.finrank K (LinearMap.range ev) ≤ Module.finrank K U₂.1.1 := by
-          simpa only [Module.finrank_fin_fun] using Submodule.finrank_le (LinearMap.range ev)
-        have := Submodule.finrank_mono hker; omega
-      have h1 := Submodule.finrank_sup_add_finrank_inf_eq U₂.1.1 Wp
-      rw [hdisj2.eq_bot, finrank_bot, add_zero] at h1
-      exact Submodule.eq_top_of_finrank_eq (le_antisymm (Submodule.finrank_le _) (by omega))
-    obtain ⟨u2, hu2, w, hwP, hx_eq⟩ := Submodule.mem_sup.1 (show x ∈ U₂.1.1 ⊔ Wp by rw [hsup2]; trivial)
-    have hw0 : w = 0 := hNd.1 w fun z => by
-      obtain ⟨a, ha2, b, hbP, rfl⟩ := Submodule.mem_sup.1 (show z ∈ U₂.1.1 ⊔ Wp by rw [hsup2]; trivial)
-      rw [map_add, hwP a ha2, zero_add]
-      have hbx : B b x = 0 := ((hperp_eq b).2 hbP) x hx1
-      have hbu2 : B b u2 = 0 := hbP u2 hu2
-      have hbw : B b w = 0 := by
-        have h1 : w = x - u2 := by rw [← hx_eq]; abel
-        rw [h1, map_sub, hbx, hbu2, sub_self]
-      exact (hSym b w).1 hbw
-    rw [← hx_eq, hw0, add_zero]; exact hu2
+      (∀ P : ℙ K V, (∀ u ∈ U₁.1.1, B P.rep u = 0) ↔ (∀ u ∈ U₂.1.1, B P.rep u = 0)) → U₁ = U₂ :=
+    nk_sp_block_sep B hAlt hNd hΩ_sub
   exact ⟨s₀, W₁, hW₁_ne, hstab_s0, hgen5, hinc_iff, hpt_sep, hblk_sep⟩
 
 end G4NKGenSp

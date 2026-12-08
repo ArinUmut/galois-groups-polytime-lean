@@ -158,7 +158,7 @@ theorem paAffinePAcP_run_some (f : ℤ[X]) (a : List (ℚ × ℚ)) (cand : CartP
     (paAffinePAcP f a cand td cb z₀ orig vTransGens).run O =
       some ⟨(mkK0AtP f a orig).run O, (paLinkingIrredTestP f a cand td).run O,
         orbit vTransGens orig, orbs, gens⟩ := by
-  simp only [paAffinePAcP, Prog.run_bind, ha, hb, run_stepsLinP, run_orbitP, Prog.run_pure']
+  simp only [paAffinePAcP, Prog.run_bind, ha, hb, run_orbitP, Prog.run_pure']
 
 /-- Run equation of `paAffinePAcP` when the anchored orbit engine fails. -/
 theorem paAffinePAcP_run_none_anchored (f : ℤ[X]) (a : List (ℚ × ℚ))
@@ -166,7 +166,7 @@ theorem paAffinePAcP_run_none_anchored (f : ℤ[X]) (a : List (ℚ × ℚ))
     (z₀ orig : Fin f.natDegree) (vTransGens : List (Perm (Fin f.natDegree)))
     (ha : (paAnchoredPointOrbP f a cand td.c₀ cb z₀).run O = none) :
     (paAffinePAcP f a cand td cb z₀ orig vTransGens).run O = none := by
-  simp only [paAffinePAcP, Prog.run_bind, ha, run_stepsLinP, run_orbitP, Prog.run_pure']
+  simp only [paAffinePAcP, Prog.run_bind, ha, run_orbitP, Prog.run_pure']
 
 /-- Run equation of `paAffinePAcP` when the Landau fiber cutoff fails. -/
 theorem paAffinePAcP_run_none_base (f : ℤ[X]) (a : List (ℚ × ℚ)) (cand : CartProdCand f.natDegree)
@@ -175,7 +175,7 @@ theorem paAffinePAcP_run_none_base (f : ℤ[X]) (a : List (ℚ × ℚ)) (cand : 
     (ha : (paAnchoredPointOrbP f a cand td.c₀ cb z₀).run O = some orbs)
     (hb : (paThmB1CutP f a cand td).run O = none) :
     (paAffinePAcP f a cand td cb z₀ orig vTransGens).run O = none := by
-  simp only [paAffinePAcP, Prog.run_bind, ha, hb, run_stepsLinP, run_orbitP, Prog.run_pure']
+  simp only [paAffinePAcP, Prog.run_bind, ha, hb, run_orbitP, Prog.run_pure']
 
 /-- Run equation of `paAffineRecogP` in the component branch. -/
 theorem paAffineRecogP_run_component (f : ℤ[X]) (a : List (ℚ × ℚ))
@@ -400,7 +400,7 @@ theorem paAffinePAcP_cost (hO : Level0Spec O) (hA : AnsSizeBound O)
       dsimp only [G] at hGX
       omega
     | some gens =>
-      simp only [paAffinePAcP, Prog.cost_bind, ha, hb, run_orbitP, run_stepsLinP,
+      simp only [paAffinePAcP, Prog.cost_bind, ha, hb, run_orbitP,
         Prog.cost_pure', Nat.add_zero]
       dsimp only [G] at hGX
       omega
@@ -506,11 +506,11 @@ theorem paAffineRecogP_cost_le (f : ℤ[X]) (a : List (ℚ × ℚ)) (cand : Cart
   unfold paAffineRecogP
   rw [Prog.cost_bind]
   cases hd : (paAffinePAcP f a cand td cb z₀ orig vTransGens).run O with
-  | some d => simp only [hd, Prog.cost_pure', Nat.add_zero]; exact Nat.le_add_right _ _
+  | some d => simp only [Prog.cost_pure', Nat.add_zero]; exact Nat.le_add_right _ _
   | none =>
     rw [Prog.cost_bind]
     cases hbr : (complexA4BridgeAffQRHFreeP f a).run O <;>
-      simp only [hbr, Prog.cost_pure', Nat.add_zero, Nat.le_refl]
+      simp only [Prog.cost_pure', Nat.add_zero, Nat.le_refl]
 
 /-- Uniform `PolyB` cost bound for `paAffineRecogP`. -/
 theorem paAffineRecogP_cost (hO : Level0Spec O) (hA : AnsSizeBound O)

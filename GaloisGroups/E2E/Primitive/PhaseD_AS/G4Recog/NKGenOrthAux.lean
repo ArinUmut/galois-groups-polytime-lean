@@ -18,7 +18,6 @@ orbit `Ω_sub ⊆ NondegQuad Q k` (`24 ≤ d`, `1 ≤ k`, `4 * k + 10 ≤ d`, va
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace GaloisGroups.E2E.Primitive
 
@@ -457,6 +456,7 @@ lemma exists_lift_pomega_subspace (hPrimLit : PrimitiveLiterature)
   rw [hGeq]; exact hproj_eq
 
 
+set_option maxHeartbeats 400000 in
 lemma nk_orth_inc_iff (hPrimLit : PrimitiveLiterature)
     {p e d k : ℕ} [Fact p.Prime] (he : 1 ≤ e) (hd24 : 24 ≤ d)
     (hk1 : 1 ≤ k) (h4k10 : 4 * k + 10 ≤ d)
@@ -1145,6 +1145,342 @@ lemma nk_orth_block_sep {p e d k : ℕ} [Fact p.Prime] (he : 1 ≤ e) (hd24 : 24
   apply Subtype.ext; apply Subtype.ext
   apply Submodule.eq_of_le_of_finrank_eq (hU1_le_pp.trans hU2_eq_pp.symm.le)
   exact U₁.1.2.trans U₂.1.2.symm
+
+/-- `POm_sub` is normal in `PGO0` with quotient cardinality `≤ 4`. -/
+lemma nk_orth_pgo_quot_card_le_four (hPrimLit : PrimitiveLiterature)
+    {p e n : ℕ} [Fact p.Prime] (he : 1 ≤ e) (hn5 : 5 ≤ n)
+    (Q₀ : QuadraticForm (GaloisField p e) (Fin n → GaloisField p e))
+    (hQ₀_nd : (QuadraticMap.polarBilin Q₀).Nondegenerate)
+    [Nontrivial (Fin n → GaloisField p e)] :
+    let K := GaloisField p e
+    let PGO0 : Subgroup (Perm (ℙ K (Fin n → K))) :=
+      (GOV K (Fin n → K) Q₀).subgroupOf (GammaL K (Fin n → K)) |>.map (projHom K (Fin n → K))
+    let POm_sub : Subgroup PGO0 := (POmega K (Fin n → K) Q₀).subgroupOf PGO0
+    POm_sub.Normal ∧ Nat.card (PGO0 ⧸ POm_sub) ≤ 4 := by
+  classical
+  let K := GaloisField p e
+  let PGO0 : Subgroup (Perm (ℙ K (Fin n → K))) :=
+    (GOV K (Fin n → K) Q₀).subgroupOf (GammaL K (Fin n → K)) |>.map (projHom K (Fin n → K))
+  let POm_sub : Subgroup PGO0 := (POmega K (Fin n → K) Q₀).subgroupOf PGO0
+  let projGOV : GOV K (Fin n → K) Q₀ →* PGO0 :=
+    { toFun := fun g =>
+        ⟨projHom K _ ⟨g.1, GLV_le_GammaL K _ (GOV_le_GLV K _ Q₀ g.2)⟩,
+          ⟨⟨g.1, GLV_le_GammaL K _ (GOV_le_GLV K _ Q₀ g.2)⟩, g.2, rfl⟩⟩
+      map_one' := Subtype.ext (by
+        change projHom K (Fin n → K) (1 : GammaL K (Fin n → K)) = 1
+        exact map_one _)
+      map_mul' := fun a b => Subtype.ext (by
+        change projHom K (Fin n → K)
+          ((⟨a.1, GLV_le_GammaL K _ (GOV_le_GLV K _ Q₀ a.2)⟩ : GammaL K (Fin n → K)) *
+           ⟨b.1, GLV_le_GammaL K _ (GOV_le_GLV K _ Q₀ b.2)⟩) =
+          projHom K _ (⟨a.1, GLV_le_GammaL K _ (GOV_le_GLV K _ Q₀ a.2)⟩ : GammaL K (Fin n → K)) *
+            projHom K _ ⟨b.1, GLV_le_GammaL K _ (GOV_le_GLV K _ Q₀ b.2)⟩
+        rw [map_mul]) }
+  have hprojGOV_surj : Function.Surjective projGOV := fun ⟨σ, ⟨g, hgGL⟩, hgGOV, hσ⟩ =>
+    ⟨⟨g, hgGOV⟩, Subtype.ext hσ⟩
+  have hPOm_eq_map : POm_sub = ((OmegaV K (Fin n → K) Q₀).subgroupOf (GOV K (Fin n → K) Q₀)).map projGOV := by
+    ext ⟨σ, hσ⟩; simp only [POm_sub, Subgroup.mem_subgroupOf, Subgroup.mem_map]; constructor
+    · rintro ⟨g, hgOm, hproj⟩
+      refine ⟨⟨g, PhaseC_HA.OmegaV_le_GOV Q₀ hgOm⟩, hgOm, Subtype.ext (Equiv.ext fun P => ?_)⟩
+      induction P using Projectivization.ind with
+      | h v hv => obtain ⟨hne', hmk⟩ := hproj v hv; change projPerm ⟨g, _⟩ _ = _; rw [projPerm_mk ⟨g, _⟩ v hv hne', hmk]
+    · rintro ⟨⟨g, hgGOV⟩, hgOm, hEq⟩
+      have hσeq : projHom K _ ⟨g, GLV_le_GammaL K _ (GOV_le_GLV K _ Q₀ hgGOV)⟩ = σ := congrArg Subtype.val hEq
+      exact ⟨g, hgOm, fun v hv => ⟨GammaL_apply_ne_zero ⟨g, GLV_le_GammaL K _ (GOV_le_GLV K _ Q₀ hgGOV)⟩ hv,
+        (Equiv.congr_fun hσeq (Projectivization.mk K v hv)).symm.trans
+          (projPerm_mk ⟨g, GLV_le_GammaL K _ (GOV_le_GLV K _ Q₀ hgGOV)⟩ v hv _)⟩⟩
+  have hOm0_norm : ((OmegaV K (Fin n → K) Q₀).subgroupOf (GOV K (Fin n → K) Q₀)).Normal :=
+    (hPrimLit.classicalPolarTrans.2 p e n Q₀ he (by omega) hQ₀_nd).2.2.2.1
+  have hNorm : POm_sub.Normal := hPOm_eq_map ▸ Subgroup.Normal.map hOm0_norm projGOV hprojGOV_surj
+  have hcard_Q4 : Nat.card (PGO0 ⧸ POm_sub) ≤ 4 := by
+    let ψ : GOV K (Fin n → K) Q₀ →* PGO0 ⧸ POm_sub := (QuotientGroup.mk' POm_sub).comp projGOV
+    have hψ_surj : Function.Surjective ψ := (QuotientGroup.mk'_surjective POm_sub).comp hprojGOV_surj
+    have hOm_le_ker : (OmegaV K (Fin n → K) Q₀).subgroupOf (GOV K (Fin n → K) Q₀) ≤ ψ.ker := fun g hg => by
+      rw [MonoidHom.mem_ker]
+      dsimp only [ψ]
+      rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hPOm_eq_map]
+      exact Subgroup.mem_map_of_mem projGOV hg
+    have hcard_ψ : Nat.card (PGO0 ⧸ POm_sub) = ψ.ker.index := by
+      rw [← Subgroup.index_eq_card]
+      exact (Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψ_surj).toEquiv).symm
+    have hle_idx : ψ.ker.index ≤ ((OmegaV K (Fin n → K) Q₀).subgroupOf (GOV K (Fin n → K) Q₀)).index :=
+      Nat.le_of_dvd (Subgroup.index_ne_zero_of_finite.bot_lt) (Subgroup.index_dvd_of_le hOm_le_ker)
+    rw [hcard_ψ]; refine hle_idx.trans ?_
+    have hpol := hPrimLit.classicalPolarTrans.2 p e n Q₀ he (by omega) hQ₀_nd
+    by_cases hp2 : p = 2
+    · have hq : ((OmegaV K (Fin n → K) Q₀).subgroupOf (GOV K (Fin n → K) Q₀)).index = 2 :=
+        (hpol.2.2.2.2.1 hp2).1
+      omega
+    · have h1 := (hpol.2.2.2.2.2 hp2).1
+      have h2' := (hpol.2.2.2.2.2 hp2).2.1
+      have hmul_idx : ((OmegaV K (Fin n → K) Q₀).subgroupOf (GOV K (Fin n → K) Q₀)).index =
+          ((OmegaV K (Fin n → K) Q₀).subgroupOf (SOV K (Fin n → K) Q₀)).index *
+          ((SOV K (Fin n → K) Q₀).subgroupOf (GOV K (Fin n → K) Q₀)).index := by
+        have hOm_le_SO : OmegaV K (Fin n → K) Q₀ ≤ SOV K (Fin n → K) Q₀ := by
+          rw [OmegaV, Subgroup.commutator_le]
+          intro a ha b hb
+          rw [commutatorElement_def]
+          exact (SOV K (Fin n → K) Q₀).mul_mem
+            ((SOV K (Fin n → K) Q₀).mul_mem
+              ((SOV K (Fin n → K) Q₀).mul_mem ha hb)
+              ((SOV K (Fin n → K) Q₀).inv_mem ha))
+            ((SOV K (Fin n → K) Q₀).inv_mem hb)
+        have hSO_le_GO : SOV K (Fin n → K) Q₀ ≤ GOV K (Fin n → K) Q₀ := inf_le_left
+        have hc1 := Subgroup.card_mul_index ((OmegaV K (Fin n → K) Q₀).subgroupOf (GOV K (Fin n → K) Q₀))
+        have hc2 := Subgroup.card_mul_index ((OmegaV K (Fin n → K) Q₀).subgroupOf (SOV K (Fin n → K) Q₀))
+        have hc3 := Subgroup.card_mul_index ((SOV K (Fin n → K) Q₀).subgroupOf (GOV K (Fin n → K) Q₀))
+        have heq1 : Nat.card ((OmegaV K (Fin n → K) Q₀).subgroupOf (GOV K (Fin n → K) Q₀)) =
+            Nat.card (OmegaV K (Fin n → K) Q₀) :=
+          Nat.card_congr
+            { toFun := fun x => ⟨x.1.1, x.2⟩
+              invFun := fun x => ⟨⟨x.1, hSO_le_GO (hOm_le_SO x.2)⟩, x.2⟩
+              left_inv := fun _ => rfl
+              right_inv := fun _ => rfl }
+        have heq2 : Nat.card ((OmegaV K (Fin n → K) Q₀).subgroupOf (SOV K (Fin n → K) Q₀)) =
+            Nat.card (OmegaV K (Fin n → K) Q₀) :=
+          Nat.card_congr
+            { toFun := fun x => ⟨x.1.1, x.2⟩
+              invFun := fun x => ⟨⟨x.1, hOm_le_SO x.2⟩, x.2⟩
+              left_inv := fun _ => rfl
+              right_inv := fun _ => rfl }
+        have heq3 : Nat.card ((SOV K (Fin n → K) Q₀).subgroupOf (GOV K (Fin n → K) Q₀)) =
+            Nat.card (SOV K (Fin n → K) Q₀) :=
+          Nat.card_congr
+            { toFun := fun x => ⟨x.1.1, x.2⟩
+              invFun := fun x => ⟨⟨x.1, hSO_le_GO x.2⟩, x.2⟩
+              left_inv := fun _ => rfl
+              right_inv := fun _ => rfl }
+        rw [heq1] at hc1; rw [heq2] at hc2; rw [heq3] at hc3
+        have hpos : 0 < Nat.card (OmegaV K (Fin n → K) Q₀) := Nat.card_pos
+        nlinarith
+      rw [hmul_idx, h1, h2']
+  exact ⟨hNorm, hcard_Q4⟩
+
+/-- Point separation on `SingPtsO Q` by non-degenerate `k`-subspaces in `Ω_sub`. -/
+lemma nk_orth_pt_sep (hPrimLit : PrimitiveLiterature)
+    {p e d k : ℕ} [Fact p.Prime] (he : 1 ≤ e) (hd24 : 24 ≤ d)
+    (Q : QuadraticForm (GaloisField p e) (Fin d → GaloisField p e))
+    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
+    (H : Subgroup (Perm (ℙ (GaloisField p e) (Fin d → GaloisField p e))))
+    (hPOm : POmega (GaloisField p e) (Fin d → GaloisField p e) Q ≤ H)
+    (hH_le : H ≤ PGammaO (GaloisField p e) (Fin d → GaloisField p e) Q)
+    (Ω_sub : Set (SubspaceK (GaloisField p e) (Fin d → GaloisField p e) k))
+    (h2 : 2 ≤ Module.finrank (GaloisField p e) (Fin d → GaloisField p e))
+    [Nontrivial (Fin d → GaloisField p e)]
+    (hinv : ∀ π ∈ (H.subgroupOf (PGammaL (GaloisField p e) (Fin d → GaloisField p e))).map
+      (subspaceActHom (GaloisField p e) (Fin d → GaloisField p e) h2 k),
+      ∀ W, W ∈ Ω_sub ↔ π W ∈ Ω_sub)
+    (W₀ : {W : SubspaceK (GaloisField p e) (Fin d → GaloisField p e) k // W ∈ Ω_sub})
+    (s s' : Fin d → GaloisField p e) (hs0 : s ≠ 0) (hQs : Q s = 0) (hBss' : QuadraticMap.polarBilin Q s s' = 1)
+    (s₀ : {P : ℙ (GaloisField p e) (Fin d → GaloisField p e) // P ∈ SingPtsO Q}) (hs₀_eq : s₀.1 = Projectivization.mk (GaloisField p e) s hs0)
+    (H₂ V₀ : Submodule (GaloisField p e) (Fin d → GaloisField p e)) (hV₀5 : 5 ≤ Module.finrank (GaloisField p e) V₀)
+    (hV₀_s : ∀ v : V₀, QuadraticMap.polarBilin Q s v.1 = 0) (hQV₀_nd : (QuadraticMap.polarBilin (Q.comp V₀.subtype)).Nondegenerate)
+    (eV₀ : V₀ ≃ₗ[GaloisField p e] (Fin (Module.finrank (GaloisField p e) V₀) → GaloisField p e))
+    (hQ₀_nd : (QuadraticMap.polarBilin (Q.comp (V₀.subtype.comp eV₀.symm.toLinearMap))).Nondegenerate)
+    (eH₂ : (GaloisField p e × GaloisField p e) ≃ₗ[GaloisField p e] H₂) (eHV : (H₂ × V₀) ≃ₗ[GaloisField p e] (Fin d → GaloisField p e))
+    (eHV_eH₂_apply : ∀ (a b : GaloisField p e) (v : V₀), eHV (eH₂ (a, b), v) = a • s + b • s' + v.1)
+    (mkLevi : (GaloisField p e)ˣ → (V₀ ≃ₗ[GaloisField p e] V₀) → ((Fin d → GaloisField p e) ≃ₗ[GaloisField p e] (Fin d → GaloisField p e)))
+    (mkLevi_apply : ∀ (u : (GaloisField p e)ˣ) (m₀ : V₀ ≃ₗ[GaloisField p e] V₀) (a b : GaloisField p e) (v : V₀),
+      mkLevi u m₀ (eHV (eH₂ (a, b), v)) = (u.1 * a) • s + (u.1⁻¹ * b) • s' + (m₀ v).1)
+    (hmkLevi_Q : ∀ u m₀, (∀ x : V₀, Q (m₀ x).1 = Q x.1) → ∀ x : Fin d → GaloisField p e, Q (mkLevi u m₀ x) = Q x)
+    (hmkLevi_s : ∀ u m₀, mkLevi u m₀ s = u.1 • s) [Nontrivial (Fin (Module.finrank (GaloisField p e) V₀) → GaloisField p e)]
+    (hlift_V₀ : ∀ σ₀ : POmega (GaloisField p e) (Fin (Module.finrank (GaloisField p e) V₀) → GaloisField p e) (Q.comp (V₀.subtype.comp eV₀.symm.toLinearMap)),
+      ∃ m₀ : V₀ ≃ₗ[GaloisField p e] V₀, (∀ x : V₀, Q (m₀ x).1 = Q x.1) ∧ (mkLevi 1 m₀).toEquiv ∈ OmegaV (GaloisField p e) (Fin d → GaloisField p e) Q ∧
+        projHom (GaloisField p e) (Fin (Module.finrank (GaloisField p e) V₀) → GaloisField p e) ⟨(eV₀.symm.trans (m₀.trans eV₀)).toEquiv, GLV_le_GammaL (GaloisField p e) _ ⟨_, rfl⟩⟩ = σ₀.1)
+    (u0 : Fin d → GaloisField p e) (hu0_W0 : u0 ∈ W₀.1.1) (hu0_ne : u0 ≠ 0) (hW0_le_V₀ : W₀.1.1 ≤ V₀) (hW0_s : ∀ u ∈ W₀.1.1, QuadraticMap.polarBilin Q u s = 0)
+    (e0 : V₀) (hBe0u0 : QuadraticMap.polarBilin Q u0 e0.1 = 1)
+    (hinc_iff : let K := GaloisField p e; let V := Fin d → K
+      let actH : H →* Perm (SubspaceK K V k) :=
+        (subspaceActHom K V h2 k).comp (Subgroup.inclusion (hH_le.trans (PGammaO_le_PGammaL Q)))
+      ∀ W : {W : SubspaceK K V k // W ∈ Ω_sub},
+        (∀ u ∈ W.1.1, QuadraticMap.polarBilin Q s₀.1.rep u = 0) ↔
+          ∃ π : H, π.1 s₀.1 = s₀.1 ∧ actH π W₀.1 = W.1) :
+    let K := GaloisField p e
+    let V := Fin d → K
+    ∀ P₁ P₂ : {P : ℙ K V // P ∈ SingPtsO Q},
+      (∀ W : {W : SubspaceK K V k // W ∈ Ω_sub},
+        (∀ u ∈ W.1.1, QuadraticMap.polarBilin Q P₁.1.rep u = 0) ↔
+          (∀ u ∈ W.1.1, QuadraticMap.polarBilin Q P₂.1.rep u = 0)) → P₁ = P₂ := by
+  classical
+  let K := GaloisField p e
+  let V := Fin d → K
+  haveI : Fintype K := Fintype.ofFinite K
+  have hV₀3 : 3 ≤ Module.finrank (GaloisField p e) V₀ := by omega
+  let B := QuadraticMap.polarBilin Q
+  let Q₀ := Q.comp (V₀.subtype.comp eV₀.symm.toLinearMap)
+  let actH : H →* Perm (SubspaceK K V k) :=
+    (subspaceActHom K V h2 k).comp (Subgroup.inclusion (hH_le.trans (PGammaO_le_PGammaL Q)))
+  have hBcomm : ∀ x y : V, B x y = B y x := fun x y => by
+    simp only [B, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_comm]
+  have hSym : ∀ x y : V, B x y = 0 ↔ B y x = 0 := fun x y => by rw [hBcomm x y]
+  have hBss : B s s = 0 := by simp only [B, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, hQs, smul_zero]
+  have hs_W0 : ∀ u ∈ W₀.1.1, B s u = 0 := fun u hu => (hSym u s).1 (hW0_s u hu)
+  have hs₀_rep : ∃ c : Kˣ, s₀.1.rep = (c : K) • s := by
+    have hmk : Projectivization.mk K s₀.1.rep s₀.1.rep_ne_zero = Projectivization.mk K s hs0 :=
+      (Projectivization.mk_rep s₀.1).trans hs₀_eq
+    obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff K _ _ _ _).1 hmk
+    exact ⟨c, hc.symm⟩
+  let mkH (g : V ≃ₗ[K] V) (hg : g.toEquiv ∈ OmegaV K V Q) : H :=
+    ⟨projHom K V ⟨g.toEquiv, GLV_le_GammaL K V ⟨g, rfl⟩⟩,
+      hPOm ⟨g.toEquiv, hg, fun v hv =>
+        ⟨GammaL_apply_ne_zero ⟨g.toEquiv, GLV_le_GammaL K V ⟨g, rfl⟩⟩ hv,
+         projPerm_mk ⟨g.toEquiv, GLV_le_GammaL K V ⟨g, rfl⟩⟩ v hv _⟩⟩⟩
+  have htransV₀ := (hPrimLit.classicalPolarTrans.2 p e (Module.finrank K V₀) Q₀ he hV₀5 hQ₀_nd).1
+  let E_e0 : V ≃ₗ[K] V := orthEichler Q s e0.1 hQs (hV₀_s e0)
+  have hE_e0_Om : E_e0.toEquiv ∈ OmegaV K V Q := orthEichler_mem_OmegaV hPrimLit he (by omega) Q hQ s e0.1 hQs (hV₀_s e0)
+  have hE_e0_GL : E_e0.toEquiv ∈ GammaL K V := GLV_le_GammaL K V ⟨E_e0, rfl⟩
+  have projPerm_mk' : ∀ (g : V ≃ₗ[K] V) (hgGL : g.toEquiv ∈ GammaL K V) (v : V) (hv : v ≠ 0),
+      projPerm (K := K) (V := V) ⟨g.toEquiv, hgGL⟩ (Projectivization.mk K v hv) =
+        Projectivization.mk K (g v) (g.map_ne_zero_iff.2 hv) := fun g hgGL v hv => projPerm_mk _ v hv _
+  dsimp only
+  intro P₁ P₂ hEq; by_contra hneP
+  obtain ⟨g0, hg0Om, hg0eq⟩ := (hPrimLit.classicalPolarTrans.2 p e d Q he (by omega) hQ).1
+    P₁.1.rep s P₁.1.rep_ne_zero hs0 P₁.2 hQs
+  obtain ⟨L0, hL0eq, hL0Q⟩ := PhaseC_HA.OmegaV_le_GOV Q hg0Om
+  have hL0Om : L0.toEquiv ∈ OmegaV K V Q := hL0eq ▸ hg0Om
+  have hL0B : ∀ x y : V, B (L0 x) (L0 y) = B x y := fun x y => by
+    simp only [B, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, ← map_add, hL0Q]
+  have hL0P₁ : L0 P₁.1.rep = s := (Equiv.congr_fun hL0eq P₁.1.rep).symm.trans hg0eq
+  let π₀ : H := mkH L0 hL0Om
+  have hπ₀P₁ : π₀.1 P₁.1 = s₀.1 := by
+    change projPerm (K := K) (V := V) ⟨L0.toEquiv, GLV_le_GammaL K V ⟨L0, rfl⟩⟩ P₁.1 = _
+    conv_lhs => rw [← Projectivization.mk_rep P₁.1]
+    rw [projPerm_mk' L0 (GLV_le_GammaL K V ⟨L0, rfl⟩) P₁.1.rep P₁.1.rep_ne_zero, hs₀_eq]
+    exact mk_congr _ _ hL0P₁
+  let q₂ : V := L0 P₂.1.rep
+  have hq₂_ne : q₂ ≠ 0 := L0.map_ne_zero_iff.2 P₂.1.rep_ne_zero
+  have hq₂_Q : Q q₂ = 0 := (hL0Q P₂.1.rep).trans P₂.2
+  have hq₂_not_s : q₂ ∉ K ∙ s := fun hm => by
+    obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 hm
+    have ha0 : a ≠ 0 := fun h0 => hq₂_ne (by rw [← ha, h0, zero_smul])
+    have hP₂ : π₀.1 P₂.1 = s₀.1 := by
+      change projPerm (K := K) (V := V) ⟨L0.toEquiv, GLV_le_GammaL K V ⟨L0, rfl⟩⟩ P₂.1 = _
+      conv_lhs => rw [← Projectivization.mk_rep P₂.1]
+      rw [projPerm_mk' L0 (GLV_le_GammaL K V ⟨L0, rfl⟩) P₂.1.rep P₂.1.rep_ne_zero, hs₀_eq]
+      exact (Projectivization.mk_eq_mk_iff K _ _ _ _).2 ⟨Units.mk0 a ha0, ha⟩
+    exact hneP (Subtype.ext (π₀.1.injective (hπ₀P₁.trans hP₂.symm)))
+  have hq₂_all : ∀ π : H, π.1 s₀.1 = s₀.1 → ∀ u ∈ (actH π W₀.1).1, B q₂ u = 0 := fun π hπs u hu => by
+    let W' : {W : SubspaceK K V k // W ∈ Ω_sub} :=
+      ⟨actH (π₀⁻¹ * π) W₀.1, (hinv _ (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 (π₀⁻¹ * π).2)) W₀.1).1 W₀.2⟩
+    have hP₁W' : ∀ x ∈ W'.1.1, B P₁.1.rep x = 0 := fun x hx => by
+      have h1 : L0 x ∈ (actH π W₀.1).1 := by
+        have : actH π₀ W'.1 = actH π W₀.1 := by dsimp [W']; rw [← Perm.mul_apply, ← map_mul, mul_inv_cancel_left]
+        rw [← this, show (actH π₀ W'.1).1 = gammaMapSubspace _ W'.1.1 from subspaceActHom_apply h2 k _ W'.1,
+          mem_gammaMapSubspace]
+        change L0.symm (L0 x) ∈ W'.1.1; rwa [L0.symm_apply_apply]
+      have h2' := (hinc_iff ⟨actH π W₀.1, (hinv _ (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 π.2)) W₀.1).1 W₀.2⟩).2
+        ⟨π, hπs, rfl⟩ (L0 x) h1
+      obtain ⟨cs, hcs⟩ := hs₀_rep
+      rw [hcs, LinearMap.BilinForm.smul_left] at h2'
+      rw [← hL0B, hL0P₁]; exact (mul_eq_zero.1 h2').resolve_left cs.ne_zero
+    have hP₂W' := (hEq W').1 hP₁W'
+    have hu' : L0.symm u ∈ W'.1.1 := by
+      have : actH π₀ W'.1 = actH π W₀.1 := by dsimp [W']; rw [← Perm.mul_apply, ← map_mul, mul_inv_cancel_left]
+      rw [← this, show (actH π₀ W'.1).1 = gammaMapSubspace _ W'.1.1 from subspaceActHom_apply h2 k _ W'.1,
+        mem_gammaMapSubspace] at hu
+      exact hu
+    have := hP₂W' (L0.symm u) hu'
+    rw [← hL0B, L0.apply_symm_apply] at this; exact this
+  by_cases h1 : ∀ u ∈ W₀.1.1, B q₂ u = 0
+  · by_cases hsq : B s q₂ = 0
+    · obtain ⟨⟨hqH, vq⟩, hq_eq⟩ := eHV.surjective q₂
+      obtain ⟨⟨a, b⟩, rfl⟩ := eH₂.surjective hqH
+      have hq_exp : q₂ = a • s + b • s' + vq.1 := by rw [← hq_eq]; exact eHV_eH₂_apply a b vq
+      have hb0 : b = 0 := by
+        have := hsq; rw [hq_exp] at this
+        simp only [map_add, LinearMap.add_apply, LinearMap.BilinForm.smul_right, hBss, mul_zero, zero_add] at this
+        rwa [show B s s' = 1 from hBss', show B s vq.1 = 0 from hV₀_s vq, mul_one, add_zero] at this
+      have hvq_ne : vq ≠ 0 := fun h0 => hq₂_not_s (by
+        rw [hq_exp, hb0, h0, zero_smul, add_zero, Submodule.coe_zero, add_zero]
+        exact Submodule.mem_span_singleton.2 ⟨a, rfl⟩)
+      have hvq_Q : Q vq.1 = 0 := by
+        have hthis : Q (a • s) = 0 := by rw [QuadraticMap.map_smul, hQs, smul_zero]
+        have hthis2 : Q (a • s + vq.1) = Q (a • s) + Q vq.1 := by
+          rw [QuadraticMap.map_add Q, ← QuadraticMap.polarBilin_apply_apply,
+            show ((QuadraticMap.polarBilin Q) (a • s)) vq.1 = 0 by
+              rw [LinearMap.BilinForm.smul_left, show ((QuadraticMap.polarBilin Q) s) vq.1 = 0 from hV₀_s vq, mul_zero],
+            add_zero]
+        have hq := hq₂_Q
+        rw [hq_exp, hb0, zero_smul, add_zero, hthis2, hthis, zero_add] at hq
+        exact hq
+      obtain ⟨za, zb, -, hQza, hQzb, hzab⟩ := exists_hyp_pair_orth (Q.comp V₀.subtype) hQV₀_nd hV₀3
+      obtain ⟨w₁, hw₁_Q, hw₁_nu⟩ : ∃ w₁ : V₀, Q w₁.1 = 0 ∧ B w₁.1 u0 ≠ 0 := by
+        by_contra hall; push Not at hall
+        have hAll : ∀ z : V₀, B z.1 u0 = 0 := fun z => by
+          have hz : z ∈ Submodule.span K {v : V₀ | (Q.comp V₀.subtype) v = 0} := by
+            rw [span_sing_eq_top_of_hyp_orth (Q.comp V₀.subtype) za zb hQza hQzb hzab]; trivial
+          refine Submodule.span_induction (p := fun z _ => B z.1 u0 = 0)
+            (fun v hv => hall v hv) (by simp)
+            (fun _ _ _ _ ha hb => by simp [ha, hb]) (fun c _ _ ha => by simp [ha]) hz
+        exact hu0_ne (congrArg Subtype.val (hQV₀_nd.1 ⟨u0, hW0_le_V₀ hu0_W0⟩ fun y => (hSym y.1 u0).1 (hAll y)))
+      have hw₁_ne : w₁ ≠ 0 := fun h0 => hw₁_nu (by rw [h0, Submodule.coe_zero, map_zero]; rfl)
+      obtain ⟨gm, hgmOm, hgm_eq⟩ := htransV₀ (eV₀ w₁) (eV₀ vq)
+        (fun h => hw₁_ne (eV₀.injective (h.trans (map_zero eV₀).symm)))
+        (fun h => hvq_ne (eV₀.injective (h.trans (map_zero eV₀).symm)))
+        (by simpa [Q₀] using hw₁_Q) (by simpa [Q₀] using hvq_Q)
+      let σ₀ : POmega K (Fin (Module.finrank K V₀) → K) Q₀ :=
+        ⟨projHom K (Fin (Module.finrank K V₀) → K) ⟨gm, GLV_le_GammaL K _ (OmegaV_le_GLV K _ Q₀ (hgmOm))⟩,
+          ⟨gm, hgmOm, fun v hv =>
+            ⟨GammaL_apply_ne_zero (⟨gm, GLV_le_GammaL K _ (OmegaV_le_GLV K _ Q₀ (hgmOm))⟩ : GammaL K (Fin (Module.finrank K V₀) → K)) hv,
+              projPerm_mk (⟨gm, GLV_le_GammaL K _ (OmegaV_le_GLV K _ Q₀ (hgmOm))⟩ : GammaL K (Fin (Module.finrank K V₀) → K)) v hv
+                (GammaL_apply_ne_zero (⟨gm, GLV_le_GammaL K _ (OmegaV_le_GLV K _ Q₀ (hgmOm))⟩ : GammaL K (Fin (Module.finrank K V₀) → K)) hv)⟩⟩⟩
+      obtain ⟨m₀, hm₀Q, hm₀Om, hm₀proj⟩ := hlift_V₀ σ₀
+      have hP := Equiv.congr_fun hm₀proj (Projectivization.mk K (eV₀ w₁) (fun h => hw₁_ne (eV₀.injective (h.trans (map_zero eV₀).symm))))
+      change projPerm (K := K) (V := Fin (Module.finrank K V₀) → K)
+        ⟨(eV₀.symm.trans (m₀.trans eV₀)).toEquiv,
+          GLV_le_GammaL K (Fin (Module.finrank K V₀) → K) ⟨eV₀.symm.trans (m₀.trans eV₀), rfl⟩⟩ _ =
+        projPerm (K := K) (V := Fin (Module.finrank K V₀) → K)
+          ⟨gm, GLV_le_GammaL K (Fin (Module.finrank K V₀) → K) (OmegaV_le_GLV K (Fin (Module.finrank K V₀) → K) Q₀ (hgmOm))⟩ _ at hP
+      have hvw : eV₀ w₁ ≠ 0 := fun h => hw₁_ne (eV₀.injective (h.trans (map_zero eV₀).symm))
+      rw [projPerm_mk ⟨(eV₀.symm.trans (m₀.trans eV₀)).toEquiv, _⟩ (eV₀ w₁) hvw
+            ((eV₀.symm.trans (m₀.trans eV₀)).map_ne_zero_iff.2 hvw),
+          projPerm_mk (⟨gm, GLV_le_GammaL K (Fin (Module.finrank K V₀) → K) (OmegaV_le_GLV K (Fin (Module.finrank K V₀) → K) Q₀ (hgmOm))⟩ : GammaL K (Fin (Module.finrank K V₀) → K))
+            (eV₀ w₁) hvw (GammaL_apply_ne_zero _ hvw)] at hP
+      obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff K _ _ _ _).1 hP
+      have hmw₁ : (m₀ w₁).1 = c.1 • vq.1 := by
+        have h1' := congrArg (fun x => eV₀.symm x) hc
+        simp only [map_smul, Units.smul_def, Equiv.trans_apply, LinearEquiv.coe_toEquiv,
+          LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply, hgm_eq] at h1'
+        exact congrArg Subtype.val h1'.symm
+      have hπ_s : (mkH (mkLevi 1 m₀) hm₀Om).1 s₀.1 = s₀.1 := by
+        change projPerm (K := K) (V := V) ⟨(mkLevi 1 m₀).toEquiv, GLV_le_GammaL K V ⟨mkLevi 1 m₀, rfl⟩⟩ s₀.1 = s₀.1
+        rw [hs₀_eq, projPerm_mk' (mkLevi 1 m₀) (GLV_le_GammaL K V ⟨mkLevi 1 m₀, rfl⟩) s hs0]
+        exact (Projectivization.mk_eq_mk_iff K _ _ _ _).2 ⟨1, by simp [hmkLevi_s]⟩
+      have hu_in : mkLevi 1 m₀ u0 ∈ (actH (mkH (mkLevi 1 m₀) hm₀Om) W₀.1).1 := by
+        rw [show (actH (mkH (mkLevi 1 m₀) hm₀Om) W₀.1).1 = gammaMapSubspace _ W₀.1.1 from subspaceActHom_apply h2 k _ W₀.1,
+          mem_gammaMapSubspace]
+        change (mkLevi 1 m₀).symm (mkLevi 1 m₀ u0) ∈ W₀.1.1
+        rw [(mkLevi 1 m₀).symm_apply_apply]; exact hu0_W0
+      have h0 := hq₂_all (mkH (mkLevi 1 m₀) hm₀Om) hπ_s (mkLevi 1 m₀ u0) hu_in
+      have hq₂_eq' : q₂ = mkLevi 1 m₀ (a • s + c.1⁻¹ • w₁.1) := by
+        have harg : a • s + c.1⁻¹ • w₁.1 = eHV (eH₂ (a, 0), c.1⁻¹ • w₁) := by
+          rw [eHV_eH₂_apply]; simp
+        rw [hq_exp, hb0, zero_smul, add_zero, harg, mkLevi_apply]
+        simp only [Units.val_one, one_mul, inv_one, zero_mul, zero_smul, add_zero, map_smul, Submodule.coe_smul,
+          hmw₁, smul_smul, inv_mul_cancel₀ c.ne_zero, one_smul]
+      have hLB : ∀ x y : V, B (mkLevi 1 m₀ x) (mkLevi 1 m₀ y) = B x y := fun x y => by
+        simp only [B, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, ← map_add, hmkLevi_Q 1 m₀ hm₀Q]
+      have hBexp : B (a • s + c.1⁻¹ • w₁.1) u0 = a * B s u0 + c.1⁻¹ * B w₁.1 u0 := by
+        rw [map_add, LinearMap.add_apply, LinearMap.BilinForm.smul_left, LinearMap.BilinForm.smul_left]
+      rw [hq₂_eq', hLB, hBexp, hs_W0 u0 hu0_W0, mul_zero, zero_add] at h0
+      exact hw₁_nu ((mul_eq_zero.1 h0).resolve_left (inv_ne_zero c.ne_zero))
+    · have hE_s : (mkH E_e0 hE_e0_Om).1 s₀.1 = s₀.1 := by
+        change projPerm (K := K) (V := V) ⟨E_e0.toEquiv, hE_e0_GL⟩ s₀.1 = s₀.1
+        rw [hs₀_eq, projPerm_mk' E_e0 hE_e0_GL s hs0]
+        have : E_e0 s = s := by
+          rw [orthEichler_apply_perp Q s e0.1 hQs (hV₀_s e0) hBss, hV₀_s e0, zero_smul, add_zero]
+        exact mk_congr _ _ this
+      have hu_in : u0 + s ∈ (actH (mkH E_e0 hE_e0_Om) W₀.1).1 := by
+        have h1' : E_e0 u0 = u0 + s := by
+          rw [orthEichler_apply_perp Q s e0.1 hQs (hV₀_s e0) (hW0_s u0 hu0_W0), hBe0u0, one_smul]
+        rw [show (actH (mkH E_e0 hE_e0_Om) W₀.1).1 = gammaMapSubspace _ W₀.1.1 from subspaceActHom_apply h2 k _ W₀.1,
+          mem_gammaMapSubspace, ← h1']
+        change E_e0.symm (E_e0 u0) ∈ W₀.1.1; rw [E_e0.symm_apply_apply]; exact hu0_W0
+      have h0 := hq₂_all (mkH E_e0 hE_e0_Om) hE_s (u0 + s) hu_in
+      rw [map_add, h1 u0 hu0_W0, zero_add] at h0
+      exact hsq ((hSym q₂ s).1 h0)
+  · push Not at h1; obtain ⟨u, huW, hqu⟩ := h1
+    exact hqu (hq₂_all 1 rfl u (by simpa using huW))
 
 end G4NKGenOrthAux
 

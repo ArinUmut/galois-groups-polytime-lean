@@ -107,6 +107,36 @@ lemma listSize_getD_zero_le (g : NFPoly) : listSize (g.getD 0 ([] : List ℚ)) �
     simp only [List.getD_cons_zero, NFPoly.size, List.map_cons, List.sum_cons]
     omega
 
+private lemma nfPolyLift_size_le (coord : List ℚ) (g : NFPoly) {Wc Wg : ℕ}
+    (hco : listSize coord ≤ Wc) (hg : g.size ≤ Wg) :
+    (nfPolyLift coord g).size ≤
+      Wg * (256 * (Wg + 1) ^ 2 * (Wc + 1) * (Wg + Wc + 4) ^ 2) + 1 := by
+  have h2 : ∀ c ∈ g, listSize (qpolyHorner c coord) ≤
+      256 * (Wg + 1) ^ 2 * (Wc + 1) * (Wg + Wc + 4) ^ 2 := fun c hc => by
+    have hcsz : listSize c ≤ g.size :=
+      (List.le_sum_of_mem (List.mem_map_of_mem hc : listSize c ∈ g.map listSize)).trans
+        (by unfold NFPoly.size; omega)
+    have hclen : c.length ≤ Wg := (listSize_ge_length c).trans (hcsz.trans hg)
+    have hcolen : coord.length ≤ Wc := (listSize_ge_length coord).trans hco
+    refine (listSize_qpolyHorner_le c coord).trans ?_
+    exact Nat.mul_le_mul
+      (Nat.mul_le_mul (Nat.mul_le_mul_left 256 (Nat.pow_le_pow_left (Nat.add_le_add_right hclen 1) 2))
+        (Nat.add_le_add_right hcolen 1))
+      (Nat.pow_le_pow_left (Nat.add_le_add_right (Nat.add_le_add (hcsz.trans hg) hco) 4) 2)
+  have hlen : g.length ≤ Wg := (nfPoly_len_le_size g).trans hg
+  have hsum : (g.map fun c => listSize (qpolyHorner c coord)).sum ≤
+      g.length * (256 * (Wg + 1) ^ 2 * (Wc + 1) * (Wg + Wc + 4) ^ 2) := by
+    clear hlen hg
+    induction g with
+    | nil => simp
+    | cons c cs ih =>
+      rw [List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul, Nat.add_comm (cs.length * _)]
+      exact Nat.add_le_add (h2 c List.mem_cons_self) (ih fun x hx => h2 x (List.mem_cons_of_mem _ hx))
+  have hsz_eq : (nfPolyLift coord g).size = (g.map fun c => listSize (qpolyHorner c coord)).sum + 1 := by
+    rw [nfPolyLift, NFPoly.size, List.map_map]; rfl
+  rw [hsz_eq]
+  exact Nat.add_le_add_right (hsum.trans (Nat.mul_le_mul_right _ hlen)) 1
+
 /-- Approximation-list sizes are subadditive under append. -/
 lemma approxListSize_append_le (l₁ l₂ : List (ℚ × ℚ)) :
     approxListSize (l₁ ++ l₂) ≤ approxListSize l₁ + approxListSize l₂ := by
@@ -170,16 +200,18 @@ private structure LCost where
 
 private def jB (C : LCost) : ℕ → ℕ := fun X => C.Kj * (4 * X + 2) ^ C.Kj
 private def pB (C : LCost) : ℕ → ℕ := fun X => C.Kp * (2 * jB C X + X + 8) ^ C.Kp
+private def liftB (C : LCost) : ℕ → ℕ :=
+  fun X => jB C X * (256 * (jB C X + 1) ^ 2 * (pB C X + 1) * (jB C X + pB C X + 4) ^ 2) + 1
 private def l1B (C : LCost) : ℕ → ℕ :=
-  fun X => C.Kl * (120 + pB C X + jB C X + X + 2) ^ C.Kl
+  fun X => C.Kl * (120 + pB C X + liftB C X + X + 2) ^ C.Kl
 private def mB (C : LCost) : ℕ → ℕ := fun X => 160 * (2 * jB C X + 2) ^ 160
 private def l2B (C : LCost) : ℕ → ℕ :=
   fun X => C.Kl * (720 + jB C X + mB C X + 2 * X + 2) ^ C.Kl
 private def dB (C : LCost) : ℕ → ℕ := fun X => C.Kd * (2 * X + 720 + 2) ^ C.Kd
 private def sB (C : LCost) : ℕ → ℕ := fun _ => 720 * (C.Kq * 3 ^ C.Kq)
-private def iB (C : LCost) : ℕ → ℕ := fun X => C.Ki * (pB C X + jB C X + 2) ^ C.Ki
-private def linB (C : LCost) : ℕ → ℕ := fun X => C.KA * (pB C X + jB C X + 2) ^ C.KA
-private def askB (C : LCost) : ℕ → ℕ := fun X => C.Kq * (pB C X + jB C X + 2) ^ C.Kq
+private def iB (C : LCost) : ℕ → ℕ := fun X => C.Ki * (pB C X + liftB C X + 2) ^ C.Ki
+private def linB (C : LCost) : ℕ → ℕ := fun X => C.KA * (pB C X + liftB C X + 2) ^ C.KA
+private def askB (C : LCost) : ℕ → ℕ := fun X => C.Kq * (pB C X + liftB C X + 2) ^ C.Kq
 private def prB (C : LCost) : ℕ → ℕ := fun X => (pB C X + linB C X + X + 8) ^ 2 + 16
 private def thB (C : LCost) : ℕ → ℕ := fun X => C.Kas * (pB C X + prB C X + 2) ^ C.Kas
 private def evB (C : LCost) : ℕ → ℕ :=
@@ -199,6 +231,13 @@ private lemma polyB_jB (Kj : ℕ) : PolyB (fun X => Kj * (4 * X + 2) ^ Kj) :=
 private lemma polyB_pB (f : ℕ → ℕ) (hf : PolyB f) (Kp : ℕ) :
     PolyB (fun X => Kp * (2 * f X + X + 8) ^ Kp) :=
   polyB_cbd (polyB_add (polyB_add (polyB_mul (polyB_const 2) hf) polyB_id) (polyB_const 6)) Kp
+
+private lemma polyB_liftB (j p : ℕ → ℕ) (hj : PolyB j) (hp : PolyB p) :
+    PolyB (fun X => j X * (256 * (j X + 1) ^ 2 * (p X + 1) * (j X + p X + 4) ^ 2) + 1) :=
+  polyB_add (polyB_mul hj (polyB_mul (polyB_mul (polyB_mul (polyB_const 256)
+    (polyB_pow (polyB_add hj (polyB_const 1)) 2))
+    (polyB_add hp (polyB_const 1)))
+    (polyB_pow (polyB_add (polyB_add hj hp) (polyB_const 4)) 2))) (polyB_const 1)
 
 private lemma polyB_l1B (f g : ℕ → ℕ) (hf : PolyB f) (hg : PolyB g) (Kl : ℕ) :
     PolyB (fun X => Kl * (120 + f X + g X + X + 2) ^ Kl) :=
@@ -301,7 +340,7 @@ private lemma linkBody_cost {O : GOracle} (hO : Level0Spec O) (C : LCost) (X m :
         have h1 := hF; have h2 := hh1; omega
       dsimp only [pB]
       exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left harg _)
-    have hXs : Kx.size ≤ pB C X := by
+    have hXs_all : Kx.size + listSize w₁ + listSize w₂ ≤ pB C X := by
       have h' := (hKp F₁₂ h₁' (a₁.getD x.1 (0, 0))).2
       rw [hX] at h'
       simp only at h'
@@ -313,31 +352,36 @@ private lemma linkBody_cost {O : GOracle} (hO : Level0Spec O) (C : LCost) (X m :
           pB C X := by
         dsimp only [pB]
         exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left harg _)
-      omega
+      exact h'.trans hmono
+    have hXs : Kx.size ≤ pB C X := by omega
+    have hw1 : listSize w₁ ≤ pB C X := by omega
+    have h₂x_sz : (nfPolyLift w₁ h₂').size ≤ liftB C X := by
+      dsimp only [liftB]
+      exact nfPolyLift_size_le w₁ h₂' hw1 hh2
     simp only [Prog.cost_bind, cost_askFactorNF]
-    have hqsz : (Query.factorNF Kx h₂').size + 2 ≤ pB C X + jB C X + 2 := by
+    have hqsz : (Query.factorNF Kx (nfPolyLift w₁ h₂')).size + 2 ≤ pB C X + liftB C X + 2 := by
       simp only [Query.size]
-      have h1 := hXs; have h2 := hh2; omega
-    have hask : O.cost (.factorNF Kx h₂') ≤ askB C X := by
-      refine (hKq (.factorNF Kx h₂')).trans ?_
+      have h1 := hXs; have h2 := h₂x_sz; omega
+    have hask : O.cost (.factorNF Kx (nfPolyLift w₁ h₂')) ≤ askB C X := by
+      refine (hKq (.factorNF Kx (nfPolyLift w₁ h₂'))).trans ?_
       dsimp only [askB]
       exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hqsz _)
-    have hfsA : (((askFactorNF Kx h₂').run O).map NFPoly.size).sum + 1 ≤ linB C X := by
-      refine (hKA (.factorNF Kx h₂')).trans ?_
+    have hfsA : (((askFactorNF Kx (nfPolyLift w₁ h₂')).run O).map NFPoly.size).sum + 1 ≤ linB C X := by
+      refine (hKA (.factorNF Kx (nfPolyLift w₁ h₂'))).trans ?_
       dsimp only [linB]
       exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hqsz _)
-    have hlinBsz : ∀ lin ∈ (askFactorNF Kx h₂').run O, lin.size ≤ linB C X := by
+    have hlinBsz : ∀ lin ∈ (askFactorNF Kx (nfPolyLift w₁ h₂')).run O, lin.size ≤ linB C X := by
       intro lin hlin
-      have h1 : lin.size ≤ (((askFactorNF Kx h₂').run O).map NFPoly.size).sum :=
+      have h1 : lin.size ≤ (((askFactorNF Kx (nfPolyLift w₁ h₂')).run O).map NFPoly.size).sum :=
         List.le_sum_of_mem (List.mem_map_of_mem (f := NFPoly.size) hlin)
       omega
-    cases hfind : ((askFactorNF Kx h₂').run O).find? (fun g => g.length == 2) with
+    cases hfind : ((askFactorNF Kx (nfPolyLift w₁ h₂')).run O).find? (nfIsDegOne Kx) with
     | none =>
       simp only [hfind, Prog.cost_pure', add_zero]
       dsimp only [bB]
       omega
     | some lin =>
-      have hlin : lin ∈ (askFactorNF Kx h₂').run O := List.mem_of_find?_eq_some hfind
+      have hlin : lin ∈ (askFactorNF Kx (nfPolyLift w₁ h₂')).run O := List.mem_of_find?_eq_some hfind
       dsimp only
       simp only [Prog.cost_bind]
       have hlinP : NFPoly.size [qpolyNeg (lin.getD 0 [])] ≤ linB C X + 1 := by
@@ -442,20 +486,21 @@ private lemma linkConsts {O : GOracle} (hO : Level0Spec O) (hA : AnsSizeBound O)
   let C : LCost := ⟨Kj, Kp, Kl, Kd, Ki, Ke, Kn, Kas, Kq, KA⟩
   have hjB : PolyB (jB C) := polyB_jB C.Kj
   have hpB : PolyB (pB C) := polyB_pB (jB C) hjB C.Kp
-  have hlinB : PolyB (linB C) := polyB_iB (pB C) (jB C) hpB hjB C.KA
-  have haskB : PolyB (askB C) := polyB_askB (pB C) (jB C) hpB hjB C.Kq
+  have hliftB : PolyB (liftB C) := polyB_liftB (jB C) (pB C) hjB hpB
+  have hlinB : PolyB (linB C) := polyB_iB (pB C) (liftB C) hpB hliftB C.KA
+  have haskB : PolyB (askB C) := polyB_askB (pB C) (liftB C) hpB hliftB C.Kq
   have hprB : PolyB (prB C) := polyB_prB (pB C) (linB C) hpB hlinB
   have hthB : PolyB (thB C) := polyB_thB (pB C) (prB C) hpB hprB C.Kas
   have hevB : PolyB (evB C) := polyB_evB (pB C) (linB C) (prB C) hpB hlinB hprB C.Ke
   have hvB : PolyB (vB C) := polyB_vB (linB C) (thB C) hlinB hthB
   have hnB : PolyB (nB C) := polyB_nB (vB C) hvB C.Kn
   have hbB : PolyB (bB C) := polyB_bB (pB C) (askB C) (evB C) (nB C) hpB haskB hevB hnB
-  have hl1B : PolyB (l1B C) := polyB_l1B (pB C) (jB C) hpB hjB C.Kl
+  have hl1B : PolyB (l1B C) := polyB_l1B (pB C) (liftB C) hpB hliftB C.Kl
   have hmB : PolyB (mB C) := polyB_mB (jB C) hjB
   have hl2B : PolyB (l2B C) := polyB_l2B (jB C) (mB C) hjB hmB C.Kl
   have hdB : PolyB (dB C) := polyB_dB C.Kd
   have hsB : PolyB (sB C) := polyB_const (720 * (C.Kq * 3 ^ C.Kq))
-  have hiB : PolyB (iB C) := polyB_iB (pB C) (jB C) hpB hjB C.Ki
+  have hiB : PolyB (iB C) := polyB_iB (pB C) (liftB C) hpB hliftB C.Ki
   obtain ⟨K, hK⟩ := polyB_tB (jB C) (pB C) (l1B C) (l2B C) (dB C) (sB C) (iB C) (bB C)
     hjB hpB hl1B hl2B hdB hsB hiB hbB
   exact ⟨C, K, hK, hKj, hKp, hKl, hKd, hKi, hKe, hKn, fun K P => (hKas K P).1, hKq, hKA⟩
@@ -601,7 +646,7 @@ private lemma testPairLink_body_hm6 {O : GOracle} (hO : Level0Spec O) (hA : AnsS
           | mk K₀ pK =>
             obtain ⟨u₁, u₂⟩ := pK
             try dsimp only
-            have hPK : K₀.size ≤ pB C X := by
+            have hPK_all : K₀.size + listSize u₁ + listSize u₂ ≤ pB C X := by
               have h := (hKp F₁₂ h₁' ((relApprox c₁).getD 0 (0, 0))).2
               rw [hP] at h
               simp only at h
@@ -614,18 +659,23 @@ private lemma testPairLink_body_hm6 {O : GOracle} (hO : Level0Spec O) (hA : AnsS
                   approxSize ((relApprox c₁).getD 0 (0, 0)) + 2) ^ C.Kp ≤ pB C X := by
                 dsimp only [pB]
                 exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left harg _)
-              omega
+              exact h.trans hmono
+            have hPK : K₀.size ≤ pB C X := by omega
+            have hPu1 : listSize u₁ ≤ pB C X := by omega
+            have h₂₀_sz : (nfPolyLift u₁ h₂').size ≤ liftB C X := by
+              dsimp only [liftB]
+              exact nfPolyLift_size_le u₁ h₂' hPu1 hJ22
             rw [dif_pos hm6]
             ·
               try simp only [Prog.cost_bind]
-              have hL1cost : (landauLabRelP K₀ h₂' (relApprox c₂) 120).cost O ≤ l1B C X := by
-                refine (hKl K₀ h₂' (relApprox c₂) 120).trans ?_
-                have harg : 120 + K₀.size + h₂'.size + approxListSize (relApprox c₂) + 2 ≤
-                    120 + pB C X + jB C X + X + 2 := by
-                  have h1 := hPK; have h2 := hJ22; have h3 := happrox c₂; omega
+              have hL1cost : (landauLabRelP K₀ (nfPolyLift u₁ h₂') (relApprox c₂) 120).cost O ≤ l1B C X := by
+                refine (hKl K₀ (nfPolyLift u₁ h₂') (relApprox c₂) 120).trans ?_
+                have harg : 120 + K₀.size + (nfPolyLift u₁ h₂').size + approxListSize (relApprox c₂) + 2 ≤
+                    120 + pB C X + liftB C X + X + 2 := by
+                  have h1 := hPK; have h2 := h₂₀_sz; have h3 := happrox c₂; omega
                 dsimp only [l1B]
                 exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left harg _)
-              cases hlan1 : (landauLabRelP K₀ h₂' (relApprox c₂) 120).run O with
+              cases hlan1 : (landauLabRelP K₀ (nfPolyLift u₁ h₂') (relApprox c₂) 120).run O with
               | none =>
                 simp only [hlan1, Prog.cost_pure', add_zero]
                 omega
@@ -828,7 +878,7 @@ private lemma testPairLink_body_not_hm6 {O : GOracle} (hO : Level0Spec O) (hA : 
           | mk K₀ pK =>
             obtain ⟨u₁, u₂⟩ := pK
             try dsimp only
-            have hPK : K₀.size ≤ pB C X := by
+            have hPK_all : K₀.size + listSize u₁ + listSize u₂ ≤ pB C X := by
               have h := (hKp F₁₂ h₁' ((relApprox c₁).getD 0 (0, 0))).2
               rw [hP] at h
               simp only at h
@@ -841,12 +891,17 @@ private lemma testPairLink_body_not_hm6 {O : GOracle} (hO : Level0Spec O) (hA : 
                   approxSize ((relApprox c₁).getD 0 (0, 0)) + 2) ^ C.Kp ≤ pB C X := by
                 dsimp only [pB]
                 exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left harg _)
-              omega
+              exact h.trans hmono
+            have hPK : K₀.size ≤ pB C X := by omega
+            have hPu1 : listSize u₁ ≤ pB C X := by omega
+            have h₂₀_sz : (nfPolyLift u₁ h₂').size ≤ liftB C X := by
+              dsimp only [liftB]
+              exact nfPolyLift_size_le u₁ h₂' hPu1 hJ22
             rw [dif_neg hm6]
-            have hirr : (isIrredNFP K₀ h₂').cost O ≤ iB C X := by
-              refine (hKi K₀ h₂').trans ?_
-              have harg : K₀.size + h₂'.size + 2 ≤ pB C X + jB C X + 2 := by
-                have h1 := hPK; have h2 := hJ22; omega
+            have hirr : (isIrredNFP K₀ (nfPolyLift u₁ h₂')).cost O ≤ iB C X := by
+              refine (hKi K₀ (nfPolyLift u₁ h₂')).trans ?_
+              have harg : K₀.size + (nfPolyLift u₁ h₂').size + 2 ≤ pB C X + liftB C X + 2 := by
+                have h1 := hPK; have h2 := h₂₀_sz; omega
               dsimp only [iB]
               exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left harg _)
             have hstep : ∀ x : Fin m,
@@ -854,7 +909,7 @@ private lemma testPairLink_body_not_hm6 {O : GOracle} (hO : Level0Spec O) (hA : 
               fun x => linkBody_cost hO C X m hJ1 hJ21 hJ22 (happrox c₂) (hzW c₁) (hzW c₂)
                 (hlenA c₂) hKp hKq hKA hKas hKe hKn x
             try simp only [Prog.cost_bind]
-            by_cases hib : (isIrredNFP K₀ h₂').run O = true
+            by_cases hib : (isIrredNFP K₀ (nfPolyLift u₁ h₂')).run O = true
             · rw [if_pos hib]
               simp only [Prog.cost_bind, Prog.cost_pure', add_zero, zero_add]
               omega

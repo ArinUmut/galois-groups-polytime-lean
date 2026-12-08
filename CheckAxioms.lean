@@ -2343,6 +2343,29 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.g3CoordP_good
 #print axioms GaloisGroups.E2E.Primitive.g3CoordP_cost
 
+-- PhaseD_AS.G3Flag
+#print axioms GaloisGroups.E2E.Primitive.g3_exists_e1Graph
+#print axioms GaloisGroups.E2E.Primitive.tryG3GraphP_complete
+#print axioms GaloisGroups.E2E.Primitive.g3RecogP_complete
+#print axioms GaloisGroups.E2E.Primitive.g3OuterQRHFreeP_sound
+#print axioms GaloisGroups.E2E.Primitive.g3OuterQRHFreeP_complete
+#print axioms GaloisGroups.E2E.Primitive.g3OuterQRHFreeP_cost
+#print axioms GaloisGroups.E2E.Primitive.g3BranchQRHFreeP_sound
+#print axioms GaloisGroups.E2E.Primitive.g3BranchQRHFreeP_complete
+#print axioms GaloisGroups.E2E.Primitive.g3BranchQRHFreeP_cost
+#print axioms GaloisGroups.E2E.Primitive.g3BranchQRHFreeP_isASBranchQRHFreeAlg
+#print axioms GaloisGroups.E2E.Primitive.g3OuterChebP_cost
+#print axioms GaloisGroups.E2E.Primitive.g3BranchP_cost
+#print axioms GaloisGroups.E2E.Primitive.g3BranchP_isASBranchAlg
+
+-- PhaseD_AS.G4Recog
+#print axioms GaloisGroups.E2E.Primitive.g4RecogCandsP_complete_nondeg
+#print axioms GaloisGroups.E2E.Primitive.g4RecogCandsP_complete_sing
+#print axioms GaloisGroups.E2E.Primitive.g4RecogCandsP_complete
+#print axioms GaloisGroups.E2E.Primitive.g4RecogP_complete
+#print axioms GaloisGroups.E2E.Primitive.g4RecogP_complete_qrhFree
+#print axioms GaloisGroups.E2E.Primitive.g4RecogP_complete_complexPoly
+
 -- PhaseB_PA_Classical
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fMProjDataP_sound
 #print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fMProjDataP_complete
@@ -2418,6 +2441,8 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.nfPolyMul_size_le
 #print axioms GaloisGroups.E2E.Primitive.testPairLinkP_cost
 #print axioms GaloisGroups.E2E.Primitive.giantLinkPartition
+#print axioms GaloisGroups.E2E.Primitive.giantLinkSocle_of_socleLinkInput
+#print axioms GaloisGroups.E2E.Primitive.giantLinkSocle_of_blockData
 #print axioms GaloisGroups.E2E.Primitive.final_bound
 
 end PrimitiveLayer2

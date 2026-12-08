@@ -1,6 +1,6 @@
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.SetupCore
 import GaloisGroups.E2E.Primitive.OuterShared.Tschirnhaus
-import GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.BoseMesner
+import GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.Bridge
 import GaloisGroups.E2E.Primitive.Omega2fSLP.BoseMesner
 import GaloisGroups.E2E.Primitive.Omega2fSLP.O6Minus
 import GaloisGroups.E2E.Primitive.Omega2fSLP.MProjSLP
@@ -16,19 +16,13 @@ Tier 0 setup for `PA` projective even-characteristic orthogonal components `PΩ^
    `5 ≤ m₀`, exact Bose–Mesner dimensions `d₀, d_S, |S|`, odd Dickson rank `D(t) = 1` via
    `Omega2fSLP.o6mDicksonRank2Mod2P`, and exact working precision `paPOmega2fPrecBound` via
    `OuterShared.mProjTschirnhausPrecBound`.
-2. Direct delegation `paPOmega2fDicksonSLPP` to `OuterShared.Tschirnhaus.mProjTschirnhausP`.
-3. `Ω`-invariance, `O \ Ω` transvection anti-invariance (via `wtheta_trace_and_odd_mult`),
-   dyadic non-vanishing, explicit SLP measure bounds, and uniform `PolyB` cost as direct
-   corollaries of `OuterShared.Tschirnhaus.mProjTschirnhausP_*`.
-4. Bridge to the shared `OuterShared.Orth2fKSN` data: `POmega2fMProjData.toOrth2fKSNData` (same
-   Bose–Mesner dimensions, `ψ`, `B₁, Wθ, VS` blocks and `z₀`, with the trivial `K_{SN}` coupling),
-   plus the exact point of divergence between the plain `M_proj` circuit and the
-   `K_{SN}`-coupled `orth2fKSNDicksonSLPP` (`ksnCoeff_one_trivial`,
-   `paPOmega2fDicksonSLPP_migration_obstruction`).
-
-`mProjTschirnhausPrecBound_mono` and `involution_det_eq_neg_one_of_trace` are thin re-exports of
-`OuterShared.Orth2fKSN.{mProjTschirnhausPrecBound_mono,involution_det_eq_neg_one_of_trace}`
-(`Orth2fKSN/BoseMesner.lean`); the `PA` names are unchanged.
+2. Direct delegation `paPOmega2fDicksonSLPP` to `OuterShared.Tschirnhaus.mProjTschirnhausP`,
+   together with its compatibility shadow `POmega2fMProjData.toOrth2fKSNData`.
+3. Direct hook to the verified `K_{SN}`-coupled `OuterShared.Orth2fKSN.Bridge` API:
+   * `paPOmega2fKSNBuildP` (`orth2fKSNBuildP` with `5 ≤ m₀` guard),
+   * `paPOmega2fKSNDicksonSLPP` (`orth2fKSNDicksonSLPP`), with `_eval`, `_invariant`,
+     `_antiinvariant`, `_nonvanishing_dyadic`, `_measure_le`, and `_cost`,
+   * `O6mBaseData` / `O4mGramData` / inductive reduction wrappers from `Orth2fKSN.{Bridge,Induction}`.
 -/
 
 namespace GaloisGroups.E2E.Primitive.PhaseB_PA_Classical
@@ -687,5 +681,273 @@ theorem paPOmega2fDicksonSLPP_migration_obstruction {n : ℕ} (data : POmega2fMP
 end Orth2fKSNBridge
 
 end Proofs
+
+/-! ## Section 7: Direct Hook to `OuterShared.Orth2fKSN.Bridge` (`K_{SN}`-Coupled Path) -/
+
+section Orth2fKSNDirect
+
+open OuterShared.Orth2fKSN
+
+/-- Validating builder for `PA PΩ^ε_{2m₀}(2^f)` (`m₀ ≥ 5`) delegating directly to
+`OuterShared.Orth2fKSN.orth2fKSNBuildP`. Enforces `5 ≤ inp.m₀` in addition to the shared
+`3 ≤ m₀`, even `q ≥ 2`, `ε ∈ {1, -1}`, non-empty modulus `ψ`, and matching Bose–Mesner block
+dimensions. -/
+def paPOmega2fKSNBuildP (inp : Orth2fInput) : GProg (Option Orth2fKSNData) := do
+  if decide (5 ≤ inp.m₀) then
+    orth2fKSNBuildP inp
+  else
+    pure none
+
+/-- The `K_{SN}`-coupled Dickson-SLP circuit for `PA PΩ^ε_{2m₀}(2^f)`, delegating directly to
+`OuterShared.Orth2fKSN.orth2fKSNDicksonSLPP`. -/
+def paPOmega2fKSNDicksonSLPP {n : ℕ} (data : Orth2fKSNData) (pts : List (SLP n))
+    (yApprox : List (ℚ × ℚ)) (M_bits : ℕ) : GProg (List ℤ × List (SLP n)) :=
+  orth2fKSNDicksonSLPP data pts yApprox M_bits
+
+#assert_computable GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fKSNBuildP
+#assert_computable GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paPOmega2fKSNDicksonSLPP
+
+noncomputable section KSNBridgeProofs
+
+/-- Soundness of `paPOmega2fKSNBuildP`: certifies `5 ≤ inp.m₀` together with all validated
+`Orth2fKSNData` fields from `orth2fKSNBuildP_sound`. -/
+theorem paPOmega2fKSNBuildP_sound {O : GOracle} {inp : Orth2fInput} {data : Orth2fKSNData}
+    (hrun : (paPOmega2fKSNBuildP inp).run O = some data) :
+    5 ≤ inp.m₀ ∧ data = orth2fKSNDataOf inp ∧ 3 ≤ inp.m₀ ∧ 2 ≤ inp.q ∧ 2 ∣ inp.q ∧
+      (inp.ε = 1 ∨ inp.ε = -1) ∧ 1 ≤ inp.ψ.length ∧
+      inp.B₁.length = (orthD0 inp.m₀ inp.q inp.ε).toNat + (orthDS inp.m₀ inp.q inp.ε).toNat ∧
+      inp.Wθ.length = (orthD0 inp.m₀ inp.q inp.ε).toNat ∧
+      inp.VS.length = (orthDS inp.m₀ inp.q inp.ε).toNat := by
+  unfold paPOmega2fKSNBuildP at hrun
+  split_ifs at hrun with hm5
+  · exact ⟨of_decide_eq_true hm5, orth2fKSNBuildP_sound hrun⟩
+  · simp [Prog.run_pure'] at hrun
+
+/-- Completeness of `paPOmega2fKSNBuildP` for `5 ≤ inp.m₀` and valid Bose–Mesner block dims. -/
+theorem paPOmega2fKSNBuildP_complete {O : GOracle} (inp : Orth2fInput) (hm : 5 ≤ inp.m₀)
+    (hq : 2 ≤ inp.q) (hqeven : 2 ∣ inp.q) (hε : inp.ε = 1 ∨ inp.ε = -1)
+    (hψ : 1 ≤ inp.ψ.length)
+    (hB₁ : inp.B₁.length = (orthD0 inp.m₀ inp.q inp.ε).toNat + (orthDS inp.m₀ inp.q inp.ε).toNat)
+    (hWθ : inp.Wθ.length = (orthD0 inp.m₀ inp.q inp.ε).toNat)
+    (hVS : inp.VS.length = (orthDS inp.m₀ inp.q inp.ε).toNat) :
+    ∃ data, (paPOmega2fKSNBuildP inp).run O = some data ∧ data = orth2fKSNDataOf inp := by
+  obtain ⟨data, hrun⟩ :=
+    orth2fKSNBuildP_complete inp (by omega) hq hqeven hε hψ hB₁ hWθ hVS
+  have h5 : decide (5 ≤ inp.m₀) = true := decide_eq_true hm
+  have hsound := orth2fKSNBuildP_sound hrun
+  refine ⟨data, ?_, hsound.1⟩
+  unfold paPOmega2fKSNBuildP
+  rwa [ite_eq_left h5]
+
+/-- Uniform `PolyB` cost bound for `paPOmega2fKSNBuildP`, wrapping `orth2fKSNBuildP_cost`. -/
+theorem paPOmega2fKSNBuildP_cost {O : GOracle} (hO : Level0Spec O)
+    {B_m₀ B_S B_r B_mat B_N1 : ℕ → ℕ}
+    (hm₀ : PolyB B_m₀) (hS : PolyB B_S) (hr : PolyB B_r) (hmat : PolyB B_mat)
+    (hN1 : PolyB B_N1) :
+    ∃ K : ℕ, ∀ (X : ℕ) (inp : Orth2fInput),
+      inp.m₀ ≤ B_m₀ X → (orthSCard inp.m₀ inp.q inp.ε).toNat ≤ B_S X →
+      inp.ψ.length ≤ B_r X → inp.B₁.length ≤ B_S X → inp.Wθ.length ≤ B_S X →
+      inp.VS.length ≤ B_S X →
+      (enumN1Vecs inp.ops inp.qMat).length ≤ B_N1 X →
+      ringEntryConstBits (mProjKSNRingEntries inp.ψ.length
+        (orthSCard inp.m₀ inp.q inp.ε).toNat (enumN1Vecs inp.ops inp.qMat).length
+        (buildTransvAct inp.ops inp.qMat (enumN1Vecs inp.ops inp.qMat)
+          (fun s => inp.sReps.getD s.1 (fun _ => inp.ops.zero)))
+        inp.B₁ inp.Wθ inp.VS) ≤ B_mat X →
+      (paPOmega2fKSNBuildP inp).cost O ≤ K * (X + 2) ^ K := by
+  obtain ⟨K, hK⟩ := orth2fKSNBuildP_cost hO hm₀ hS hr hmat hN1
+  refine ⟨K, fun X inp hm0X hSX hrX hB1X hWthX hVSX hN1X hcbX => ?_⟩
+  unfold paPOmega2fKSNBuildP
+  split_ifs
+  · exact hK X inp hm0X hSX hrX hB1X hWthX hVSX hN1X hcbX
+  · simp [Prog.cost_pure']
+
+/-- Uniform `PolyB` precision bound for the `K_{SN}`-coupled Dickson SLP. -/
+theorem paPOmega2fKSNPrecBound_polyB
+    {B_d₀ B_dS B_S B_N1 B_M B_r B_mat : ℕ → ℕ}
+    (hd₀ : PolyB B_d₀) (hdS : PolyB B_dS) (hS : PolyB B_S)
+    (hN1 : PolyB B_N1) (hM : PolyB B_M) (hr : PolyB B_r) (hmat : PolyB B_mat) :
+    ∃ B_p : ℕ → ℕ, PolyB B_p ∧ ∀ (X : ℕ) (d : Orth2fKSNData) (M_bits : ℕ),
+      d.d₀ ≤ B_d₀ X → d.dS ≤ B_dS X → d.S ≤ B_S X → d.N₁ ≤ B_N1 X →
+      M_bits ≤ B_M X → d.ψ.length ≤ B_r X →
+      (d.ψ.map bitLen).foldr max 2 ≤ B_mat X →
+      ringEntryConstBits (mProjKSNRingEntries d.ψ.length d.S d.N₁ d.transvAct d.B₁ d.Wθ d.VS) ≤
+        B_mat X →
+      orth2fKSNPrecBound d M_bits ≤ B_p X :=
+  orth2fKSNPrecBound_polyB hd₀ hdS hS hN1 hM hr hmat
+
+/-- Exact evaluation of `paPOmega2fKSNDicksonSLPP` via `orth2fKSNDicksonSLPP_eval`. -/
+theorem paPOmega2fKSNDicksonSLPP_eval {n : ℕ} (O : GOracle) (d : Orth2fKSNData)
+    (hψ : 1 ≤ d.ψ.length) (hB₁ : d.B₁.length = d.d₀ + d.dS) (hWθ : d.Wθ.length = d.d₀)
+    (hVS : d.VS.length = d.dS) (hinv : ∀ w s, d.transvAct w (d.transvAct w s) = s)
+    (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ) (α : ℂ)
+    (hα : Polynomial.aeval α (monicPolyOfList d.ψ) = 0) :
+    let res := (paPOmega2fKSNDicksonSLPP d pts yApprox M_bits).run O
+    res.1.length = d.S ∧ res.2.length = d.ψ.length ∧
+      ∀ x : Fin n → ℂ, ∑ j : Fin d.ψ.length, ((res.2.getD j.1 ⟨[]⟩).eval x) * α ^ j.1 =
+        (mProjKSNMatrix d.transvAct (mProjB1Mat (d.d₀ + d.dS) d.S d.B₁)
+          (mProjKSNWθMat d.ψ.length d.d₀ d.N₁ d.Wθ α) (mProjVSMat d.dS d.S d.VS)
+          (fun s => ∑ k : Fin d.S, (res.1.getD k.1 0 : ℂ) * ((pts.getD s.1 ⟨[]⟩).eval x) ^ k.1)).det :=
+  orth2fKSNDicksonSLPP_eval O d hψ hB₁ hWθ hVS hinv pts yApprox M_bits α hα
+
+/-- `Ω^ε_{2m₀}(2^f)` invariance of `paPOmega2fKSNDicksonSLPP` via `orth2fKSNDicksonSLPP_invariant`. -/
+theorem paPOmega2fKSNDicksonSLPP_invariant {n : ℕ} (O : GOracle) (data : Orth2fKSNData)
+    (hinv : ∀ w s, data.transvAct w (data.transvAct w s) = s)
+    (hψ : 1 ≤ data.ψ.length) (hB₁ : data.B₁.length = data.d₀ + data.dS)
+    (hWθ : data.Wθ.length = data.d₀) (hVS : data.VS.length = data.dS)
+    (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ)
+    (α : ℂ) (hα : Polynomial.aeval α (monicPolyOfList data.ψ) = 0)
+    (hlin : LinearIndependent ℚ (fun j : Fin data.ψ.length => α ^ j.1))
+    (π_n : Perm (Fin n)) (π_S : Perm (Fin data.S)) (π_N : Perm (Fin data.N₁))
+    (hact : ∀ w s, π_S (data.transvAct w s) = data.transvAct (π_N w) (π_S s))
+    (hpts_eqv : ∀ (s : Fin data.S) (x : Fin n → ℤ),
+      (pts.getD s.1 ⟨[]⟩).eval (fun i => x (π_n i)) =
+        (pts.getD (π_S s).1 ⟨[]⟩).eval x)
+    (L : Matrix (Fin (data.d₀ + data.dS)) (Fin (data.d₀ + data.dS)) ℂ)
+    (Q : Matrix (Fin data.d₀) (Fin data.d₀) ℂ) (R : Matrix (Fin data.dS) (Fin data.dS) ℂ)
+    (hB₁_ev : ∀ r t, mProjB1Mat (K := ℂ) (data.d₀ + data.dS) data.S data.B₁ r (π_S⁻¹ t) =
+      (L * mProjB1Mat (K := ℂ) (data.d₀ + data.dS) data.S data.B₁) r t)
+    (hWθ_ev : ∀ a u, mProjKSNWθMat (K := ℂ) data.ψ.length data.d₀ data.N₁ data.Wθ α a
+        (π_N⁻¹ u) =
+      (Q * mProjKSNWθMat (K := ℂ) data.ψ.length data.d₀ data.N₁ data.Wθ α) a u)
+    (hVS_ev : ∀ b t, mProjVSMat (K := ℂ) data.dS data.S data.VS b (π_S⁻¹ t) =
+      (R * mProjVSMat (K := ℂ) data.dS data.S data.VS) b t)
+    (hS_even : L.det * R.det = 1) (hQ_one : Q.det = 1) :
+    ∀ F ∈ (paPOmega2fKSNDicksonSLPP data pts yApprox M_bits).run O |>.2,
+      ∀ (K : Type*) [CommRing K] (x : Fin n → K), F.eval (fun i => x (π_n i)) = F.eval x :=
+  orth2fKSNDicksonSLPP_invariant O data hinv hψ hB₁ hWθ hVS pts yApprox M_bits α hα hlin
+    π_n π_S π_N hact hpts_eqv L Q R hB₁_ev hWθ_ev hVS_ev hS_even hQ_one
+
+/-- `O^ε_{2m₀}(2^f) \ Ω^ε_{2m₀}(2^f)` anti-invariance of `paPOmega2fKSNDicksonSLPP` via
+`orth2fKSNDicksonSLPP_antiinvariant`. -/
+theorem paPOmega2fKSNDicksonSLPP_antiinvariant {n : ℕ} (O : GOracle) (data : Orth2fKSNData)
+    (hinv : ∀ w s, data.transvAct w (data.transvAct w s) = s)
+    (hψ : 1 ≤ data.ψ.length) (hB₁ : data.B₁.length = data.d₀ + data.dS)
+    (hWθ : data.Wθ.length = data.d₀) (hVS : data.VS.length = data.dS)
+    (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ)
+    (α : ℂ) (hα : Polynomial.aeval α (monicPolyOfList data.ψ) = 0)
+    (hlin : LinearIndependent ℚ (fun j : Fin data.ψ.length => α ^ j.1))
+    (π_n : Perm (Fin n)) (π_S : Perm (Fin data.S)) (π_N : Perm (Fin data.N₁))
+    (hact : ∀ w s, π_S (data.transvAct w s) = data.transvAct (π_N w) (π_S s))
+    (hpts_eqv : ∀ (s : Fin data.S) (x : Fin n → ℤ),
+      (pts.getD s.1 ⟨[]⟩).eval (fun i => x (π_n i)) =
+        (pts.getD (π_S s).1 ⟨[]⟩).eval x)
+    (L : Matrix (Fin (data.d₀ + data.dS)) (Fin (data.d₀ + data.dS)) ℂ)
+    (Q : Matrix (Fin data.d₀) (Fin data.d₀) ℂ) (R : Matrix (Fin data.dS) (Fin data.dS) ℂ)
+    (hB₁_ev : ∀ r t, mProjB1Mat (K := ℂ) (data.d₀ + data.dS) data.S data.B₁ r (π_S⁻¹ t) =
+      (L * mProjB1Mat (K := ℂ) (data.d₀ + data.dS) data.S data.B₁) r t)
+    (hWθ_ev : ∀ a u, mProjKSNWθMat (K := ℂ) data.ψ.length data.d₀ data.N₁ data.Wθ α a
+        (π_N⁻¹ u) =
+      (Q * mProjKSNWθMat (K := ℂ) data.ψ.length data.d₀ data.N₁ data.Wθ α) a u)
+    (hVS_ev : ∀ b t, mProjVSMat (K := ℂ) data.dS data.S data.VS b (π_S⁻¹ t) =
+      (R * mProjVSMat (K := ℂ) data.dS data.S data.VS) b t)
+    (hS_even : L.det * R.det = 1) (hQ_neg : Q.det = -1) :
+    ∀ F ∈ (paPOmega2fKSNDicksonSLPP data pts yApprox M_bits).run O |>.2,
+      ∀ (K : Type*) [CommRing K] (x : Fin n → K), F.eval (fun i => x (π_n i)) = -F.eval x :=
+  orth2fKSNDicksonSLPP_antiinvariant O data hinv hψ hB₁ hWθ hVS pts yApprox M_bits α hα hlin
+    π_n π_S π_N hact hpts_eqv L Q R hB₁_ev hWθ_ev hVS_ev hS_even hQ_neg
+
+/-- Dyadic non-vanishing of `paPOmega2fKSNDicksonSLPP` via
+`orth2fKSNDicksonSLPP_nonvanishing_dyadic`. -/
+theorem paPOmega2fKSNDicksonSLPP_nonvanishing_dyadic {O : GOracle} (hO : Level0Spec O)
+    {n : ℕ} (data : Orth2fKSNData)
+    (hinv : ∀ w s, data.transvAct w (data.transvAct w s) = s)
+    (hψ : 1 ≤ data.ψ.length) (hB₁ : data.B₁.length = data.d₀ + data.dS)
+    (hWθ : data.Wθ.length = data.d₀) (hVS : data.VS.length = data.dS)
+    (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ)
+    (α : ℂ) (hα : Polynomial.aeval α (monicPolyOfList data.ψ) = 0)
+    (hirr : Irreducible ((monicPolyOfList data.ψ).map (Int.castRingHom ℚ))) (ℓ : Fin n → ℂ)
+    (hz₀ : (mProjKSNMatrix data.transvAct (mProjB1Mat (data.d₀ + data.dS) data.S data.B₁)
+      (mProjKSNWθMat data.ψ.length data.d₀ data.N₁ data.Wθ α)
+      (mProjVSMat data.dS data.S data.VS) (fun s => (data.z₀.getD s.1 0 : ℂ))).det ≠ 0)
+    (hdist : ∀ u v : Fin data.S, u ≠ v →
+      toC (yApprox.getD u.1 (0, 0)) ≠ toC (yApprox.getD v.1 (0, 0)))
+    (hc_norm : ∀ k : Fin data.S, ‖toC ((lagrangeCoeffsQ
+      ((List.range data.S).map fun s => yApprox.getD s (0, 0))
+      ((List.range data.S).map fun s => data.z₀.getD s 0)).getD k.1 (0, 0))‖ ≤
+        (2 : ℝ) ^ M_bits)
+    (hy_norm : ∀ s : Fin data.S, ‖toC (yApprox.getD s.1 (0, 0))‖ ≤ (2 : ℝ) ^ M_bits)
+    (hy_ex_norm : ∀ s : Fin data.S, ‖(pts.getD s.1 ⟨[]⟩).eval ℓ‖ ≤
+      (2 : ℝ) ^ M_bits)
+    (hy_approx : ∀ s : Fin data.S,
+      ‖toC (yApprox.getD s.1 (0, 0)) - (pts.getD s.1 ⟨[]⟩).eval ℓ‖ ≤
+        (2 : ℝ) ^ (-(orth2fKSNPrecBound data M_bits : ℤ))) :
+    let res := (paPOmega2fKSNDicksonSLPP data pts yApprox M_bits).run O
+    res.1.length = data.S ∧ (∀ c ∈ res.1, 0 ≤ c ∧ c ≤ (data.d₀ + data.dS : ℤ)) ∧
+      ∃ j < data.ψ.length, ((res.2.getD j ⟨[]⟩).eval ℓ : ℂ) ≠ 0 :=
+  orth2fKSNDicksonSLPP_nonvanishing_dyadic hO data hinv hψ hB₁ hWθ hVS pts yApprox M_bits
+    α hα hirr ℓ hz₀ hdist hc_norm hy_norm hy_ex_norm hy_approx
+
+/-- Polynomial SLP measure bounds for `paPOmega2fKSNDicksonSLPP` via
+`orth2fKSNDicksonSLPP_measure_le`. -/
+theorem paPOmega2fKSNDicksonSLPP_measure_le {n : ℕ} (O : GOracle) (data : Orth2fKSNData)
+    (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ)
+    (hψ : 1 ≤ data.ψ.length) (hB₁ : data.B₁.length = data.d₀ + data.dS)
+    (hWθ : data.Wθ.length = data.d₀) (hVS : data.VS.length = data.dS) :
+    let D := data.d₀ + data.dS; let rr := data.ψ.length
+    let Bψ := (data.ψ.map bitLen).foldr max 2
+    let Gbase := D ^ 2 * rr + 4 * D ^ 2 * rr * data.S + (D + 1) ^ 4 * (22 * rr ^ 2 + 12) + rr + 4
+    let ptsG := ((List.range data.S).map fun s => (pts.getD s ⟨[]⟩).gates.length).sum
+    let ptsCB := ((List.range data.S).map fun s =>
+      ((pts.getD s ⟨[]⟩).gates.map SLPGate.constBits).sum).sum
+    let ptsD := ((List.range data.S).map fun s => (pts.getD s ⟨[]⟩).deg).foldr max 1
+    let hG := data.S * (2 * data.S + 3) + 1; let Dz := (2 * data.S + 3) * (ptsD + 1)
+    let Gtot := 1 + (ptsG + data.S * (hG + 2)) + Gbase + 1
+    ∀ F ∈ (paPOmega2fKSNDicksonSLPP data pts yApprox M_bits).run O |>.2,
+      F.gates.length ≤ Gtot ∧ F.depth ≤ Gtot ∧
+      F.deg ≤ max Dz (((D + 1) ^ 2 * (2 + data.S + 3 * rr + D + 6) + 2) * (Dz + 1)) ∧
+      F.size ≤ 3 + (ptsG + data.S * (hG + 2)) +
+        (ptsCB + data.S * (data.S * bitLen (D : ℤ) + 2 * data.S + 6)) +
+        (Gbase + ringEntryConstBits (mProjKSNRingEntries rr data.S data.N₁ data.transvAct
+          data.B₁ data.Wθ data.VS) + Bψ * Gbase) + 2 :=
+  orth2fKSNDicksonSLPP_measure_le O data pts yApprox M_bits hψ hB₁ hWθ hVS
+
+/-- Uniform `PolyB` cost bound for `paPOmega2fKSNDicksonSLPP` via
+`orth2fKSNDicksonSLPP_cost`. -/
+theorem paPOmega2fKSNDicksonSLPP_cost {O : GOracle} (hO : Level0Spec O)
+    {B_d₀ B_dS B_S B_N1 B_M B_r B_mat B_pts B_z B_y : ℕ → ℕ}
+    (hd₀ : PolyB B_d₀) (hdS : PolyB B_dS) (hS : PolyB B_S) (hN1 : PolyB B_N1)
+    (hM : PolyB B_M) (hr : PolyB B_r) (hmat : PolyB B_mat) (hpts : PolyB B_pts)
+    (hz : PolyB B_z) (hy : PolyB B_y) :
+    ∃ K : ℕ, ∀ (X n : ℕ) (data : Orth2fKSNData)
+      (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ),
+      1 ≤ data.ψ.length → data.B₁.length = data.d₀ + data.dS →
+      data.Wθ.length = data.d₀ → data.VS.length = data.dS →
+      data.d₀ ≤ B_d₀ X → data.dS ≤ B_dS X → data.S ≤ B_S X → data.N₁ ≤ B_N1 X →
+      M_bits ≤ B_M X → data.ψ.length ≤ B_r X →
+      (data.ψ.map bitLen).foldr max 2 ≤ B_mat X →
+      ringEntryConstBits (mProjKSNRingEntries data.ψ.length data.S data.N₁ data.transvAct
+        data.B₁ data.Wθ data.VS) ≤ B_mat X →
+      (pts.map SLP.size).sum ≤ B_pts X →
+      (data.z₀.map bitLen).foldr max 1 ≤ B_z X →
+      (yApprox.map approxSize).foldr max 1 ≤ B_y X →
+      (paPOmega2fKSNDicksonSLPP data pts yApprox M_bits).cost O ≤ K * (X + 2) ^ K :=
+  orth2fKSNDicksonSLPP_cost hO hd₀ hdS hS hN1 hM hr hmat hpts hz hy
+
+/-- Bounded `O⁻_6(2^f)` non-vanishing witness exported into `PhaseB_PA_Classical`. -/
+theorem paPOmega2f_o6m_base_witness_bounded (D : O6mBaseData) :
+    ∃ t : ℕ, 1 ≤ t ∧ t ≤ D.q ^ 4 ∧ D.Mpoly.det.eval (t : ℂ) ≠ 0 :=
+  o6m_base_witness_bounded D
+
+/-- Standard `O⁻_4(q)` Gram-block invertibility exported into `PhaseB_PA_Classical`. -/
+theorem paPOmega2f_o4m_standard_det_ne_zero (q : ℕ) (hq : 2 ≤ q) :
+    (O4mGramData.standard q).Gsub.det ≠ 0 :=
+  o4m_standard_det_ne_zero q hq
+
+/-- Inductive `O⁺_{2m₀}(2^f)` non-vanishing reduction exported into `PhaseB_PA_Classical`. -/
+theorem paPOmega2f_oPlus_witness_of_base_and_step (P : ℕ → Prop) (hbase : P 1)
+    (hstep : ∀ m, 1 ≤ m → P m → P (m + 1)) :
+    ∀ m, 1 ≤ m → P m :=
+  oPlus_witness_of_base_and_step P hbase hstep
+
+/-- Inductive `O⁻_{2m₀}(2^f)` non-vanishing reduction exported into `PhaseB_PA_Classical`. -/
+theorem paPOmega2f_oMinus_witness_of_base_and_step (P : ℕ → Prop) (hbase : P 3)
+    (hstep : ∀ m, 3 ≤ m → P m → P (m + 1)) :
+    ∀ m, 3 ≤ m → P m :=
+  oMinus_witness_of_base_and_step P hbase hstep
+
+end KSNBridgeProofs
+
+end Orth2fKSNDirect
 
 end GaloisGroups.E2E.Primitive.PhaseB_PA_Classical

@@ -3,6 +3,12 @@ import GaloisGroups.E2E.Primitive.Spec
 import GaloisGroups.E2E.Primitive.PolyTools
 import GaloisGroups.E2E.Primitive.Omega2fSLP
 import GaloisGroups.E2E.Primitive.PhaseA_SD
+import GaloisGroups.E2E.Primitive.WreathLift.GroupHelpers
+import GaloisGroups.E2E.Primitive.WreathLift.GiantCoreSLP
+import GaloisGroups.E2E.Primitive.PhaseC_HA.F3Alt.B1Branch
+import GaloisGroups.E2E.Primitive.PhaseD_AS.CoreHelpers
+import GaloisGroups.E2E.Primitive.PhaseD_AS.G5.Defs
+import GaloisGroups.E2E.Primitive.Main.TheoremAWrapper
 
 /-!
 # Computable Evaluator and `#eval` Benchmark Foundation (`GaloisGroups.E2E.Primitive.Bench`)
@@ -23,6 +29,8 @@ namespace GaloisGroups.E2E.Primitive.Bench
 
 open Polynomial Equiv GaloisGroups GaloisGroups.E2E GaloisGroups.E2E.Primitive
 open GaloisGroups.E2E.Primitive.Omega2fSLP
+open GaloisGroups.E2E.Primitive.PhaseC_HA
+open GaloisGroups.E2E.Primitive.Main
 
 /-! ## 1. Computable Primitive Evaluator & Benchmark Oracle -/
 
@@ -281,6 +289,102 @@ def benchPhaseASDCase (k : ℕ) : IO String := do
   let t5 ← IO.monoMsNow
   pure s!"PhaseA_SD k={k}: encode/decode={roundOk} ({t1 - t0}ms), sdCandidates(m=2^{k+10}, len={cands.length}, {t2 - t1}ms), pairsLT(n={k*4}, len={pairs.length}, {t3 - t2}ms), checkSimple(D_{dm}={isSimp}, C_{cOrd}={isSimpC}, {t4 - t3}ms), sdRelRecover(m={k+4}, ok={recOpt.isSome}, q={qRec}, {t5 - t4}ms)"
 
+/-- Construct a test polynomial `X^n - 2` for growing degree `n`. -/
+def benchTestPoly (n : ℕ) : ℤ[X] :=
+  if n = 0 then Core.intPoly [-1]
+  else Core.intPoly (-2 :: List.replicate (n - 1) 0 ++ [1])
+
+/-- Mock `GOracle` backed by `primEvalC` supporting growing-degree `Main` benchmarks (`D_n`). -/
+def mainBenchOracle : GOracle :=
+  mkBenchOracle
+    { approxRoots := fun g _ =>
+        List.ofFn fun i : Fin g.natDegree => ((2 * i.1 : ℚ), 0)
+      subfieldChain := fun _ => [[0, 1], [0, 1]]
+      landau := fun _ g _ =>
+        let m := g.length - 1
+        let roots : List (List ℚ) := List.ofFn fun i : Fin m => [(2 * i.1 : ℚ)]
+        some
+          { μM := Core.intPoly [0, 1]
+            embK := [0]
+            roots := roots
+            perms := (dihedralGens m).map
+              (Equiv.permCongr (finCongr List.length_ofFn.symm)) } }
+
+/-- Run `WreathLift` benchmark for growing degree `n`: `bfsTransversalP`, `pointStabChainP`,
+and `giantCoreRecP` on a star `RootTree`. -/
+def benchWreathLiftCase (n : ℕ) : IO String := do
+  if hn : 1 ≤ n then
+    let x0 : Fin n := ⟨0, hn⟩
+    let t0 ← IO.monoMsNow
+    let (orb, qBfs, _) := runProgBench defaultBenchOracle (bfsTransversalP n (symStdGens n) x0)
+    let t1 ← IO.monoMsNow
+    let (stab, qStab, _) := runProgBench defaultBenchOracle
+      (pointStabChainP n (dihedralGens n) ((List.finRange (n / 2)).map fun i => ⟨i.1, by omega⟩))
+    let t2 ← IO.monoMsNow
+    let fTest := benchTestPoly n
+    let tree : RootTree fTest.natDegree :=
+      RootTree.node ((List.finRange fTest.natDegree).map RootTree.leaf)
+    let (gcOut, qGc, _) := runProgBench defaultBenchOracle
+      (giantCoreRecP (fTest.natDegree + 2) fTest (List.replicate fTest.natDegree (0, 0)) 4 [1] tree)
+    let t3 ← IO.monoMsNow
+    pure s!"WreathLift n={n}: bfsTransversal(|orb|={orb.length}, q={qBfs}, {t1 - t0}ms), pointStab(|gens|={stab.length}, q={qStab}, {t2 - t1}ms), giantCoreRec(|cos|={gcOut.cosets.length}, q={qGc}, {t3 - t2}ms)"
+  else
+    pure s!"WreathLift n={n}: skipped"
+
+/-- Run `PhaseC_HA` benchmark for prime-power dimension `(p, m)`: `zvecEquivFin`, `permOfTables`,
+and `f3AltB1ModelP`. -/
+def benchPhaseCHACase (p m : ℕ) : IO String := do
+  if hp : 2 ≤ p then
+    let n := p ^ m
+    let hn : 0 < n := Nat.pow_pos (by omega)
+    let t0 ← IO.monoMsNow
+    let eqv := zvecEquivFin p m hp
+    let zvecOk := (List.finRange n).all fun i => eqv (eqv.symm i) == i
+    let t1 ← IO.monoMsNow
+    let fwd : Fin n → Fin n := fun i => ⟨(i.1 + 1) % n, Nat.mod_lt _ hn⟩
+    let bwd : Fin n → Fin n := fun i => ⟨(i.1 + n - 1) % n, Nat.mod_lt _ hn⟩
+    let perm := permOfTables n fwd bwd
+    let permOk := perm ⟨0, hn⟩ == ⟨1 % n, Nat.mod_lt _ hn⟩
+    let t2 ← IO.monoMsNow
+    let fTest := benchTestPoly n
+    let (mOut, qModel, _) := runProgBench defaultBenchOracle
+      (f3AltB1ModelP fTest (List.replicate n (0, 0)) Core.ratNF (cycleGraphData n) (m + 2))
+    let t3 ← IO.monoMsNow
+    pure s!"PhaseC_HA (p={p},m={m},n={n}): zvecEquivFin={zvecOk} ({t1 - t0}ms), permOfTables={permOk} ({t2 - t1}ms), f3AltB1Model(ok={mOut.isSome}, q={qModel}, {t3 - t2}ms)"
+  else
+    pure s!"PhaseC_HA (p={p},m={m}): skipped"
+
+/-- Run `PhaseD_AS` benchmark for growing size `N`: `buildDomClasses` and `algorithmGP`. -/
+def benchPhaseDASCase (N : ℕ) : IO String := do
+  if hN : 2 ≤ N then
+    let t0 ← IO.monoMsNow
+    let E0 : List (Fin N × Fin N) :=
+      (List.finRange N).flatMap fun i =>
+        let j : Fin N := ⟨(i.1 + 1) % N, Nat.mod_lt _ (by omega)⟩
+        [(i, j), (j, i)]
+    let comps : List (List (Fin E0.length)) :=
+      (List.finRange E0.length).map fun idx => [idx]
+    let domRes := buildDomClasses E0 comps
+    let domCount := match domRes with | some ⟨M, _, _⟩ => M | none => 0
+    let t1 ← IO.monoMsNow
+    let (gOut, qAlg, _) := runProgBench defaultBenchOracle (algorithmGP (cycleGraphData N))
+    let t2 ← IO.monoMsNow
+    pure s!"PhaseD_AS N={N}: buildDomClasses(M={domCount}, {t1 - t0}ms), algorithmGP(ok={gOut.isSome}, q={qAlg}, {t2 - t1}ms)"
+  else
+    pure s!"PhaseD_AS N={N}: skipped"
+
+/-- Run `Main` end-to-end benchmark (`primitiveQRHFreeProg` and `primitiveMainQRHFreeProg`) via
+`mainBenchOracle` on `X^n - 2` (`D_n`). -/
+def benchMainE2ECase (n : ℕ) : IO String := do
+  let fTest := benchTestPoly n
+  let aTest : List (ℚ × ℚ) := List.ofFn fun i : Fin fTest.natDegree => ((2 * i.1 : ℚ), 0)
+  let t0 ← IO.monoMsNow
+  let (brGens, qBr, _) := runProgBench mainBenchOracle (primitiveQRHFreeProg fTest aTest)
+  let t1 ← IO.monoMsNow
+  let (mainOut, qMain, _) := runProgBench mainBenchOracle (primitiveMainQRHFreeProg fTest)
+  let t2 ← IO.monoMsNow
+  pure s!"Main(D_n) n={n}: primQRHFree(|gens|={brGens.length}, q={qBr}, {t1 - t0}ms), mainQRHFree(prim={mainOut.primitive}, |gens|={mainOut.gens.length}, ord={mainOut.order}, q={qMain}, {t2 - t1}ms)"
+
 /-- Full benchmark runner printing per-suite timings and total elapsed ms. -/
 def runBenchSuite : IO Unit := do
   let tStart ← IO.monoMsNow
@@ -293,6 +397,14 @@ def runBenchSuite : IO Unit := do
     IO.println (← benchOmega2fSLPCase d)
   for k in [4, 8, 12, 16] do
     IO.println (← benchPhaseASDCase k)
+  for n in [4, 6, 8, 10] do
+    IO.println (← benchWreathLiftCase n)
+  for (p, m) in [(2, 3), (2, 4), (3, 3), (5, 2)] do
+    IO.println (← benchPhaseCHACase p m)
+  for N in [4, 6, 8, 10] do
+    IO.println (← benchPhaseDASCase N)
+  for n in [4, 6, 8, 10] do
+    IO.println (← benchMainE2ECase n)
   let tEnd ← IO.monoMsNow
   IO.println s!"Total bench elapsed: {tEnd - tStart} ms"
 
@@ -301,22 +413,13 @@ section ComputabilityChecks
 #assert_computable primEvalC mkBenchOracle defaultBenchOracle runProgBench
   benchProgIO symStdGens redundantSymGens dihedralGens benchPolyToolsGrowingCase
   benchPolyToolsSymCase mkDiagMProjInputs benchOmega2fSLPCase cyclicMulT cyclicInvT
-  dihedralMulT cycleGraphData benchPhaseASDCase runBenchSuite
+  dihedralMulT cycleGraphData benchPhaseASDCase benchTestPoly mainBenchOracle
+  benchWreathLiftCase benchPhaseCHACase benchPhaseDASCase benchMainE2ECase runBenchSuite
 
 end ComputabilityChecks
 
 /-! ## 3. `#eval` Benchmark Suites -/
 
 #eval runBenchSuite
-
-/-!
-## 4. Extension Anchor for M6 Layer 2–3 Benchmarks
-
-M6 will append growing-input `#eval` suites below for:
-- `WreathLift` (`bfsTransversalP`, `giantCoreTreeP`);
-- `PhaseC_HA` (`zvecEquivFin`, `permOfTables`, `f3AltB1ModelP`);
-- `PhaseD_AS` (`buildDomClasses`, `algorithmGP`);
-- `Main` end-to-end (`primitiveQRHFreeProg`, `primitiveMainQRHFreeProg`) via `mkBenchOracle`.
--/
 
 end GaloisGroups.E2E.Primitive.Bench

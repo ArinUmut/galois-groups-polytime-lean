@@ -50,6 +50,13 @@ private lemma run_dite_pos_of_pure_none {α : Type} {O : GOracle} {c : Prop} [De
   simp only [Prog.run_pure'] at h
   simp at h
 
+private lemma run_ite_pos_of_pure_none_right {α : Type} {O : GOracle} {c : Prop} [Decidable c]
+    {P : GProg (Option α)} {a : α} (h : Prog.run O (if c then P else pure none) = some a) : c := by
+  by_contra hc
+  rw [if_neg hc] at h
+  simp only [Prog.run_pure'] at h
+  simp at h
+
 private lemma not_of_run_ite_pure_none_left {α : Type} {O : GOracle} {c : Prop} [Decidable c]
     {P : GProg (Option α)} {a : α} (h : Prog.run O (if c then pure none else P) = some a) : ¬c := by
   intro hc
@@ -108,6 +115,7 @@ theorem f3ClBGe2RecogP_sound {O : GOracle} (hO : Level0Spec O)
         simp only [hp2b, Bool.false_eq_true, ↓reduceIte] at hrun
         simp only [Prog.run_bind, Prog.run_pure', run_stepsLinP] at hrun
         obtain ⟨Γ, hΓ_mem, hΓ_run⟩ := firstSomeM_eq_some hrun
+        unfold c2TryGraph at hΓ_run
         have hΓN : Γ.N = f.natDegree := by
           by_contra h
           rw [dif_neg h] at hΓ_run
@@ -132,6 +140,7 @@ theorem f3ClBGe2RecogP_sound {O : GOracle} (hO : Level0Spec O)
           have hm_pow : m = p ^ dA := (c2LogExact_sound hlogM).2
           have hbCond := run_dite_pos_of_pure_none hΓ_run
           rw [dif_pos hbCond] at hΓ_run
+          unfold c2StageAfterB at hΓ_run
           try dsimp only at hΓ_run
           let b := e / dA
           have hb : 2 ≤ b := hbCond.2.2
@@ -249,6 +258,7 @@ theorem f3ClBGe2RecogP_sound {O : GOracle} (hO : Level0Spec O)
                   rw [hlogQ] at hΓ_run; dsimp only at hΓ_run
                   have hdQCond := run_dite_pos_of_pure_none hΓ_run
                   rw [dif_pos hdQCond] at hΓ_run
+                  unfold c2StageAfterA0 at hΓ_run
                   try dsimp only at hΓ_run
                   have hdQ1 : 1 ≤ dQ := hdQCond.1
                   let a₀ := dA / dQ
@@ -256,8 +266,8 @@ theorem f3ClBGe2RecogP_sound {O : GOracle} (hO : Level0Spec O)
                     have h1 := Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero hdQCond.2)
                     rw [mul_comm]
                     exact h1
-                  have ha0Cond := run_dite_pos_of_pure_none hΓ_run
-                  rw [dif_pos ha0Cond] at hΓ_run
+                  have ha0Cond := run_ite_pos_of_pure_none_right hΓ_run
+                  rw [if_pos ha0Cond] at hΓ_run
                   try dsimp only at hΓ_run
                   have ha0_14 : 14 ≤ a₀ := ha0Cond.1
                   have h6b : 6 * b ≤ a₀ := ha0Cond.2
@@ -310,6 +320,8 @@ theorem f3ClBGe2RecogP_sound {O : GOracle} (hO : Level0Spec O)
                                       hRes := hBig, aRes := aBig,
                                       transGens := transGens } := by
                           obtain ⟨f₀, _, hf₀_run⟩ := firstSomeM_eq_some hΓ_run
+                          unfold c2StageTryF at hf₀_run
+                          dsimp only at hf₀_run
                           split_ifs at hf₀_run with hk hsublen
                           all_goals try (simp only [Prog.run_pure'] at hf₀_run; exact absurd hf₀_run (fun h => nomatch h))
                           have hsub_eq : (c2FQSubBasis p dQ f₀ fqData).length = f₀ := by
@@ -317,6 +329,8 @@ theorem f3ClBGe2RecogP_sound {O : GOracle} (hO : Level0Spec O)
                               simpa [bne_iff_ne] using hsublen
                             exact of_not_not h
                           obtain ⟨gam, hgam_mem, hgam_run⟩ := firstSomeM_eq_some hf₀_run
+                          unfold c2StageTryGam at hgam_run
+                          dsimp only at hgam_run
                           split_ifs at hgam_run with hWbad
                           all_goals first | (simp only [Prog.run_pure'] at hgam_run; exact absurd hgam_run (fun h => nomatch h)) | skip
                           have hWok : c2CheckWInN1 (f₀ := f₀) fqData vecIdx idxVec orb3 (c2ScaleTensor fqData rawTensor gam) = true := by
@@ -816,8 +830,6 @@ theorem f3ClBGe2RecogP_sound {O : GOracle} (hO : Level0Spec O)
                           exact ⟨fun ⟨_, m1, hm1, hrk⟩ => by
                             rw [hm0_find] at hm1; obtain rfl := Option.some.inj hm1; exact hrk_iff.1 hrk,
                             fun hpt => ⟨hd_n0, m0, hm0_find, hrk_iff.2 hpt⟩⟩
-                        -- Wait: fix the unit `Units.mk0 (c⁻¹ * algebraMap K_q K_Q (w m0))` directly in `hfib_pt` below? Let's keep clean!
-                        -- Actually let's check `hfib_pt` directly above — we'll fix that 1 unit line right after writing!
                         -- Build the `G₀`-action on `Fin partsBig.length` matching `ρA` via `ptOfIdx`
                         have hpart_len_eq : partsBig.length = saBig.length := hblkB_res.1
                         let hG0_to_G0' : ∀ g : G₀, G₀' := fun g =>

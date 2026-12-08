@@ -466,12 +466,14 @@ import GaloisGroups.E2E.Primitive.PhaseD_AS.G5
 import GaloisGroups.E2E.Primitive.CartProdCore.CoordTower
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClB1Recog
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClB1OuterBasis
+import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog.NKGenOrthAux
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog.NKGenSUAux
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog.ActionCompleteTS
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog.NKGenOrth
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog.NKGenSp
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Recog.NKGenSU
+import GaloisGroups.E2E.Primitive.PhaseD_AS.G3Flag
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G3Flag.ChebCoord
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompPolarSU
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Recog.CompTrans
@@ -499,6 +501,7 @@ import GaloisGroups.E2E.Primitive.WreathLift
 import GaloisGroups.E2E.Primitive.WreathLift.GiantLinkingMulSize
 import GaloisGroups.E2E.Primitive.WreathLift.GiantLinkingCost
 import GaloisGroups.E2E.Primitive.WreathLift.GiantLinkingPartition
+import GaloisGroups.E2E.Primitive.WreathLift.GiantLinkingSocle
 import GaloisGroups.E2E.Primitive.PhaseA_TW_HC_CD
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical

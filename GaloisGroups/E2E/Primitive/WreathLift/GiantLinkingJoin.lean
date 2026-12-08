@@ -744,7 +744,7 @@ private lemma joinBaseFieldsRefP_run {O : GOracle} {nf : NFSubProg}
         ((approxNFGenP K₂ ((K₂.μ.natDegree + 1) * (matchExp K₂.μ.natDegree
           (polySize K₂.μ + 1 + approxSize K₂.approx + 2) + polySize K₂.μ + 6) + 8)).run O)).run O
        (res.1, nfPolyLift res.2.1 g₁, nfPolyLift res.2.2 g₂)) := by
-  simp only [joinBaseFieldsRefP, Prog.run_bind, run_stepsLinP, Prog.run_pure']
+  simp only [joinBaseFieldsRefP, Prog.run_bind, Prog.run_pure']
   rfl
 
 /-- Exact specification of `joinBaseFieldsRefP`. -/

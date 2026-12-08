@@ -57,7 +57,7 @@ cutoff dimension guard holds, runs `OuterShared.Tschirnhaus.mProjTschirnhausP` o
 points; otherwise fails.
 
 Uncharged local steps: the guard evaluation and packing (charged via `stepsLinP`). -/
-def paAffineOmega2fMProjP (f : ℤ[X]) (a : List (ℚ × ℚ)) (d₀ dS S : ℕ) (ψ : List ℤ)
+def paAffineOmega2fMProjP (_f : ℤ[X]) (_a : List (ℚ × ℚ)) (d₀ dS S : ℕ) (ψ : List ℤ)
     (B₁ : List (List ℤ)) (Wθ : List (List (List ℤ))) (VS : List (List ℤ)) {n : ℕ}
     (pts : List (SLP n)) (z₀ : List ℤ) (yApprox : List (ℚ × ℚ)) (prec m0 : ℕ) :
     GProg (Option (List ℤ × List (SLP n))) := do
@@ -78,7 +78,7 @@ theorem paAffineOmega2fMProjP_run_some (f : ℤ[X]) (a : List (ℚ × ℚ)) (d�
     (paAffineOmega2fMProjP f a d₀ dS S ψ B₁ Wθ VS pts z₀ yApprox prec m0).run O =
       some ((OuterShared.mProjTschirnhausP d₀ dS S ψ B₁ Wθ VS pts z₀ yApprox prec).run O) := by
   unfold paAffineOmega2fMProjP
-  simp only [hg, ↓reduceIte, Prog.run_bind, run_stepsLinP, Prog.run_pure']
+  simp only [hg, ↓reduceIte, Prog.run_bind, Prog.run_pure']
 
 /-- Run equation of `paAffineOmega2fMProjP` when the guard fails. -/
 theorem paAffineOmega2fMProjP_run_none (f : ℤ[X]) (a : List (ℚ × ℚ)) (d₀ dS S : ℕ)
@@ -87,7 +87,7 @@ theorem paAffineOmega2fMProjP_run_none (f : ℤ[X]) (a : List (ℚ × ℚ)) (d�
     (hg : paAffineOmega2fGuard (d₀ + dS) m0 = false) {O : GOracle} :
     (paAffineOmega2fMProjP f a d₀ dS S ψ B₁ Wθ VS pts z₀ yApprox prec m0).run O = none := by
   unfold paAffineOmega2fMProjP
-  simp only [hg, Bool.false_eq_true, ↓reduceIte, Prog.run_bind, run_stepsLinP, Prog.run_pure']
+  simp only [hg, Bool.false_eq_true, ↓reduceIte, Prog.run_pure']
 
 /-- Completeness of `paAffineOmega2fMProjP` under the guard. -/
 theorem paAffineOmega2fMProjP_complete (f : ℤ[X]) (a : List (ℚ × ℚ)) (d₀ dS S : ℕ)
@@ -231,7 +231,7 @@ theorem paAffineOmega2fMProjP_cost (hO : Level0Spec O)
     cases paAffineOmega2fGuard (d₀ + dS) m0 <;> simp
   rcases hguard with hg | hg
   · unfold paAffineOmega2fMProjP
-    simp only [hg, ↓reduceIte, Prog.cost_bind, run_stepsLinP, Prog.cost_pure', add_zero]
+    simp only [hg, ↓reduceIte, Prog.cost_bind, Prog.cost_pure', add_zero]
     have hm := hKm X n d₀ dS S ψ B₁ Wθ VS pts z₀ yApprox prec hψ hB₁ hWθ hVS hd0X hdSX hSX hrX
       hψX hcbX hptsX hzX hyX hpX
     have hs : (stepsLinP 1).cost O ≤ K0 * 3 ^ K0 := by
@@ -355,13 +355,14 @@ private lemma natDegree_pos_of_good {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : 
     (irreducible_map_rat hg.1.isPrimitive hg.2.1).natDegree_pos
   rwa [natDegree_fQ] at hpos
 
-/-- **Affine `HA` branch program (`paAffineHAProg`)**: poly-order Landau recognition at `n ^ 8`
-first, then the QRH-free complex-label bridge. -/
+/-- **Affine `HA` branch program (`paAffineHAProg`)**: poly-order Landau recognition at `n ^ 9`
+first (matching `fha_prime_of_aschbacher`'s `|G₀| ≤ n^8` ⇒ `|G| ≤ n^9` bound and closing
+`(n^8, n^9]`), then the QRH-free complex-label bridge. -/
 def paAffineHAProg (f : ℤ[X]) (a : List (ℚ × ℚ)) :
     GProg (Option (List (Perm (Fin f.natDegree)))) := do
   if f.natDegree = 0 then pure none
   else
-    match ← landauLabP f a (f.natDegree ^ 8) with
+    match ← landauLabP f a (f.natDegree ^ 9) with
     | some gens => pure (some gens)
     | none => complexA4BridgeAffQRHFreeP f a
 
@@ -376,17 +377,17 @@ theorem paAffineHAProg_run_zero (f : ℤ[X]) (a : List (ℚ × ℚ)) (h0 : f.nat
 /-- Run equation of `paAffineHAProg` when the Landau route succeeds. -/
 theorem paAffineHAProg_run_landau (f : ℤ[X]) (a : List (ℚ × ℚ)) (h0 : f.natDegree ≠ 0)
     {O : GOracle} {gens : List (Perm (Fin f.natDegree))}
-    (hl : (landauLabP f a (f.natDegree ^ 8)).run O = some gens) :
+    (hl : (landauLabP f a (f.natDegree ^ 9)).run O = some gens) :
     (paAffineHAProg f a).run O = some gens := by
   unfold paAffineHAProg
   simp only [h0, ↓reduceIte, Prog.run_bind, hl, Prog.run_pure']
 
 /-- Run equation of `paAffineHAProg` when the Landau route fails. -/
 theorem paAffineHAProg_run_bridge (f : ℤ[X]) (a : List (ℚ × ℚ)) (h0 : f.natDegree ≠ 0)
-    {O : GOracle} (hl : (landauLabP f a (f.natDegree ^ 8)).run O = none) :
+    {O : GOracle} (hl : (landauLabP f a (f.natDegree ^ 9)).run O = none) :
     (paAffineHAProg f a).run O = (complexA4BridgeAffQRHFreeP f a).run O := by
   unfold paAffineHAProg
-  simp only [h0, ↓reduceIte, Prog.run_bind, hl, Prog.run_pure']
+  simp only [h0, ↓reduceIte, Prog.run_bind, hl]
 
 /-- Soundness of `paAffineHAProg` on any `GoodInput`. -/
 theorem paAffineHAProg_sound (hO : Level0Spec O) (hLit : Literature) {f : ℤ[X]}
@@ -396,13 +397,13 @@ theorem paAffineHAProg_sound (hO : Level0Spec O) (hLit : Literature) {f : ℤ[X]
   by_cases h0 : f.natDegree = 0
   · rw [paAffineHAProg_run_zero f a h0] at hrun
     cases hrun
-  · cases hl : (landauLabP f a (f.natDegree ^ 8)).run O with
+  · cases hl : (landauLabP f a (f.natDegree ^ 9)).run O with
     | some gens' =>
       rw [paAffineHAProg_run_landau f a h0 hl, Option.some.injEq] at hrun
       subst hrun
-      have hpos : 1 ≤ f.natDegree ^ 8 := Nat.one_le_pow 8 _ (Nat.pos_of_ne_zero h0)
-      have hspec := (landauLabP_isLandauLabAlg O hO).1 f a ℓ (f.natDegree ^ 8) hg hpos
-      have hle : Nat.card (GalLab f ℓ) ≤ f.natDegree ^ 8 := by
+      have hpos : 1 ≤ f.natDegree ^ 9 := Nat.one_le_pow 9 _ (Nat.pos_of_ne_zero h0)
+      have hspec := (landauLabP_isLandauLabAlg O hO).1 f a ℓ (f.natDegree ^ 9) hg hpos
+      have hle : Nat.card (GalLab f ℓ) ≤ f.natDegree ^ 9 := by
         by_contra hle
         rw [hspec.2 (not_le.1 hle)] at hl
         cases hl
@@ -415,9 +416,9 @@ theorem paAffineHAProg_sound (hO : Level0Spec O) (hLit : Literature) {f : ℤ[X]
       rw [paAffineHAProg_run_bridge f a h0 hl] at hrun
       exact complexA4BridgeAffQRHFreeP_sound hO hLit hg hrun
 
-/-- The QRH-free affine subfamily of `paAffineHAProg`. -/
+/-- The QRH-free affine subfamily of `paAffineHAProg` (now including `(n^8, n^9]`). -/
 def IsPAAffineQRHFreeB (f : ℤ[X]) (ℓ : Labelling f) : Prop :=
-  Nat.card (GalLab f ℓ) ≤ f.natDegree ^ 8 ∨
+  Nat.card (GalLab f ℓ) ≤ f.natDegree ^ 9 ∨
     (IsMultiplyPretransitive (GalLab f ℓ) (Fin f.natDegree) 2 ∧
       ¬ IsMultiplyPretransitive (GalLab f ℓ) (Fin f.natDegree) 3 ∧
       (f.natDegree ≤ 3481 ∨ Nat.card (GalLab f ℓ) ≤ f.natDegree ^ 4 ∨
@@ -426,30 +427,37 @@ def IsPAAffineQRHFreeB (f : ℤ[X]) (ℓ : Labelling f) : Prop :=
             PSL (GaloisField p e) (Fin d → GaloisField p e) ≤ tr ψ (GalLab f ℓ) ∧
             tr ψ (GalLab f ℓ) ≤ PGammaL (GaloisField p e) (Fin d → GaloisField p e)))
 
+/-- Backward compatibility: `|G| ≤ n^8` lies in `IsPAAffineQRHFreeB`. -/
+theorem isPAAffineQRHFreeB_of_card_le_pow_eight {f : ℤ[X]} {ℓ : Labelling f}
+    (hn : 1 ≤ f.natDegree) (h8 : Nat.card (GalLab f ℓ) ≤ f.natDegree ^ 8) :
+    IsPAAffineQRHFreeB f ℓ :=
+  Or.inl (h8.trans (Nat.pow_le_pow_right hn (by omega)))
+
 /-- Completeness of `paAffineHAProg` on the QRH-free affine subfamily `IsPAAffineQRHFreeB`. -/
 theorem paAffineHAProg_complete (hO : Level0Spec O) (hLit : Literature) {f : ℤ[X]}
     {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)
     (hP : IsPAAffineQRHFreeB f ℓ) :
     ∃ gens, (paAffineHAProg f a).run O = some gens ∧ genGroup gens = GalLab f ℓ := by
   have hdeg : 0 < f.natDegree := natDegree_pos_of_good hg
-  have hpos : 1 ≤ f.natDegree ^ 8 := Nat.one_le_pow 8 _ hdeg
+  have hpos : 1 ≤ f.natDegree ^ 9 := Nat.one_le_pow 9 _ hdeg
   rcases hP with hcard | ⟨h2tr, h3tr, hnotP⟩
   · obtain ⟨gens, hrun, hgen⟩ :=
-      ((landauLabP_isLandauLabAlg O hO).1 f a ℓ (f.natDegree ^ 8) hg hpos).1 hcard
+      ((landauLabP_isLandauLabAlg O hO).1 f a ℓ (f.natDegree ^ 9) hg hpos).1 hcard
     exact ⟨gens, paAffineHAProg_run_landau f a hdeg.ne' hrun, hgen⟩
-  · by_cases hcard : Nat.card (GalLab f ℓ) ≤ f.natDegree ^ 8
+  · by_cases hcard : Nat.card (GalLab f ℓ) ≤ f.natDegree ^ 9
     · obtain ⟨gens, hrun, hgen⟩ :=
-        ((landauLabP_isLandauLabAlg O hO).1 f a ℓ (f.natDegree ^ 8) hg hpos).1 hcard
+        ((landauLabP_isLandauLabAlg O hO).1 f a ℓ (f.natDegree ^ 9) hg hpos).1 hcard
       exact ⟨gens, paAffineHAProg_run_landau f a hdeg.ne' hrun, hgen⟩
-    · have hnone : (landauLabP f a (f.natDegree ^ 8)).run O = none :=
-        ((landauLabP_isLandauLabAlg O hO).1 f a ℓ (f.natDegree ^ 8) hg hpos).2
+    · have hnone : (landauLabP f a (f.natDegree ^ 9)).run O = none :=
+        ((landauLabP_isLandauLabAlg O hO).1 f a ℓ (f.natDegree ^ 9) hg hpos).2
           (not_le.1 hcard)
       obtain ⟨gens, hrun, hgen⟩ :=
         complexA4BridgeAffQRHFreeP_complete (O := O) hO hLit hg hdeg h2tr h3tr hnotP
       exact ⟨gens, by rw [paAffineHAProg_run_bridge f a hdeg.ne' hnone]; exact hrun, hgen⟩
 
 /-- **`IsHABranchQRHFreeAlg` packaging of `paAffineHAProg`** on the QRH-free affine subfamily
-`IsPAAffineQRHFreeB` (poly-order `n ^ 8` or the QRH-free two-transitive complex bridge). -/
+`IsPAAffineQRHFreeB` (poly-order `n ^ 9` closing `(n^8, n^9]`, or the QRH-free two-transitive
+complex bridge). -/
 theorem paAffineHAProg_isHABranchQRHFreeAlg :
     IsHABranchQRHFreeAlg IsPAAffineQRHFreeB paAffineHAProg := by
   intro O hO
@@ -461,7 +469,7 @@ theorem paAffineHAProg_isHABranchQRHFreeAlg :
   · intro hA
     obtain ⟨KL, hL⟩ := (landauLabP_isLandauLabAlg O hO).2 hA
     obtain ⟨KB, hB⟩ := complexA4BridgeAffQRHFreeP_cost (O := O) hO hA
-    let G : ℕ → ℕ := fun X => KL * (X ^ 8 + X + 2) ^ KL + KB * (X + 2) ^ KB
+    let G : ℕ → ℕ := fun X => KL * (X ^ 9 + X + 2) ^ KL + KB * (X + 2) ^ KB
     obtain ⟨K, hK⟩ : PolyB G := by
       dsimp only [G]
       polyB_auto
@@ -472,22 +480,22 @@ theorem paAffineHAProg_isHABranchQRHFreeAlg :
       exact Nat.zero_le _
     · have hX : f.natDegree ≤ inSize f a :=
         (natDegree_le_polySize f).trans (by simp [inSize])
-      have hexp : f.natDegree ^ 8 + inSize f a + 2 ≤ inSize f a ^ 8 + inSize f a + 2 := by
-        have h := Nat.pow_le_pow_left hX 8
+      have hexp : f.natDegree ^ 9 + inSize f a + 2 ≤ inSize f a ^ 9 + inSize f a + 2 := by
+        have h := Nat.pow_le_pow_left hX 9
         omega
       unfold paAffineHAProg
       simp only [h0, ↓reduceIte, Prog.cost_bind]
-      cases hl : (landauLabP f a (f.natDegree ^ 8)).run O with
+      cases hl : (landauLabP f a (f.natDegree ^ 9)).run O with
       | some gens =>
-        simp only [hl, Prog.cost_pure', add_zero]
-        have hc := hL f a (f.natDegree ^ 8)
+        simp only [Prog.cost_pure', add_zero]
+        have hc := hL f a (f.natDegree ^ 9)
         refine (hc.trans (Nat.mul_le_mul_left KL (Nat.pow_le_pow_left hexp KL))).trans ?_
         have hG := hK (inSize f a)
         dsimp only [G] at hG
         omega
       | none =>
-        simp only [hl, Prog.run_pure']
-        have hc1 := hL f a (f.natDegree ^ 8)
+        simp only []
+        have hc1 := hL f a (f.natDegree ^ 9)
         have hc2 := hB f a
         refine (Nat.add_le_add
           (hc1.trans (Nat.mul_le_mul_left KL (Nat.pow_le_pow_left hexp KL))) hc2).trans ?_

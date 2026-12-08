@@ -547,7 +547,7 @@ theorem m1_plus_base_zero_iff {K : Type*} [Field K] (a b : K) :
   rw [hdet]
   exact sub_eq_zero
 
-/-- **Unconditional `O⁺_{2m₀}` witness existence, reduced to its two induction inputs.** Given the
+/-- **`O⁺_{2m₀}` witness existence, reduced to its two induction inputs.** Given the
 `m₀ = 1` base and the hyperbolic-plane induction step `m₀ → m₀ + 1`, the non-vanishing predicate
 holds for every `m₀ ≥ 1`. This is Corollary 3.3(1). -/
 theorem oPlus_witness_of_base_and_step (P : ℕ → Prop) (hbase : P 1)
@@ -580,26 +580,696 @@ section ComputabilityChecks
 
 #assert_computable zmod2Sign walshDot walshChar finSuccArrowEquiv walshMatrix o2PlusBaseMatrix
 
-#eval (walshMatrix 2) 0 1
-#eval (walshMatrix 3) (fun i => if i = 0 then 1 else 0) (fun i => if i = 1 then 1 else 0)
-#eval (walshMatrix 2).det
-
 end ComputabilityChecks
 
-#print axioms mProjKSNMatrix_basis_change
-#print axioms mProjKSNMatrix_det_basis_change
-#print axioms ksnNonvanishing_basis_independent
-#print axioms sum_walshChar_eq_zero
-#print axioms walshMatrix_mul_transpose
-#print axioms walshMatrix_det_ne_zero
-#print axioms fromBlocks_one_mulVec_eq_zero_iff
-#print axioms fromBlocks_one_det_ne_zero_iff
-#print axioms pullback_diagonal_nonvanishing
-#print axioms transpose_mul_self_mulVec_eq_zero_iff
-#print axioms eq_zero_of_transpose_mul_self_eq_zero
-#print axioms exists_eval_ne_zero_of_natDegree_lt
-#print axioms m1_plus_base_nonzero
-#print axioms oPlus_witness_of_base_and_step
-#print axioms oMinus_witness_of_base_and_step
+/-! ## 6. Theorem 3.2 Geometric Identifications and Schur Block Reduction -/
+
+section Theorem32Geom
+
+/-- Lift an `O6QuadModel F V'` into a `Char2QuadSpace F (F × F × V')` for the hyperbolic split
+`V = ⟨e₁, f₁⟩ ⊕ V'` with `Q(a, b, u') = a * b + Q'(u')`. -/
+def splitChar2QuadSpace {F V' : Type*} [Field F] [CharP F 2] [AddCommGroup V'] [Module F V']
+    (M : O6QuadModel F V') : Char2QuadSpace F (F × F × V') where
+  Q := M.Q6
+  B := M.B6
+  polar := M.Q6_add
+  Q_smul := M.Q6_smul
+  B_add_left u₁ u₂ v := by
+    rcases u₁ with ⟨a₁, b₁, x₁⟩; rcases u₂ with ⟨a₂, b₂, x₂⟩; rcases v with ⟨a₃, b₃, x₃⟩
+    simp only [O6QuadModel.B6, Prod.fst_add, Prod.snd_add, M.B'_add_left]
+    ring
+  B_smul_left c u v := by
+    rcases u with ⟨a₁, b₁, x₁⟩; rcases v with ⟨a₂, b₂, x₂⟩
+    simp only [O6QuadModel.B6, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, M.B'_smul_left]
+    ring
+  B_symm u v := by
+    rcases u with ⟨a₁, b₁, x₁⟩; rcases v with ⟨a₂, b₂, x₂⟩
+    simp only [O6QuadModel.B6, M.B'_symm]
+    ring
+
+/-- Canonical representative `s_out(z) = (Q'(z), 1, z) ∈ S_{out} = S \ e₁^⊥`. -/
+def sOutRep {F V' : Type*} [Field F] [CharP F 2] [AddCommGroup V'] [Module F V']
+    (M : O6QuadModel F V') (z : V') : F × F × V' :=
+  (M.Q' z, 1, z)
+
+theorem Q6_sOutRep {F V' : Type*} [Field F] [CharP F 2] [AddCommGroup V'] [Module F V']
+    (M : O6QuadModel F V') (z : V') :
+    M.Q6 (sOutRep M z) = 0 := by
+  simp [sOutRep, O6QuadModel.Q6, CharTwo.add_self_eq_zero]
+
+theorem sOutRep_injective {F V' : Type*} [Field F] [CharP F 2] [AddCommGroup V'] [Module F V']
+    (M : O6QuadModel F V') : Function.Injective (sOutRep M) := by
+  intro z₁ z₂ h
+  exact congrArg (fun p : F × F × V' => p.2.2) h
+
+theorem sOut_characterization {F V' : Type*} [Field F] [CharP F 2] [AddCommGroup V'] [Module F V']
+    (M : O6QuadModel F V') {a b : F} {z : V'} (hQ : M.Q6 (a, b, z) = 0) (hb : b ≠ 0) :
+    (a, b, z) = b • sOutRep M (b⁻¹ • z) := by
+  simp only [O6QuadModel.Q6] at hQ
+  have hba : a * b + M.Q' z = 0 := hQ
+  have ha : a = b * M.Q' (b⁻¹ • z) := by
+    rw [M.Q'_smul, inv_pow, ← mul_assoc]
+    have hqz : M.Q' z = a * b := by
+      have h := congrArg (· + M.Q' z) hba
+      rw [add_assoc, CharTwo.add_self_eq_zero, add_zero, zero_add] at h
+      exact h.symm
+    rw [hqz]
+    have hb2 : b ^ 2 = b * b := sq b
+    field_simp [hb]
+  ext
+  · simpa [sOutRep] using ha
+  · simp [sOutRep]
+  · simp [sOutRep, smul_smul, hb]
+
+theorem card_SOut_eq {F : Type*} [Fintype F] (q m' : ℕ) (hq : Fintype.card F = q) :
+    Fintype.card (Fin (2 * m') → F) = q ^ (2 * m') := by
+  rw [Fintype.card_fun, hq, Fintype.card_fin]
+
+/-- Canonical representative `s_cone(c, s') = (c, 0, s') ∈ S_{cone}`. -/
+def sConeRep {F V' : Type*} [Zero F] (c : F) (s' : V') : F × F × V' := (c, 0, s')
+
+theorem Q6_sConeRep_iff {F V' : Type*} [Field F] [CharP F 2] [AddCommGroup V'] [Module F V']
+    (M : O6QuadModel F V') (c : F) (s' : V') :
+    M.Q6 (sConeRep c s') = 0 ↔ M.Q' s' = 0 := by
+  simp [sConeRep, O6QuadModel.Q6]
+
+/-- Lift `z' : Fin S' → ℂ` to `e₁ ∪ S_{cone} ∪ S_{out}`: zero on `e₁` and `S_{out}`, constant
+along rays `(c, s') ↦ z' s'`. -/
+def liftRayVec {F V' : Type*} {S' : ℕ} (z' : Fin S' → ℂ) :
+    Unit ⊕ (F × Fin S') ⊕ V' → ℂ
+  | Sum.inl () => 0
+  | Sum.inr (Sum.inl (_, s')) => z' s'
+  | Sum.inr (Sum.inr _) => 0
+
+theorem liftRayVec_injective {F V' : Type*} [Nonempty F] {S' : ℕ} :
+    Function.Injective (liftRayVec (F := F) (V' := V') (S' := S')) := by
+  intro z₁ z₂ h
+  ext s'
+  obtain ⟨c₀⟩ := ‹Nonempty F›
+  exact congrFun h (Sum.inr (Sum.inl (c₀, s')))
+
+theorem liftRayVec_eq_of_ray_const {F V' : Type*} {S' : ℕ} [Nonempty F]
+    (z : Unit ⊕ (F × Fin S') ⊕ V' → ℂ)
+    (he1 : z (Sum.inl ()) = 0)
+    (hSOut : ∀ v : V', z (Sum.inr (Sum.inr v)) = 0)
+    (hconst : ∀ (c₁ c₂ : F) (s' : Fin S'), z (Sum.inr (Sum.inl (c₁, s'))) = z (Sum.inr (Sum.inl (c₂, s')))) :
+    z = liftRayVec (fun s' => z (Sum.inr (Sum.inl (Classical.arbitrary F, s')))) := by
+  ext x
+  rcases x with ⟨⟩ | ⟨⟨c, s'⟩ | v⟩
+  · exact he1
+  · exact hconst c (Classical.arbitrary F) s'
+  · exact hSOut v
+
+/-- Complex Walsh-character matrix on `Fin n → ZMod 2`. -/
+def walshMatrixC (n : ℕ) : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ :=
+  (walshMatrix n).map Int.cast
+
+private theorem smul_mulVec_eq {α R : Type*} [Fintype α] [CommRing R]
+    (c : R) (M : Matrix α α R) (v : α → R) : (c • M) *ᵥ v = c • (M *ᵥ v) := by
+  ext i; simp [Matrix.mulVec, dotProduct, Finset.mul_sum, mul_assoc]
+
+theorem walshMatrixC_mul_transpose (n : ℕ) :
+    walshMatrixC n * (walshMatrixC n)ᵀ = ((2 ^ n : ℕ) : ℂ) • 1 := by
+  ext u v
+  have h := congrArg (fun M : Matrix _ _ ℤ => (M u v : ℂ)) (walshMatrix_mul_transpose n)
+  simpa [walshMatrixC, Matrix.mul_apply, Matrix.transpose_apply, Matrix.map_apply,
+    Matrix.smul_apply, Matrix.one_apply, smul_eq_mul] using h
+
+theorem walshMatrixC_det_ne_zero (n : ℕ) : (walshMatrixC n).det ≠ 0 := by
+  have h := congrArg Matrix.det (walshMatrixC_mul_transpose n)
+  rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_smul, Matrix.det_one, mul_one] at h
+  intro hdet
+  rw [hdet, zero_mul] at h
+  have hpow : (((2 ^ n : ℕ) : ℂ) ^ Fintype.card (Fin n → ZMod 2)) ≠ 0 :=
+    pow_ne_zero _ (Nat.cast_ne_zero.2 (pow_ne_zero n (by decide)))
+  exact hpow h.symm
+
+theorem walshMatrixC_mulVec_eq_zero_iff (n : ℕ) (f : (Fin n → ZMod 2) → ℂ) :
+    walshMatrixC n *ᵥ f = 0 ↔ f = 0 := by
+  constructor
+  · intro hf
+    have hmul : (walshMatrixC n)ᵀ *ᵥ (walshMatrixC n *ᵥ f) = 0 := by rw [hf, Matrix.mulVec_zero]
+    rw [Matrix.mulVec_mulVec] at hmul
+    have hcomm : (walshMatrixC n)ᵀ * walshMatrixC n = ((2 ^ n : ℕ) : ℂ) • 1 := by
+      have h := walshMatrixC_mul_transpose n
+      have htC : (walshMatrixC n)ᵀ = walshMatrixC n := by
+        ext u v; simp [walshMatrixC, walshMatrix, walshChar_comm]
+      rw [htC] at h ⊢
+      exact h
+    rw [hcomm, smul_mulVec_eq, Matrix.one_mulVec] at hmul
+    have h2 : ((2 ^ n : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (pow_ne_zero n (by decide))
+    ext u
+    have hu := congrFun hmul u
+    simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply, mul_eq_zero] at hu
+    exact hu.resolve_left h2
+  · intro hf; subst hf; exact Matrix.mulVec_zero _
+
+/-- **SRG `1 + A` invertibility**: for any SRG adjacency matrix `A` with parameters `(k, r, s)`
+satisfying `k ≠ -1`, `r ≠ -1`, `s ≠ -1`, the operator `1 + A` has trivial kernel. -/
+theorem thm32_srg_one_add_adj_invertible {S : ℕ} (A : Matrix (Fin S) (Fin S) ℂ)
+    (hSymm : Aᵀ = A) (k r s μ : ℂ)
+    (hreg : A * allOnesMat S ℂ = k • allOnesMat S ℂ)
+    (hsrg : (A - r • 1) * (A - s • 1) = μ • allOnesMat S ℂ)
+    (hk : k + 1 ≠ 0) (hr : r + 1 ≠ 0) (hs : s + 1 ≠ 0) :
+    ∀ g : Fin S → ℂ, (1 + A) *ᵥ g = 0 → g = 0 := by
+  intro g hg
+  have hAg : A *ᵥ g = -g := by
+    have h1 := hg
+    rw [Matrix.add_mulVec, Matrix.one_mulVec] at h1
+    exact eq_neg_of_add_eq_zero_right h1
+  have hJA : allOnesMat S ℂ * A = k • allOnesMat S ℂ := by
+    have ht := congrArg Matrix.transpose hreg
+    rw [Matrix.transpose_mul, Matrix.transpose_smul, allOnesMat_transpose, hSymm] at ht
+    exact ht
+  have hJg : allOnesMat S ℂ *ᵥ g = 0 := by
+    have hkJ : (k + 1) • (allOnesMat S ℂ *ᵥ g) = 0 := by
+      calc (k + 1) • (allOnesMat S ℂ *ᵥ g)
+          = k • (allOnesMat S ℂ *ᵥ g) + 1 • (allOnesMat S ℂ *ᵥ g) := add_smul k 1 _
+        _ = (k • allOnesMat S ℂ) *ᵥ g + allOnesMat S ℂ *ᵥ g := by rw [one_smul, smul_mulVec_eq]
+        _ = (allOnesMat S ℂ * A) *ᵥ g + allOnesMat S ℂ *ᵥ g := by rw [hJA]
+        _ = allOnesMat S ℂ *ᵥ (A *ᵥ g) + allOnesMat S ℂ *ᵥ g := by rw [Matrix.mulVec_mulVec]
+        _ = allOnesMat S ℂ *ᵥ (-g) + allOnesMat S ℂ *ᵥ g := by rw [hAg]
+        _ = -(allOnesMat S ℂ *ᵥ g) + allOnesMat S ℂ *ᵥ g := by rw [Matrix.mulVec_neg]
+        _ = 0 := neg_add_cancel _
+    ext i
+    have hi := congrFun hkJ i
+    simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply, mul_eq_zero] at hi
+    exact hi.resolve_left hk
+  have hquad : ((A - r • 1) * (A - s • 1)) *ᵥ g = 0 := by
+    rw [hsrg, smul_mulVec_eq, hJg, smul_zero]
+  have hAs : (A - s • 1) *ᵥ g = (-(s + 1)) • g := by
+    rw [Matrix.sub_mulVec, hAg, smul_mulVec_eq, Matrix.one_mulVec]
+    ext i; simp; ring
+  have hArs : ((A - r • 1) * (A - s • 1)) *ᵥ g = ((-(r + 1)) * (-(s + 1))) • g := by
+    rw [← Matrix.mulVec_mulVec, hAs, Matrix.mulVec_smul, Matrix.sub_mulVec, hAg,
+      smul_mulVec_eq, Matrix.one_mulVec]
+    ext i; simp; ring
+  rw [hArs] at hquad
+  ext i
+  have hi := congrFun hquad i
+  simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply, mul_eq_zero] at hi
+  exact hi.resolve_left (not_or.2 ⟨neg_ne_zero.2 hr, neg_ne_zero.2 hs⟩)
+
+private theorem orthSCard_nonneg_of_ge_one (m q : ℕ) (ε : ℤ) (hm : 1 ≤ m) (hq : 2 ≤ q)
+    (hε : ε = 1 ∨ ε = -1) : 0 ≤ orthSCard m q ε := by
+  have hmul := orthSCard_mul_sub_one m q ε hε hm hq
+  have hq1 : (0 : ℤ) < (q : ℤ) - 1 := by omega
+  have h1 : (1 : ℤ) ≤ (q : ℤ) ^ (m - 1) := one_le_pow₀ (by omega)
+  have h2 : (1 : ℤ) ≤ (q : ℤ) ^ m := one_le_pow₀ (by omega)
+  have hprod : 0 ≤ ((q : ℤ) ^ m - ε) * ((q : ℤ) ^ (m - 1) + ε) :=
+    mul_nonneg (by rcases hε with rfl | rfl <;> omega) (by rcases hε with rfl | rfl <;> omega)
+  nlinarith
+
+/-- For `O^ε_{2m₀}(q)` with `3 ≤ m₀ ∨ (m₀ = 2 ∧ ε = 1)` and `2 ≤ q`, the parameters
+`(k, r_S, s₂)` of `Adj_{S'}` satisfy `k + 1 ≠ 0`, `r_S + 1 ≠ 0`, `s₂ + 1 ≠ 0`. -/
+theorem orth_srg_one_add_adj_invertible {m' q S' : ℕ} {ε : ℤ}
+    (hm : 3 ≤ m' ∨ (m' = 2 ∧ ε = 1)) (hq : 2 ≤ q) (hε : ε = 1 ∨ ε = -1)
+    (A : Matrix (Fin S') (Fin S') ℂ) (hSymm : Aᵀ = A) (μ : ℂ)
+    (hreg : A * allOnesMat S' ℂ = ((q : ℂ) * (orthSCard (m' - 1) q ε : ℂ)) • allOnesMat S' ℂ)
+    (hsrg : (A - ((ε * (q : ℤ) ^ (m' - 1) - 1 : ℤ) : ℂ) • (1 : Matrix (Fin S') (Fin S') ℂ)) *
+      (A - ((-ε * (q : ℤ) ^ (m' - 2) - 1 : ℤ) : ℂ) • (1 : Matrix (Fin S') (Fin S') ℂ)) =
+      μ • allOnesMat S' ℂ) :
+    ∀ g : Fin S' → ℂ, (1 + A) *ᵥ g = 0 → g = 0 := by
+  have hSprev : 0 ≤ orthSCard (m' - 1) q ε := by
+    rcases hm with hm3 | ⟨rfl, rfl⟩
+    · exact orthSCard_nonneg_of_ge_one (m' - 1) q ε (by omega) hq hε
+    · exact orthSCard_nonneg_of_ge_one 1 q 1 (by omega) hq (Or.inl rfl)
+  have hk : ((q : ℂ) * (orthSCard (m' - 1) q ε : ℂ)) + 1 ≠ 0 := by
+    have hk_int : (0 : ℤ) < (q : ℤ) * orthSCard (m' - 1) q ε + 1 := by
+      have : (0 : ℤ) ≤ (q : ℤ) * orthSCard (m' - 1) q ε := mul_nonneg (by omega) hSprev
+      omega
+    have hk_cast : ((q : ℂ) * (orthSCard (m' - 1) q ε : ℂ)) + 1 =
+        (((q : ℤ) * orthSCard (m' - 1) q ε + 1 : ℤ) : ℂ) := by push_cast; ring
+    rw [hk_cast]
+    exact Int.cast_ne_zero.2 hk_int.ne'
+  have hr : ((ε * (q : ℤ) ^ (m' - 1) - 1 : ℤ) : ℂ) + 1 ≠ 0 := by
+    have hq_ne : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+    have hε_ne : (ε : ℂ) ≠ 0 := by rcases hε with rfl | rfl <;> norm_num
+    have heq : ((ε * (q : ℤ) ^ (m' - 1) - 1 : ℤ) : ℂ) + 1 = (ε : ℂ) * (q : ℂ) ^ (m' - 1) := by
+      push_cast; ring
+    rw [heq]
+    exact mul_ne_zero hε_ne (pow_ne_zero _ hq_ne)
+  have hs : ((-ε * (q : ℤ) ^ (m' - 2) - 1 : ℤ) : ℂ) + 1 ≠ 0 := by
+    have hq_ne : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+    have hε_ne : (ε : ℂ) ≠ 0 := by rcases hε with rfl | rfl <;> norm_num
+    have heq : ((-ε * (q : ℤ) ^ (m' - 2) - 1 : ℤ) : ℂ) + 1 = -(ε : ℂ) * (q : ℂ) ^ (m' - 2) := by
+      push_cast; ring
+    rw [heq]
+    exact mul_ne_zero (neg_ne_zero.2 hε_ne) (pow_ne_zero _ hq_ne)
+  exact thm32_srg_one_add_adj_invertible A hSymm _ _ _ μ hreg hsrg hk hr hs
+
+/-- **Theorem 3.2(1a) (`V_S ∩ ℂ^{S_{out}} = {0}`)**: if `f : (Fin d₂ → ZMod 2) → ℂ` has its
+Walsh transform `fhat := walshMatrixC d₂ *ᵥ f` vanishing at `0`, on non-singular vectors, and
+satisfying `(1 + A') *ᵥ g = 0` on the `S'`-ray projection `g`, then `f = 0`. -/
+theorem thm32_VS_cap_SOut_eq_zero {d₂ S' : ℕ}
+    (Qzero : (Fin d₂ → ZMod 2) → Prop)
+    (rayRep : (Fin d₂ → ZMod 2) → Fin S')
+    (A' : Matrix (Fin S') (Fin S') ℂ)
+    (hInv : ∀ g : Fin S' → ℂ, (1 + A') *ᵥ g = 0 → g = 0)
+    (f : (Fin d₂ → ZMod 2) → ℂ)
+    (hZero : (walshMatrixC d₂ *ᵥ f) 0 = 0)
+    (hNonSing : ∀ v, v ≠ 0 → ¬ Qzero v → (walshMatrixC d₂ *ᵥ f) v = 0)
+    (hSingConst : ∃ g : Fin S' → ℂ,
+      (∀ v, v ≠ 0 → Qzero v → (walshMatrixC d₂ *ᵥ f) v = g (rayRep v)) ∧
+      (1 + A') *ᵥ g = 0) :
+    f = 0 := by
+  obtain ⟨g, hray, hg0⟩ := hSingConst
+  have hg : g = 0 := hInv g hg0
+  have hfhat : walshMatrixC d₂ *ᵥ f = 0 := by
+    ext v
+    by_cases hv0 : v = 0
+    · subst hv0; exact hZero
+    · by_cases hQ : Qzero v
+      · rw [hray v hv0 hQ, hg]; rfl
+      · exact hNonSing v hv0 hQ
+  exact (walshMatrixC_mulVec_eq_zero_iff d₂ f).1 hfhat
+
+private theorem natDegree_prod_le_sum {ι : Type*} (s : Finset ι) (f : ι → ℂ[X]) :
+    (∏ i ∈ s, f i).natDegree ≤ ∑ i ∈ s, (f i).natDegree := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    rw [Finset.prod_insert ha, Finset.sum_insert ha]
+    exact (Polynomial.natDegree_mul_le).trans (Nat.add_le_add_left ih _)
+
+private theorem coeff_prod_top_of_deg_le_one {ι : Type*} (s : Finset ι) (f : ι → ℂ[X])
+    (hdeg : ∀ i ∈ s, (f i).natDegree ≤ 1) :
+    (∏ i ∈ s, f i).coeff s.card = ∏ i ∈ s, (f i).coeff 1 := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    rw [Finset.prod_insert ha, Finset.card_insert_of_notMem ha, Finset.prod_insert ha]
+    have ha_deg : (f a).natDegree ≤ 1 := hdeg a (Finset.mem_insert_self a s)
+    have hprod_deg : (∏ i ∈ s, f i).natDegree ≤ s.card := by
+      calc (∏ i ∈ s, f i).natDegree
+          ≤ ∑ i ∈ s, (f i).natDegree := natDegree_prod_le_sum s f
+        _ ≤ ∑ _ ∈ s, 1 := Finset.sum_le_sum fun i hi => hdeg i (Finset.mem_insert_of_mem hi)
+        _ = s.card := by simp
+    rw [Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun k l => (f a).coeff k * (∏ i ∈ s, f i).coeff l)]
+    rw [Finset.sum_eq_single 1]
+    · simp [ih fun i hi => hdeg i (Finset.mem_insert_of_mem hi)]
+    · intro k hk hk1
+      have hkle : k ≤ s.card + 1 := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
+      by_cases hk0 : k = 0
+      · subst hk0
+        have hlt : s.card < s.card + 1 := Nat.lt_succ_self _
+        have hc : (∏ i ∈ s, f i).coeff (s.card + 1) = 0 :=
+          Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hprod_deg hlt)
+        simp [hc]
+      · have hgt : (f a).natDegree < k := by omega
+        rw [Polynomial.coeff_eq_zero_of_natDegree_lt hgt, zero_mul]
+    · intro h1
+      exfalso; apply h1; exact Finset.mem_range.2 (by omega)
+
+set_option maxHeartbeats 400000 in
+/-- **Theorem 3.2(2)–(3) Schur Block Determinant Expansion**:
+For `M(X) = fromBlocks (X • A₀ + A₁) B₁ C₁ D₁` with `A₀ : Matrix (Fin n) (Fin n) ℂ` and
+`D₁ : Matrix (Fin m) (Fin m) ℂ`, `deg(det M(X)) ≤ n` and `[X^n] det(M(X)) = det(A₀) * det(D₁)`. -/
+theorem det_fromBlocks_linear_t {n m : ℕ}
+    (A₀ A₁ : Matrix (Fin n) (Fin n) ℂ) (B₁ : Matrix (Fin n) (Fin m) ℂ)
+    (C₁ : Matrix (Fin m) (Fin n) ℂ) (D₁ : Matrix (Fin m) (Fin m) ℂ) :
+    let Mpoly : Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) ℂ[X] :=
+      Matrix.fromBlocks ((Polynomial.X : ℂ[X]) • A₀.map Polynomial.C + A₁.map Polynomial.C)
+        (B₁.map Polynomial.C) (C₁.map Polynomial.C) (D₁.map Polynomial.C)
+    Mpoly.det.natDegree ≤ n ∧ Mpoly.det.coeff n = A₀.det * D₁.det := by
+  classical
+  intro Mpoly
+  let term : Equiv.Perm (Fin n ⊕ Fin m) → ℂ[X] := fun σ =>
+    Equiv.Perm.sign σ • ∏ x : Fin n ⊕ Fin m, Mpoly (σ x) x
+  have hdet_eq : Mpoly.det = ∑ σ : Equiv.Perm (Fin n ⊕ Fin m), term σ := Matrix.det_apply Mpoly
+  have hunit_deg : ∀ (u : ℤˣ) (P : ℂ[X]), (u • P).natDegree ≤ P.natDegree := fun u P => by
+    rw [Units.smul_def, zsmul_eq_mul]
+    exact (Polynomial.natDegree_mul_le).trans (by simp)
+  have hdeg_11 : ∀ i j, (Mpoly (Sum.inl i) (Sum.inl j)).natDegree ≤ 1 := fun i j => by
+    simp only [Mpoly, Matrix.fromBlocks_apply₁₁, Matrix.add_apply, Matrix.smul_apply,
+      Matrix.map_apply, smul_eq_mul]
+    exact (Polynomial.natDegree_add_le _ _).trans
+      (max_le ((Polynomial.natDegree_mul_le).trans (by simp)) (by simp))
+  have hdeg_01 : ∀ i j, (Mpoly (Sum.inl i) (Sum.inr j)).natDegree = 0 := fun i j => by simp [Mpoly]
+  have hdeg_10 : ∀ i j, (Mpoly (Sum.inr i) (Sum.inl j)).natDegree = 0 := fun i j => by simp [Mpoly]
+  have hdeg_00 : ∀ i j, (Mpoly (Sum.inr i) (Sum.inr j)).natDegree = 0 := fun i j => by simp [Mpoly]
+  have hdeg_term : ∀ σ : Equiv.Perm (Fin n ⊕ Fin m), (term σ).natDegree ≤ n := by
+    intro σ
+    refine (hunit_deg _ _).trans ?_
+    refine (natDegree_prod_le_sum Finset.univ (fun x => Mpoly (σ x) x)).trans ?_
+    rw [Fintype.sum_sum_type]
+    have h1 : (∑ i : Fin n, (Mpoly (σ (Sum.inl i)) (Sum.inl i)).natDegree) ≤ n := by
+      calc ∑ i : Fin n, (Mpoly (σ (Sum.inl i)) (Sum.inl i)).natDegree
+          ≤ ∑ _i : Fin n, 1 := Finset.sum_le_sum fun i _ => by
+            cases hσ : σ (Sum.inl i) with
+            | inl i' => exact hdeg_11 i' i
+            | inr j' => simp [hdeg_10 j' i]
+        _ = n := by simp
+    have h2 : (∑ j : Fin m, (Mpoly (σ (Sum.inr j)) (Sum.inr j)).natDegree) = 0 :=
+      Finset.sum_eq_zero fun j _ => by
+        cases hσ : σ (Sum.inr j) with
+        | inl i' => exact hdeg_01 i' j
+        | inr j' => exact hdeg_00 j' j
+    omega
+  refine ⟨?_, ?_⟩
+  · rw [hdet_eq]
+    exact Polynomial.natDegree_sum_le_of_forall_le Finset.univ term fun σ _ => hdeg_term σ
+  · rw [hdet_eq, ← Polynomial.lcoeff_apply, map_sum]
+    simp only [Polynomial.lcoeff_apply]
+    let isBlock (σ : Equiv.Perm (Fin n ⊕ Fin m)) : Prop := ∀ i : Fin n, ∃ i', σ (Sum.inl i) = Sum.inl i'
+    have hoff : ∀ σ : Equiv.Perm (Fin n ⊕ Fin m), ¬ isBlock σ → (term σ).coeff n = 0 := by
+      intro σ hnot
+      simp only [isBlock, not_forall, not_exists] at hnot
+      obtain ⟨i₀, hi₀⟩ := hnot
+      obtain ⟨j₀, hj₀⟩ : ∃ j₀ : Fin m, σ (Sum.inl i₀) = Sum.inr j₀ := by
+        cases h : σ (Sum.inl i₀) with
+        | inl i' => exact absurd h (hi₀ i')
+        | inr j' => exact ⟨j', rfl⟩
+      have hlt : (term σ).natDegree < n := by
+        refine (hunit_deg _ _).trans_lt ?_
+        refine (natDegree_prod_le_sum Finset.univ (fun x => Mpoly (σ x) x)).trans_lt ?_
+        rw [Fintype.sum_sum_type]
+        have h2 : (∑ j : Fin m, (Mpoly (σ (Sum.inr j)) (Sum.inr j)).natDegree) = 0 :=
+          Finset.sum_eq_zero fun j _ => by
+            cases hσ : σ (Sum.inr j) with
+            | inl i' => exact hdeg_01 i' j
+            | inr j' => exact hdeg_00 j' j
+        rw [h2, add_zero, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i₀)]
+        have hi₀_deg : (Mpoly (σ (Sum.inl i₀)) (Sum.inl i₀)).natDegree = 0 := by
+          rw [hj₀]; exact hdeg_10 j₀ i₀
+        have hrest : (∑ i ∈ Finset.univ.erase i₀, (Mpoly (σ (Sum.inl i)) (Sum.inl i)).natDegree) ≤ n - 1 := by
+          calc ∑ i ∈ Finset.univ.erase i₀, (Mpoly (σ (Sum.inl i)) (Sum.inl i)).natDegree
+              ≤ ∑ _i ∈ Finset.univ.erase i₀, 1 := Finset.sum_le_sum fun i _ => by
+                cases hσ : σ (Sum.inl i) with
+                | inl i' => exact hdeg_11 i' i
+                | inr j' => simp [hdeg_10 j' i]
+            _ = (Finset.univ.erase i₀).card := by simp
+            _ = n - 1 := by simp [Finset.card_erase_of_mem]
+        have hn : 1 ≤ n := Fin.pos i₀
+        omega
+      exact Polynomial.coeff_eq_zero_of_natDegree_lt hlt
+    have heq_block : ∀ σ : Equiv.Perm (Fin n ⊕ Fin m), isBlock σ →
+        ∃ (σ₁ : Equiv.Perm (Fin n)) (σ₂ : Equiv.Perm (Fin m)), σ = Equiv.Perm.sumCongr σ₁ σ₂ := by
+      intro σ hblk
+      let f₁ : Fin n → Fin n := fun i => (hblk i).choose
+      have hf₁ : ∀ i, σ (Sum.inl i) = Sum.inl (f₁ i) := fun i => (hblk i).choose_spec
+      have hf₁_inj : Function.Injective f₁ := fun i₁ i₂ h => by
+        have h1 : σ (Sum.inl i₁) = σ (Sum.inl i₂) := by rw [hf₁, hf₁, h]
+        exact Sum.inl.inj (σ.injective h1)
+      let σ₁ : Equiv.Perm (Fin n) := Equiv.ofBijective f₁ ((Fintype.bijective_iff_injective_and_card f₁).2 ⟨hf₁_inj, rfl⟩)
+      have hblkR : ∀ j : Fin m, ∃ j', σ (Sum.inr j) = Sum.inr j' := fun j => by
+        cases h : σ (Sum.inr j) with
+        | inr j' => exact ⟨j', rfl⟩
+        | inl i' =>
+          obtain ⟨i₀, hi₀⟩ := ((Fintype.bijective_iff_surjective_and_card f₁).1 σ₁.bijective).1 i'
+          have h1 : σ (Sum.inl i₀) = σ (Sum.inr j) := by rw [hf₁, hi₀, h]
+          exact absurd (σ.injective h1) (by simp)
+      let f₂ : Fin m → Fin m := fun j => (hblkR j).choose
+      have hf₂ : ∀ j, σ (Sum.inr j) = Sum.inr (f₂ j) := fun j => (hblkR j).choose_spec
+      have hf₂_inj : Function.Injective f₂ := fun j₁ j₂ h => by
+        have h1 : σ (Sum.inr j₁) = σ (Sum.inr j₂) := by rw [hf₂, hf₂, h]
+        exact Sum.inr.inj (σ.injective h1)
+      let σ₂ : Equiv.Perm (Fin m) := Equiv.ofBijective f₂ ((Fintype.bijective_iff_injective_and_card f₂).2 ⟨hf₂_inj, rfl⟩)
+      refine ⟨σ₁, σ₂, Equiv.ext fun x => ?_⟩
+      rcases x with i | j
+      · exact hf₁ i
+      · exact hf₂ j
+    have hcoeff_prod : ∀ (σ₁ : Equiv.Perm (Fin n)) (σ₂ : Equiv.Perm (Fin m)),
+        (term (Equiv.Perm.sumCongr σ₁ σ₂)).coeff n =
+          ((Equiv.Perm.sign σ₁ : ℤ) : ℂ) * (∏ i : Fin n, A₀ (σ₁ i) i) *
+          (((Equiv.Perm.sign σ₂ : ℤ) : ℂ) * (∏ j : Fin m, D₁ (σ₂ j) j)) := by
+      intro σ₁ σ₂
+      have hprod_split : (∏ x : Fin n ⊕ Fin m, Mpoly (Equiv.Perm.sumCongr σ₁ σ₂ x) x) =
+          (∏ i : Fin n, (Polynomial.X * Polynomial.C (A₀ (σ₁ i) i) + Polynomial.C (A₁ (σ₁ i) i))) *
+          Polynomial.C (∏ j : Fin m, D₁ (σ₂ j) j) := by
+        rw [Fintype.prod_sum_type]
+        refine congrArg₂ (· * ·) ?_ ?_
+        · refine Finset.prod_congr rfl fun i _ => ?_
+          simp only [Mpoly, Equiv.Perm.sumCongr_apply, Sum.map_inl, Matrix.fromBlocks_apply₁₁,
+            Matrix.add_apply, Matrix.smul_apply, Matrix.map_apply, smul_eq_mul]
+        · rw [map_prod]
+          refine Finset.prod_congr rfl fun j _ => ?_
+          simp [Mpoly]
+      have hcoeff_L := coeff_prod_top_of_deg_le_one Finset.univ
+        (fun i : Fin n => Polynomial.X * Polynomial.C (A₀ (σ₁ i) i) + Polynomial.C (A₁ (σ₁ i) i))
+        fun i _ => (Polynomial.natDegree_add_le _ _).trans
+          (max_le ((Polynomial.natDegree_mul_le).trans (by simp)) (by simp))
+      have hcoeff_L' : (∏ i : Fin n, (Polynomial.X * Polynomial.C (A₀ (σ₁ i) i) + Polynomial.C (A₁ (σ₁ i) i))).coeff n =
+          ∏ i : Fin n, A₀ (σ₁ i) i := by
+        simpa using hcoeff_L
+      dsimp only [term]
+      rw [Units.smul_def, AddMonoidAlgebra.coeff_smul_apply, Equiv.Perm.sign_sumCongr, Units.val_mul,
+        hprod_split, Polynomial.coeff_mul_C, hcoeff_L', zsmul_eq_mul, Int.cast_mul]
+      ring
+    have hsplit_sum : (∑ σ : Equiv.Perm (Fin n ⊕ Fin m), (term σ).coeff n) =
+        ∑ p : Equiv.Perm (Fin n) × Equiv.Perm (Fin m), (term (Equiv.Perm.sumCongr p.1 p.2)).coeff n := by
+      rw [← Finset.sum_filter_of_ne (p := fun σ => isBlock σ)
+        (fun σ _ hne => not_imp_comm.1 (hoff σ) hne)]
+      symm
+      refine Finset.sum_bij (fun p _ => Equiv.Perm.sumCongr p.1 p.2)
+        (fun p _ => Finset.mem_filter.2 ⟨Finset.mem_univ _, fun i => ⟨p.1 i, rfl⟩⟩)
+        (fun p₁ _ p₂ _ h => by
+          rcases p₁ with ⟨σ₁, σ₂⟩; rcases p₂ with ⟨τ₁, τ₂⟩
+          simp only [Prod.mk.injEq]
+          constructor
+          · refine Equiv.ext fun x => ?_
+            have hx := congrArg (fun q : Equiv.Perm (Fin n ⊕ Fin m) => q (Sum.inl x)) h
+            simp only [Equiv.Perm.sumCongr_apply, Sum.map_inl] at hx
+            exact Sum.inl.inj hx
+          · refine Equiv.ext fun x => ?_
+            have hx := congrArg (fun q : Equiv.Perm (Fin n ⊕ Fin m) => q (Sum.inr x)) h
+            simp only [Equiv.Perm.sumCongr_apply, Sum.map_inr] at hx
+            exact Sum.inr.inj hx)
+        (fun σ hσ => by
+          obtain ⟨σ₁, σ₂, rfl⟩ := heq_block σ (Finset.mem_filter.1 hσ).2
+          exact ⟨(σ₁, σ₂), Finset.mem_univ _, rfl⟩)
+        (fun _ _ => rfl)
+    rw [hsplit_sum, Fintype.sum_prod_type]
+    simp_rw [hcoeff_prod]
+    have hsep : (∑ x : Equiv.Perm (Fin n), ∑ y : Equiv.Perm (Fin m),
+        ((Equiv.Perm.sign x : ℤ) : ℂ) * (∏ i : Fin n, A₀ (x i) i) *
+        (((Equiv.Perm.sign y : ℤ) : ℂ) * (∏ j : Fin m, D₁ (y j) j))) =
+        (∑ x : Equiv.Perm (Fin n), ((Equiv.Perm.sign x : ℤ) : ℂ) * (∏ i : Fin n, A₀ (x i) i)) *
+        (∑ y : Equiv.Perm (Fin m), ((Equiv.Perm.sign y : ℤ) : ℂ) * (∏ j : Fin m, D₁ (y j) j)) := by
+      rw [Finset.sum_mul]
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [Finset.mul_sum]
+    rw [hsep, Matrix.det_apply, Matrix.det_apply]
+    simp only [Units.smul_def, zsmul_eq_mul]
+
+/-- **Theorem 3.2(3) Left/Right Pullback Scales Nonzero**:
+For `2 ≤ q`, `ε ∈ {1, -1}`, `2 ≤ m₀`, the scaling factor `c₀ = -ε q^{m₀-2}(q - 1)` and left/right
+diagonal multipliers `diag(q c₀, q², ..., q²)` and `diag(1_{d₀'}, q⁻¹_{dS'})` are all non-zero. -/
+theorem thm32_left_right_scales_nonzero {m₀ q d₀' dS' : ℕ} {ε : ℤ}
+    (_hm : 2 ≤ m₀) (hq : 2 ≤ q) (hε : ε = 1 ∨ ε = -1) :
+    let c₀ : ℂ := -(ε : ℂ) * (q : ℂ) ^ (m₀ - 2) * ((q : ℂ) - 1)
+    let dL : Fin (d₀' + dS') → ℂ := fun i => if i.1 = 0 then (q : ℂ) * c₀ else (q : ℂ) ^ 2
+    let dR : Fin (d₀' + dS') → ℂ := fun j => if j.1 < d₀' then 1 else (q : ℂ)⁻¹
+    c₀ ≠ 0 ∧ (∀ i, dL i ≠ 0) ∧ (∀ j, dR j ≠ 0) := by
+  intro c₀ dL dR
+  have hq0 : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  have hq1 : (q : ℂ) - 1 ≠ 0 := by
+    have : (1 : ℕ) < q := by omega
+    intro h
+    have heq : (q : ℂ) = 1 := sub_eq_zero.1 h
+    have : q = 1 := Nat.cast_injective heq
+    omega
+  have hε0 : (ε : ℂ) ≠ 0 := by rcases hε with rfl | rfl <;> norm_num
+  have hc₀ : c₀ ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (neg_ne_zero.2 hε0) (pow_ne_zero _ hq0)) hq1
+  refine ⟨hc₀, fun i => ?_, fun j => ?_⟩
+  · dsimp only [dL]
+    split_ifs
+    · exact mul_ne_zero hq0 hc₀
+    · exact pow_ne_zero 2 hq0
+  · dsimp only [dR]
+    split_ifs
+    · exact one_ne_zero
+    · exact inv_ne_zero hq0
+
+/-- **Theorem 3.2(2)–(3) Inductive Non-Vanishing Step**:
+If `M(t) = L⁻¹ * fromBlocks (t • A₀ + A₁) B₁ C₁ (diag dL * M' * diag dR) * R⁻¹` with
+`A₀.det ≠ 0`, `M'.det ≠ 0`, `L.det * R.det ≠ 0`, and `∀ i, dL i ≠ 0`, `∀ j, dR j ≠ 0`, then
+`∃ t ∈ Finset.Icc 1 (n + 1), (fromBlocks ((t : ℂ) • A₀ + A₁) B₁ C₁ (diag dL * M' * diag dR)).det ≠ 0`. -/
+theorem thm32_pullback_det_step {n m : ℕ}
+    (A₀ A₁ : Matrix (Fin n) (Fin n) ℂ) (B₁ : Matrix (Fin n) (Fin m) ℂ)
+    (C₁ : Matrix (Fin m) (Fin n) ℂ) (M' : Matrix (Fin m) (Fin m) ℂ)
+    (dL dR : Fin m → ℂ)
+    (hA₀ : A₀.det ≠ 0) (hM' : M'.det ≠ 0) (hdL : ∀ i, dL i ≠ 0) (hdR : ∀ j, dR j ≠ 0) :
+    ∃ t ∈ Finset.Icc 1 (n + 1),
+      (Matrix.fromBlocks ((t : ℂ) • A₀ + A₁) B₁ C₁ (Matrix.diagonal dL * M' * Matrix.diagonal dR)).det ≠ 0 := by
+  let D₁ := Matrix.diagonal dL * M' * Matrix.diagonal dR
+  have hD₁ : D₁.det ≠ 0 := (pullback_diagonal_nonvanishing M' dL dR hdL hdR).2 hM'
+  let Mpoly : Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) ℂ[X] :=
+    Matrix.fromBlocks ((Polynomial.X : ℂ[X]) • A₀.map Polynomial.C + A₁.map Polynomial.C)
+      (B₁.map Polynomial.C) (C₁.map Polynomial.C) (D₁.map Polynomial.C)
+  obtain ⟨hdeg, hcoeff⟩ := det_fromBlocks_linear_t A₀ A₁ B₁ C₁ D₁
+  have hne0 : Mpoly.det ≠ 0 := by
+    intro h0
+    have hcn : Mpoly.det.coeff n = 0 := by rw [h0, Polynomial.coeff_zero]
+    rw [hcoeff] at hcn
+    exact mul_ne_zero hA₀ hD₁ hcn
+  obtain ⟨t, ht, heval⟩ := exists_eval_ne_zero_of_natDegree_lt hne0 (Nat.lt_succ_of_le hdeg)
+  refine ⟨t, ht, ?_⟩
+  have hmap : (Matrix.fromBlocks ((t : ℂ) • A₀ + A₁) B₁ C₁ D₁) =
+      Mpoly.map (Polynomial.evalRingHom (t : ℂ)) := by
+    ext x y
+    rcases x with i | i <;> rcases y with j | j <;> simp [Mpoly]
+    ring
+  rw [hmap]
+  have hdetmap : (Mpoly.map (Polynomial.evalRingHom (t : ℂ))).det =
+      (Polynomial.evalRingHom (t : ℂ)) Mpoly.det :=
+    (RingHom.map_det (Polynomial.evalRingHom (t : ℂ)) Mpoly).symm
+  rw [hdetmap]
+  exact heval
+
+end Theorem32Geom
+
+/-! ## 7. Transvection `S`-Parity and Dickson Determinant Anti-Invariance -/
+
+section TransvectionParity
+
+/-- If `σ : Equiv.Perm (Fin S)` is an involution (`σ ^ 2 = 1`) whose number of moved points
+`S - |Fix(σ)|` is divisible by `4` (even number of 2-cycles), then `(σ.permMatrix ℂ).det = 1`. -/
+theorem permMatrix_det_eq_one_of_four_dvd_moved {S : ℕ} (σ : Equiv.Perm (Fin S))
+    (hinv : σ ^ 2 = 1)
+    (h4 : 4 ∣ (Fintype.card (Fin S) - Fintype.card (Function.fixedPoints σ))) :
+    (σ.permMatrix ℂ).det = 1 := by
+  rw [Matrix.det_permutation, Equiv.Perm.sign_of_pow_two_eq_one hinv]
+  obtain ⟨k, hk⟩ := h4
+  have hdiv : (Fintype.card (Fin S) - Fintype.card (Function.fixedPoints σ)) / 2 = 2 * k := by
+    omega
+  rw [hdiv, pow_mul]
+  norm_num
+
+/-- **Transvection `S`-Parity (`q = 2^f`, `3 ≤ m₀` or `m₀ = 2 ∧ 4 ∣ q`)**:
+Whenever `transvection_on_S_even_cycles` holds (`2 ∣ q` and `3 ≤ m₀ ∨ (m₀ = 2 ∧ 4 ∣ q)`), any
+involution `σ : Equiv.Perm (Fin S)` moving `((q : ℤ)^(m₀-1) * ((q : ℤ)^(m₀-1) + ε)).toNat` points
+has `det_{ℂ^S}(σ) = +1`. -/
+theorem transvection_S_det_eq_one {m₀ q S : ℕ} {ε : ℤ} (hε : ε = 1 ∨ ε = -1)
+    (hq2 : 2 ∣ q) (hm : 3 ≤ m₀ ∨ (m₀ = 2 ∧ 4 ∣ q))
+    (σ : Equiv.Perm (Fin S)) (hinv : σ ^ 2 = 1)
+    (hmoved : (Fintype.card (Fin S) - Fintype.card (Function.fixedPoints σ) : ℤ) =
+      (q : ℤ) ^ (m₀ - 1) * ((q : ℤ) ^ (m₀ - 1) + ε)) :
+    (σ.permMatrix ℂ).det = 1 := by
+  have h4z : (4 : ℤ) ∣ (Fintype.card (Fin S) - Fintype.card (Function.fixedPoints σ) : ℤ) := by
+    rw [hmoved]
+    exact transvection_on_S_even_cycles ε hε hq2 hm
+  have hle : Fintype.card (Function.fixedPoints σ) ≤ Fintype.card (Fin S) :=
+    Fintype.card_subtype_le _
+  have h4z' : ((4 : ℕ) : ℤ) ∣ ((Fintype.card (Fin S) - Fintype.card (Function.fixedPoints σ) : ℕ) : ℤ) := by
+    zify [hle]
+    exact h4z
+  exact permMatrix_det_eq_one_of_four_dvd_moved σ hinv (Int.ofNat_dvd.1 h4z')
+
+/-- **`M_proj` Transvection Dickson Anti-Invariance**:
+If a basis change `(B₁, W_θ, V_S)` satisfies `det_{W_θ}(t_{w₀}) = -1` (from `eTheta_tr_involution`
+and `involution_det_eq_neg_one_of_trace`) and `det_{V_S}(t_{w₀}) * det_{U₁}(t_{w₀}) = det_S(t_{w₀}) = 1`,
+then `det M_proj(x ∘ t_{w₀}) = - det M_proj(x)`. -/
+theorem mProj_transvection_dickson_sign {N₁ S d₀ dS : ℕ}
+    (transvAct : Fin N₁ → Fin S → Fin S)
+    (B₁ : Matrix (Fin (d₀ + dS)) (Fin S) ℂ)
+    (Wθ : Matrix (Fin d₀) (Fin N₁) ℂ)
+    (VS : Matrix (Fin dS) (Fin S) ℂ)
+    (w₀ : Fin N₁) (σ : Equiv.Perm (Fin S))
+    (hσ : ∀ s, transvAct w₀ s = σ s)
+    (L : Matrix (Fin (d₀ + dS)) (Fin (d₀ + dS)) ℂ)
+    (R₀ : Matrix (Fin d₀) (Fin d₀) ℂ) (RS : Matrix (Fin dS) (Fin dS) ℂ)
+    (hB₁ : ∀ x, mProjKSNMatrix transvAct B₁ Wθ VS (x ∘ σ) =
+      L * mProjKSNMatrix transvAct B₁ Wθ VS x *
+        (Matrix.fromBlocks R₀ 0 0 RS).reindex finSumFinEquiv finSumFinEquiv)
+    (hL_RS : L.det * RS.det = 1) (hR₀ : R₀.det = -1) :
+    ∀ x, (mProjKSNMatrix transvAct B₁ Wθ VS (x ∘ σ)).det =
+      -(mProjKSNMatrix transvAct B₁ Wθ VS x).det := by
+  intro x
+  have _ := hσ
+  rw [hB₁ x, Matrix.det_mul, Matrix.det_mul, Matrix.det_reindex_self,
+    Matrix.det_fromBlocks_zero₁₂, hR₀]
+  calc L.det * (mProjKSNMatrix transvAct B₁ Wθ VS x).det * (-1 * RS.det)
+      = -(L.det * RS.det) * (mProjKSNMatrix transvAct B₁ Wθ VS x).det := by ring
+    _ = -(mProjKSNMatrix transvAct B₁ Wθ VS x).det := by rw [hL_RS]; ring
+
+end TransvectionParity
+
+/-! ## 8. `O^+_{2m₀}(2^f)` Base-and-Step and Inductive `O^-_{2m₀}(2^f)` Reduction -/
+
+section InductionReduction
+
+private theorem inductive_schur_witness_step {S₁ S₂ D₁ D₂ : ℕ}
+    (M₁ : (Fin S₁ → ℂ) → Matrix (Fin D₁) (Fin D₁) ℂ)
+    (M₂ : (Fin S₂ → ℂ) → Matrix (Fin D₂) (Fin D₂) ℂ)
+    {y' : Fin S₁ → ℂ}
+    (hstep : ∃ (n m : ℕ) (e : Fin D₂ ≃ Fin n ⊕ Fin m) (e' : Fin m ≃ Fin D₁)
+      (A₀ A₁ : Matrix (Fin n) (Fin n) ℂ) (B₁ : Matrix (Fin n) (Fin m) ℂ)
+      (C₁ : Matrix (Fin m) (Fin n) ℂ) (dL dR : Fin m → ℂ)
+      (L R : Matrix (Fin D₂) (Fin D₂) ℂ)
+      (embed : (Fin S₁ → ℂ) → (Fin S₂ → ℂ))
+      (indOut : Fin S₂ → ℂ),
+      A₀.det ≠ 0 ∧ L.det ≠ 0 ∧ R.det ≠ 0 ∧ (∀ i, dL i ≠ 0) ∧ (∀ j, dR j ≠ 0) ∧
+      ∀ t : ℂ, L * M₂ (t • indOut + embed y') * R =
+        (Matrix.fromBlocks ((t : ℂ) • A₀ + A₁) B₁ C₁
+          (Matrix.diagonal dL * (M₁ y').reindex e'.symm e'.symm * Matrix.diagonal dR)).reindex
+            e.symm e.symm)
+    (hy' : (M₁ y').det ≠ 0) :
+    ∃ x : Fin S₂ → ℂ, (M₂ x).det ≠ 0 := by
+  obtain ⟨n, m, e, e', A₀, A₁, B₁, C₁, dL, dR, L, R, embed, indOut,
+    hA₀, _hL, _hR, hdL, hdR, hblk⟩ := hstep
+  let M' : Matrix (Fin m) (Fin m) ℂ := (M₁ y').reindex e'.symm e'.symm
+  have hM' : M'.det ≠ 0 := by
+    rw [Matrix.det_reindex_self]; exact hy'
+  obtain ⟨t, _, ht_det⟩ := thm32_pullback_det_step A₀ A₁ B₁ C₁ M' dL dR hA₀ hM' hdL hdR
+  refine ⟨(t : ℂ) • indOut + embed y', ?_⟩
+  have hprod := congrArg Matrix.det (hblk (t : ℂ))
+  rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_reindex_self] at hprod
+  intro h0
+  rw [h0, mul_zero, zero_mul] at hprod
+  exact ht_det hprod.symm
+
+/-- **`O^+_{2m₀}(2^f)` Non-Vanishing from Base and Step**:
+Starting from an `m₀ = 1` base witness (`M 1 y₁`) and a Theorem 3.2 block Schur step for `m₀ ≥ 2`,
+non-vanishing holds for every `m₀ ≥ 1` (in particular for all `m₀ ≥ 2` and all `q = 2^f`). -/
+theorem oPlus_nonvanishing_of_base_and_step
+    (Sfn Dfn : ℕ → ℕ)
+    (M : ∀ m₀, (Fin (Sfn m₀) → ℂ) → Matrix (Fin (Dfn m₀)) (Fin (Dfn m₀)) ℂ)
+    (hbase : ∃ y₁ : Fin (Sfn 1) → ℂ, (M 1 y₁).det ≠ 0)
+    (hstep : ∀ m₀, 2 ≤ m₀ → ∀ y' : Fin (Sfn (m₀ - 1)) → ℂ, (M (m₀ - 1) y').det ≠ 0 →
+      ∃ (n m : ℕ) (e : Fin (Dfn m₀) ≃ Fin n ⊕ Fin m) (e' : Fin m ≃ Fin (Dfn (m₀ - 1)))
+        (A₀ A₁ : Matrix (Fin n) (Fin n) ℂ) (B₁ : Matrix (Fin n) (Fin m) ℂ)
+        (C₁ : Matrix (Fin m) (Fin n) ℂ) (dL dR : Fin m → ℂ)
+        (L R : Matrix (Fin (Dfn m₀)) (Fin (Dfn m₀)) ℂ)
+        (embed : (Fin (Sfn (m₀ - 1)) → ℂ) → (Fin (Sfn m₀) → ℂ))
+        (indOut : Fin (Sfn m₀) → ℂ),
+        A₀.det ≠ 0 ∧ L.det ≠ 0 ∧ R.det ≠ 0 ∧ (∀ i, dL i ≠ 0) ∧ (∀ j, dR j ≠ 0) ∧
+        ∀ t : ℂ, L * M m₀ (t • indOut + embed y') * R =
+          (Matrix.fromBlocks ((t : ℂ) • A₀ + A₁) B₁ C₁
+            (Matrix.diagonal dL * (M (m₀ - 1) y').reindex e'.symm e'.symm * Matrix.diagonal dR)).reindex
+              e.symm e.symm) :
+    ∀ m₀, 1 ≤ m₀ → ∃ x : Fin (Sfn m₀) → ℂ, (M m₀ x).det ≠ 0 := by
+  refine oPlus_witness_of_base_and_step (fun m₀ => ∃ x : Fin (Sfn m₀) → ℂ, (M m₀ x).det ≠ 0) hbase ?_
+  intro m₀ hm₀ ⟨y', hy'⟩
+  exact inductive_schur_witness_step (M m₀) (M (m₀ + 1)) (hstep (m₀ + 1) (by omega) y' (by simpa using hy')) hy'
+
+/-- **Inductive `O^-_{2m₀}(2^f)` Reduction to `O^-_6(2^f)`**:
+Given non-vanishing at `m₀ = 3` (`O^-_6(q)`) and the Theorem 3.2 block Schur step for `m₀ ≥ 4`,
+non-vanishing holds for all `m₀ ≥ 3`. -/
+theorem oMinus_reduction_to_o6m
+    (Sfn Dfn : ℕ → ℕ)
+    (M : ∀ m₀, (Fin (Sfn m₀) → ℂ) → Matrix (Fin (Dfn m₀)) (Fin (Dfn m₀)) ℂ)
+    (hbase3 : ∃ y₃ : Fin (Sfn 3) → ℂ, (M 3 y₃).det ≠ 0)
+    (hstep : ∀ m₀, 4 ≤ m₀ → ∀ y' : Fin (Sfn (m₀ - 1)) → ℂ, (M (m₀ - 1) y').det ≠ 0 →
+      ∃ (n m : ℕ) (e : Fin (Dfn m₀) ≃ Fin n ⊕ Fin m) (e' : Fin m ≃ Fin (Dfn (m₀ - 1)))
+        (A₀ A₁ : Matrix (Fin n) (Fin n) ℂ) (B₁ : Matrix (Fin n) (Fin m) ℂ)
+        (C₁ : Matrix (Fin m) (Fin n) ℂ) (dL dR : Fin m → ℂ)
+        (L R : Matrix (Fin (Dfn m₀)) (Fin (Dfn m₀)) ℂ)
+        (embed : (Fin (Sfn (m₀ - 1)) → ℂ) → (Fin (Sfn m₀) → ℂ))
+        (indOut : Fin (Sfn m₀) → ℂ),
+        A₀.det ≠ 0 ∧ L.det ≠ 0 ∧ R.det ≠ 0 ∧ (∀ i, dL i ≠ 0) ∧ (∀ j, dR j ≠ 0) ∧
+        ∀ t : ℂ, L * M m₀ (t • indOut + embed y') * R =
+          (Matrix.fromBlocks ((t : ℂ) • A₀ + A₁) B₁ C₁
+            (Matrix.diagonal dL * (M (m₀ - 1) y').reindex e'.symm e'.symm * Matrix.diagonal dR)).reindex
+              e.symm e.symm) :
+    ∀ m₀, 3 ≤ m₀ → ∃ x : Fin (Sfn m₀) → ℂ, (M m₀ x).det ≠ 0 := by
+  refine oMinus_witness_of_base_and_step (fun m₀ => ∃ x : Fin (Sfn m₀) → ℂ, (M m₀ x).det ≠ 0) hbase3 ?_
+  intro m₀ hm₀ ⟨y', hy'⟩
+  exact inductive_schur_witness_step (M m₀) (M (m₀ + 1)) (hstep (m₀ + 1) (by omega) y' (by simpa using hy')) hy'
+
+end InductionReduction
 
 end GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN

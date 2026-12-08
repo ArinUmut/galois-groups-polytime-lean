@@ -5,6 +5,7 @@ import GaloisGroups.E2E.Primitive.ComplexA4Bridge.FamLSep.Bridge
 import GaloisGroups.E2E.Primitive.PhaseD_AS.F1
 import GaloisGroups.E2E.Primitive.PhaseD_AS.G5
 import GaloisGroups.E2E.Primitive.PhaseD_AS.F2LKSpace.OuterQRHFree
+import GaloisGroups.E2E.Primitive.PhaseD_AS.G3Flag.OuterQRHFree
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.PSLPSUBounded
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.AffineOmega2fAndMain
 import GaloisGroups.E2E.Primitive.Main.Combinators
@@ -15,7 +16,7 @@ import GaloisGroups.E2E.Primitive.Main.Combinators
 Assembles the verified Layer 1–2 branch programs into unified `PrimProg`s. The QRH-free core
 consists of the front-end (`HS`, giants, `3`-transitive, small order, non-standard `AS`), the
 simple diagonal branch (`SD`), the two `F3.alt` branches, the QRH-free affine `2`-transitive
-branch, and the almost simple branches `F1`, `G5`, and `F2.L`.
+branch, and the almost simple branches `F1`, `G5`, `F2.L`, and `G3`.
 -/
 
 namespace GaloisGroups.E2E.Primitive.Main
@@ -52,6 +53,7 @@ def qrhFreeEntries :
     (fun f ℓ => IsAlmostSimple (GalLab f ℓ) ∧ IsF1PartitionAS (GalLab f ℓ), f1BranchP),
     (fun f ℓ => IsAlmostSimple (GalLab f ℓ) ∧ IsF2Q_G5 (GalLab f ℓ), f2Q_G5BranchP),
     (fun f ℓ => IsAlmostSimple (GalLab f ℓ) ∧ IsF2LKSpaceQRHFree f ℓ, f2LBranchQRHFreeP),
+    (fun f ℓ => IsAlmostSimple (GalLab f ℓ) ∧ IsG3FlagQRHFree f ℓ, g3BranchQRHFreeP),
     (fun f ℓ => IsPAType (GalLab f ℓ) ∧ Nat.card (GalLab f ℓ) ≤ f.natDegree ^ 10,
       PhaseB_PA_Classical.paPSLPSUBoundedProg),
     (fun f ℓ => IsAffineType (GalLab f ℓ) ∧ PhaseB_PA_Classical.IsPAAffineQRHFreeB f ℓ,

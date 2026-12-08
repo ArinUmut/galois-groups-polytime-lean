@@ -182,13 +182,40 @@ def restrictPerm6R (π : Perm (Fin 12)) : Perm (Fin 6) :=
     if hy : 6 ≤ y.1 ∧ y.1 < 12 then ⟨y.1 - 6, by omega⟩ else i
   (permOfArr fwd).getD 1
 
-/-- The `mapM` body of `testPairLinkP`: adjoin a root of `h₂'` over the field of `K₀`, factor `h₂'`,
-pick a linear factor, evaluate it and match it against the labels of `a₂`. -/
+/-- Polynomial reduction step modulo `μ₀` (low `d` coefficients of a monic degree-`d` `μ`). -/
+def qpolyModStep (d : ℕ) (μ₀ s : List ℚ) : List ℚ :=
+  if s.length ≤ d then s
+  else
+    let top := s.getD d 0
+    (qpolyAdd s (qpolyScale (-top) μ₀)).take d
+
+/-- Reduce `p : List ℚ` modulo `X^d + μ₀` using Horner steps. -/
+def qpolyModμ (d : ℕ) (μ₀ : List ℚ) : List ℚ → List ℚ
+  | [] => []
+  | a :: rest =>
+    let r := qpolyModμ d μ₀ rest
+    qpolyModStep d μ₀ (qpolyAdd [a] (0 :: r))
+
+/-- Computable test for `eltVal K c = 0` when `K.Valid`. -/
+def nfIsZeroCoeff (K : NFData) (c : List ℚ) : Bool :=
+  let d := K.μ.natDegree
+  if d = 0 then false
+  else
+    let μ₀ := (List.range d).map fun i => (K.μ.coeff i : ℚ)
+    (qpolyModμ d μ₀ c).all fun q => decide (q = 0)
+
+/-- Computable test for `g.toK K` having degree `1` (ignoring trailing zero coefficients). -/
+def nfIsDegOne (K : NFData) (g : NFPoly) : Bool :=
+  2 ≤ g.length && !(nfIsZeroCoeff K (g.getD 1 [])) && (g.drop 2).all (nfIsZeroCoeff K)
+
+/-- The `mapM` body of `testPairLinkP`: adjoin a root of `h₁'` over the field of `F₁₂`, lift
+`h₂'` into `Kx`, factor it, pick a linear factor, evaluate it and match it against the labels of `a₂`. -/
 def linkBody (nf : NFSubProg) (m : ℕ) (F₁₂ : NFData) (h₁' h₂' : NFPoly)
     (a₁ a₂ : List (ℚ × ℚ)) (x : Fin m) : GProg (Option (Fin m)) := do
-  let (Kx, _, _) ← nf.primElt F₁₂ h₁' (a₁.getD x.1 (0, 0))
-  let fs ← askFactorNF Kx h₂'
-  match fs.find? fun g => g.length == 2 with
+  let (Kx, emb, _) ← nf.primElt F₁₂ h₁' (a₁.getD x.1 (0, 0))
+  let h₂x := nfPolyLift emb h₂'
+  let fs ← askFactorNF Kx h₂x
+  match fs.find? (nfIsDegOne Kx) with
   | none => pure none
   | some lin =>
     let v ← nfPolyEvalAtP Kx [qpolyNeg (lin.getD 0 [])] (0, 0)
@@ -206,9 +233,10 @@ def testPairLinkP (nf : NFSubProg) (m r : ℕ) (baseNF : Fin r → NFData)
     let a₂ := relApprox c₂
     if hlen : a₁.length = m ∧ a₂.length = m then
       let (F₁₂, h₁', h₂') ← joinBaseFieldsRefP nf (baseNF c₁) (baseNF c₂) (relPolys c₁) (relPolys c₂)
-      let (K₀, _, _) ← nf.primElt F₁₂ h₁' (a₁.getD 0 (0, 0))
+      let (K₀, emb₀, _) ← nf.primElt F₁₂ h₁' (a₁.getD 0 (0, 0))
+      let h₂₀ := nfPolyLift emb₀ h₂'
       if hm6 : m = 6 then
-        match ← landauLabRelP K₀ h₂' a₂ 120 with
+        match ← landauLabRelP K₀ h₂₀ a₂ 120 with
         | none => pure none
         | some _ =>
           let h₁₂ := nfPolyMul h₁' h₂'
@@ -225,7 +253,7 @@ def testPairLinkP (nf : NFSubProg) (m r : ℕ) (baseNF : Fin r → NFData)
               if tbl.length == 360 then pure (some (.table6 hm6 tbl)) else pure none
           else pure none
       else
-        if ← isIrredNFP K₀ h₂' then pure none
+        if ← isIrredNFP K₀ h₂₀ then pure none
         else
           let imgs ← (List.finRange m).mapM (linkBody nf m F₁₂ h₁' h₂' a₁ a₂)
           if imgs.all Option.isSome && imgs.length == m then
@@ -269,6 +297,10 @@ def giantLinkingP (nf : NFSubProg) (m r : ℕ) (baseNF : Fin r → NFData)
     pure (some ⟨st.1, st.2, core⟩)
   else pure none
 
+#assert_computable GaloisGroups.E2E.Primitive.qpolyModStep
+#assert_computable GaloisGroups.E2E.Primitive.qpolyModμ
+#assert_computable GaloisGroups.E2E.Primitive.nfIsZeroCoeff
+#assert_computable GaloisGroups.E2E.Primitive.nfIsDegOne
 #assert_computable GaloisGroups.E2E.Primitive.nfPolyAdd
 #assert_computable GaloisGroups.E2E.Primitive.nfPolyMulAux
 #assert_computable GaloisGroups.E2E.Primitive.testPairLinkP

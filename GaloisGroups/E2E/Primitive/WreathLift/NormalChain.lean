@@ -170,7 +170,7 @@ private theorem conj_commutator_mem_of_normal {n : ℕ} {G H : Subgroup (Perm (F
       (a * v * a⁻¹) (hH_norm a ha v hv)
   exact hle hc
 
-private theorem derivedChainAuxP_spec (O : GOracle) (n fuel : ℕ) (gens cur : List (Perm (Fin n)))
+theorem derivedChainAuxP_spec (O : GOracle) (n fuel : ℕ) (gens cur : List (Perm (Fin n)))
     (hle : genGroup cur ≤ genGroup gens)
     (hnorm : ∀ a ∈ genGroup gens, ∀ h ∈ genGroup cur, a * h * a⁻¹ ∈ genGroup cur) :
     let dc := (derivedChainAuxP n fuel cur).run O
@@ -335,7 +335,7 @@ private theorem derivedChainAuxP_spec (O : GOracle) (n fuel : ℕ) (gens cur : L
           exact hlast hlt_nxt
       exact aux dc hdc_branch
 
-private theorem derivedChainAuxP_cost {O : GOracle} (hO : Level0Spec O) :
+theorem derivedChainAuxP_cost {O : GOracle} (hO : Level0Spec O) :
     ∃ K : ℕ, ∀ (n fuel : ℕ) (gens : List (Perm (Fin n))),
       (derivedChainAuxP n fuel gens).cost O ≤
         K * (fuel + 1) * (n + gens.length + 2) ^ K := by

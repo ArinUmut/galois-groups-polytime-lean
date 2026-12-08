@@ -147,7 +147,6 @@ private lemma slv_index_gammaL_le {K : Type} [Field K] [Fintype K] [DecidableEq 
   refine hnc.trans_eq ?_
   rw [Nat.card_prod, Nat.card_eq_fintype_card, sq]
 
-set_option maxHeartbeats 1200000 in
 /-- Soundness and completeness of `famLSepP` on family `(L)` inputs (`ASL_a(q) ≤ G ≤ AΓL_a(q)`). -/
 theorem famLSepP_spec {O : GOracle} (hO : Level0Spec O)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)

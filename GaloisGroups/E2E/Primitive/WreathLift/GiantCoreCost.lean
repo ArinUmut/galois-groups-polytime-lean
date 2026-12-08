@@ -23,7 +23,8 @@ variable {O : GOracle}
 /-- Case II cost step (`d ≤ 4` or `2 * |G_top| < d!`) for `giantCoreRecP`. -/
 private theorem cost_caseII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ) (hn : 0 < f.natDegree)
-    {M fuel Ka Ksp C_a C_bp C_horner C_cb C_step : ℕ}
+    {M r₀ fuel Ka Ksp C_a C_bp C_horner C_cb C_step : ℕ}
+    (hr₀_le : r₀ ≤ f.natDegree)
     (hKa : ∀ (n : ℕ) {α : Type} [DecidableEq α] (act : Perm (Fin n) → α → α)
       (gens : List (Perm (Fin n))) (x₀ : α) (cap : ℕ),
       (actionStabP act gens x₀ cap).cost O ≤ Ka * (cap + n + gens.length + 2) ^ Ka)
@@ -31,20 +32,21 @@ private theorem cost_caseII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
       (pairs : List (Perm (Fin f.natDegree) × Perm (Fin f.natDegree))),
       (sepPairsRelabelP f a M E pairs).cost O ≤
         Ksp * (M + slpMeasure E + pairs.length + inSize f a + 2) ^ Ksp)
-    (hCa_def : Ka * (giantCoreScale f a M + giantCoreScale f a M +
-      giantCoreScale f a M * giantCoreScale f a M + 2) ^ Ka ≤ C_a)
-    (hChorner_def : (giantCoreScale f a M * giantCoreScale f a M + 1) * (Ksp * (giantCoreScale f a M +
-      (130 * giantCoreScale f a M ^ 2 + 4 * giantCoreScale f a M + 20) +
-      giantCoreScale f a M + giantCoreScale f a M + 2) ^ Ksp) ≤ C_horner)
+    (hCa_def : Ka * (giantCoreScaleOn f a M r₀ + giantCoreScaleOn f a M r₀ +
+      giantCoreScaleOn f a M r₀ * giantCoreScaleOn f a M r₀ + 2) ^ Ka ≤ C_a)
+    (hChorner_def : (giantCoreScaleOn f a M r₀ * giantCoreScaleOn f a M r₀ + 1) * (Ksp * (giantCoreScaleOn f a M r₀ +
+      (130 * giantCoreScaleOn f a M r₀ ^ 2 + 4 * giantCoreScaleOn f a M r₀ + 20) +
+      giantCoreScaleOn f a M r₀ + giantCoreScaleOn f a M r₀ + 2) ^ Ksp) ≤ C_horner)
     (hih : ∀ (aGens : List (Perm (Fin f.natDegree))) (T : RootTree f.natDegree),
       genGroup aGens ≤ GalLab f ℓ → T.Valid → InAutTree (genGroup aGens) T →
       aGens.length ≤ f.natDegree * f.natDegree →
       (genGroup aGens).relIndex (GalLab f ℓ) * treePotential (genGroup aGens) T ≤ M →
-      fuelMeasure (genGroup aGens) T ≤ fuel →
+      fuelMeasure (genGroup aGens) T ≤ fuel → T.leaves.length ≤ r₀ →
       (giantCoreRecP fuel f a M aGens T).cost O ≤
         2 ^ (2 * T.leaves.length + potLog (genGroup aGens) T) * C_step)
     {cs : List (RootTree f.natDegree)} (hVnode : (RootTree.node cs).Valid)
     (hch : ∀ c ∈ cs, c.Valid) (hnd : (RootTree.node cs).leaves.Nodup) (hd2 : 2 ≤ cs.length)
+    (hr_r0 : (RootTree.node cs).leaves.length ≤ r₀)
     {A : Subgroup (Perm (Fin f.natDegree))} {reds : List (Perm (Fin f.natDegree))}
     (hreds : genGroup reds = A) (hreds_len : reds.length ≤ f.natDegree * f.natDegree)
     (hAG : A ≤ GalLab f ℓ) (hAaut : InAutTree A (.node cs))
@@ -59,7 +61,7 @@ private theorem cost_caseII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
       z₁.gates.length ≤ 40 * f.natDegree ^ 4 → z₂.gates.length ≤ 40 * f.natDegree ^ 4 →
       z₁.deg ≤ 20 * f.natDegree ^ 2 → z₂.deg ≤ 20 * f.natDegree ^ 2 →
       z₁.ConstBitsLe (8 * f.natDegree + 6) → z₂.ConstBitsLe (8 * f.natDegree + 6) →
-      ts.length ≤ 8 ^ f.natDegree → (combineSLPsP f a M z₁ z₂ ts).cost O ≤ C_cb)
+      ts.length ≤ 8 ^ r₀ → (combineSLPsP f a M z₁ z₂ ts).cost O ≤ C_cb)
     {preCost : ℕ}
     (hloc : preCost + C_a + cs.length * C_cb + C_bp + C_horner + C_cb ≤ C_step) :
     let n := f.natDegree
@@ -81,8 +83,8 @@ private theorem cost_caseII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
       pure (GiantCoreOut.mk outK.uGens allCosets (some zFinal) outK.tree)).cost O ≤
       2 ^ (2 * r + potLog A (.node cs)) * C_step := by
   intro n d r
-  let X := giantCoreScale f a M
-  obtain ⟨hnX, hMX, hinX, h4X, _, _⟩ := giantCoreScale_le_bounds f a M
+  let X := giantCoreScaleOn f a M r₀
+  obtain ⟨hnX, hMX, hinX, h4X, _, _⟩ := giantCoreScaleOn_le_bounds f a M r₀
   have hr_le_n : r ≤ n := by have := hnd.length_le_card; simpa [Fintype.card_fin] using this
   have hd_le_r : d ≤ r := by
     have aux : ∀ l : List (RootTree n), (∀ c ∈ l, 1 ≤ c.leaves.length) →
@@ -199,7 +201,7 @@ private theorem cost_caseII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
       _ ≤ M := hM
   have hcost_ker : (kernelTopP n cs reds (4 ^ d)).cost O ≤ C_a := by
     refine (hKa n _ reds _ (4 ^ d)).trans ((Nat.mul_le_mul_left Ka (Nat.pow_le_pow_left ?_ Ka)).trans hCa_def)
-    have h4d : 4 ^ d ≤ 4 ^ n := Nat.pow_le_pow_right (by norm_num) hdn
+    have h4d : 4 ^ d ≤ 4 ^ r₀ := Nat.pow_le_pow_right (by norm_num) (hd_le_r.trans hr_r0)
     have := Nat.mul_le_mul hnX hnX
     dsimp only [n, d, X] at *; omega
   have hRecSpecK : ∀ (gens : List (Perm (Fin n))) (c : RootTree n),
@@ -232,10 +234,14 @@ private theorem cost_caseII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
       have := potLog_le_iff.2 (treePotential_child_le_node hVnode (hle.trans hKA_le) hc hBc)
       unfold fuelMeasure at hfuel ⊢; omega
     exact hih gens c ((hle.trans hKA_le).trans hAG) (hch c hc) hBc hlen hMc hfuel_c
+      (by have := child_leaves_lt_node_leaves hVnode hc; omega)
   have houtK_spec := runCaseIChildrenP_spec hO hg hn hVnode rfl hker.2.1 (hKA_le.trans hAG)
     (hKA_le.trans hAaut) hKA_triv hKA_M hRecSpecK
   have hcost_outK := cost_runCaseIChildrenP_le hO hn hVnode rfl hker.2.1 (hKA_le.trans hAG)
-    (hKA_le.trans hAaut) hKA_triv hKA_M hcomb_all hRecSpecK hRecCostK
+    (hKA_le.trans hAaut) hKA_triv hKA_M
+    (fun z₁ z₂ ts h1 h2 h3 h4 h5 h6 h7 h8 hts =>
+      hcomb_all z₁ z₂ ts h1 h2 h3 h4 h5 h6 h7 h8 (hts.trans (Nat.pow_le_pow_right (by norm_num) hr_r0)))
+    hRecSpecK hRecCostK
   let outK := (runCaseIChildrenP f a M (giantCoreRecP fuel f a M) cs kRes.1).run O
   let bpRes := (findBlockProdsP f a M (cs.map RootTree.leaves) r).run O
   have hAd_M : A.relIndex (GalLab f ℓ) * d ≤ M := by
@@ -248,15 +254,17 @@ private theorem cost_caseII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
       exact (hd_le_phi.trans hphi_ge).trans (Nat.le_mul_of_pos_right _ (treePotentialList_pos A cs hch))
     exact (Nat.mul_le_mul_left _ h1).trans hM
   have hbp := findBlockProdsP_spec.{0} hO hg hn hVnode hAG hAaut htrans hAd_M
-  have hkCos_4n : kCosets.length ≤ 4 ^ n := by
-    have h1 : kCosets.length ≤ 4 ^ d := by
-      dsimp only [kCosets, kRes]; rw [List.length_map]; exact hker.2.2.2.1
-    exact h1.trans (Nat.pow_le_pow_right (by norm_num) hdn)
+  have hkCos_4d : kCosets.length ≤ 4 ^ d := by
+    dsimp only [kCosets, kRes]; rw [List.length_map]; exact hker.2.2.2.1
+  have hkCos_4r0 : kCosets.length ≤ 4 ^ r₀ :=
+    hkCos_4d.trans (Nat.pow_le_pow_right (by norm_num) (hd_le_r.trans hr_r0))
+  have hkCos_4n : kCosets.length ≤ 4 ^ n :=
+    hkCos_4d.trans (Nat.pow_le_pow_right (by norm_num) hdn)
   have hcost_horner : (findSepIntP 0 (d * kCosets.length) fun c =>
       sepFromOneP f a M (hornerFromIdxs n c bpRes.1 bpRes.2.1) kCosets.tail).cost O ≤ C_horner := by
     refine (cost_findSepIntP_le O 0 (d * kCosets.length)
       (Ksp * (X + (130 * X ^ 2 + 4 * X + 20) + X + X + 2) ^ Ksp) _ fun k hk => ?_).trans
-      ((Nat.mul_le_mul_right _ (Nat.add_le_add_right (Nat.mul_le_mul hdX (hkCos_4n.trans h4X)) 1)).trans hChorner_def)
+      ((Nat.mul_le_mul_right _ (Nat.add_le_add_right (Nat.mul_le_mul hdX (hkCos_4r0.trans h4X)) 1)).trans hChorner_def)
     unfold sepFromOneP
     refine (hKsp f a M _ _).trans (Nat.mul_le_mul_left Ksp (Nat.pow_le_pow_left ?_ Ksp))
     have hcb : bitLen ((0 + k : ℕ) : ℤ) ≤ 8 * n + 6 :=
@@ -281,7 +289,7 @@ private theorem cost_caseII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
     have hdg : (hornerFromIdxs n ((0 + k : ℕ) : ℤ) bpRes.1 bpRes.2.1).deg ≤ 4 * X + 1 := by
       have := hhb.2.2.1; dsimp only [n, d] at this hidx_len hdn hdeg_gs ⊢; omega
     have htl : kCosets.tail.length ≤ X :=
-      (by cases kCosets <;> simp : kCosets.tail.length ≤ kCosets.length).trans (hkCos_4n.trans h4X)
+      (by cases kCosets <;> simp : kCosets.tail.length ≤ kCosets.length).trans (hkCos_4r0.trans h4X)
     rw [List.length_map]; unfold slpMeasure; omega
   have hcost_comb2_some : ∀ zK, outK.zSLP = some zK →
       (combineSLPsP f a M zK
@@ -325,7 +333,7 @@ private theorem cost_caseII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
       have h1 := hhb.2.2.1; rw [hidx_len] at h1
       have hn1 : n ≤ n ^ 2 := le_self_pow₀ hn (by omega)
       dsimp only [n, d] at h1 hn1 hdn hdeg_gs ⊢; omega
-    have hall_8n : (composeTransversals kCosets outK.cosets).tail.length ≤ 8 ^ n := by
+    have hall_8n : (composeTransversals kCosets outK.cosets).tail.length ≤ 8 ^ r₀ := by
       have htl : (composeTransversals kCosets outK.cosets).tail.length ≤
           (composeTransversals kCosets outK.cosets).length := by cases composeTransversals kCosets outK.cosets <;> simp
       refine htl.trans ?_
@@ -341,7 +349,7 @@ private theorem cost_caseII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
           _ ≤ K_A.relIndex A * treePotential K_A (.node cs) := Nat.mul_le_mul_left _ houtK_spec.pot_conserve
           _ ≤ treePotential A (.node cs) := hpot_KA_le
       exact ((Nat.le_mul_of_pos_right _ (treePotential_pos_and_le _ houtK_spec.tree_valid).1).trans hpotU).trans
-        ((treePotential_pos_and_le A hVnode).2.trans (Nat.pow_le_pow_right (by norm_num) (by dsimp only [r, n] at hr_le_n ⊢; omega)))
+        ((treePotential_pos_and_le A hVnode).2.trans (Nat.pow_le_pow_right (by norm_num) (by omega)))
     exact hcomb_all zK _ _ hWK hhb.1 hGK40 hH_G40 hDK20 hH_D20 hCBK
       (hornerFromIdxs_constBitsLe hcb_c (by omega) _ _ hbp.2.2.2.2.2.2.1) hall_8n
   have hlog_KA : potLog K_A (.node cs) ≤ potLog A (.node cs) :=
@@ -376,26 +384,27 @@ private theorem cost_caseII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
       _ = (1 + 2 ^ (2 * r - 1 + potLog A (.node cs))) * C_step := by ring
       _ ≤ 2 ^ (2 * r + potLog A (.node cs)) * C_step := Nat.mul_le_mul_right _ hcc
 
-/-- **Main single-exponential cost bound for `giantCoreRecP`**:
-`(giantCoreRecP fuel f a M aGens T).cost O ≤ 2 ^ (2 * T.leaves.length + potLog A T) * K * (giantCoreScale f a M + 2) ^ K`. -/
-theorem giantCoreRecP_cost (hO : Level0Spec O) (hA : AnsSizeBound O) (hPS : PraegerSaxl1980) :
-    ∃ K : ℕ, ∀ (f : ℤ[X]) (a : List (ℚ × ℚ)) (ℓ : Labelling f) (M fuel : ℕ)
+/-- **Parameterized single-exponential cost bound for `giantCoreRecP`**:
+when `T.leaves.length ≤ r₀` and `1 ≤ r₀ ≤ f.natDegree`,
+`(giantCoreRecP fuel f a M aGens T).cost O ≤ 2 ^ (2 * T.leaves.length + potLog A T) * K * (giantCoreScaleOn f a M r₀ + 2) ^ K`. -/
+theorem giantCoreRecP_cost_on (hO : Level0Spec O) (hA : AnsSizeBound O) (hPS : PraegerSaxl1980) :
+    ∃ K : ℕ, ∀ (f : ℤ[X]) (a : List (ℚ × ℚ)) (ℓ : Labelling f) (M r₀ fuel : ℕ)
       (aGens : List (Perm (Fin f.natDegree))) (T : RootTree f.natDegree),
-      GoodInput f a ℓ → 0 < f.natDegree →
+      GoodInput f a ℓ → 0 < f.natDegree → 1 ≤ r₀ → r₀ ≤ f.natDegree →
       genGroup aGens ≤ GalLab f ℓ → T.Valid → InAutTree (genGroup aGens) T →
       aGens.length ≤ f.natDegree * f.natDegree →
       (genGroup aGens).relIndex (GalLab f ℓ) * treePotential (genGroup aGens) T ≤ M →
-      fuelMeasure (genGroup aGens) T ≤ fuel →
+      fuelMeasure (genGroup aGens) T ≤ fuel → T.leaves.length ≤ r₀ →
       (giantCoreRecP fuel f a M aGens T).cost O ≤
-        2 ^ (2 * T.leaves.length + potLog (genGroup aGens) T) * (K * (giantCoreScale f a M + 2) ^ K) := by
+        2 ^ (2 * T.leaves.length + potLog (genGroup aGens) T) * (K * (giantCoreScaleOn f a M r₀ + 2) ^ K) := by
   obtain ⟨Ks, hKs⟩ := cost_simsReduceP hO
   obtain ⟨Kb, hKb⟩ := cost_findBlockSystemP hO
   obtain ⟨Ko, hKo⟩ := cost_groupOrderP hO
   obtain ⟨Ka, hKa⟩ := cost_actionStabP hO
   obtain ⟨Ksc, hKsc⟩ := cost_stabChainP hO
   obtain ⟨Ksp, hKsp⟩ := cost_sepPairsRelabelP hO hA
-  obtain ⟨Kbp, hKbp⟩ := cost_findBlockProdsP_polyB hO hA
-  obtain ⟨Kcb, hKcb⟩ := cost_combineSLPsP_polyB hO hA
+  obtain ⟨Kbp, hKbp⟩ := cost_findBlockProdsP_polyB_on hO hA
+  obtain ⟨Kcb, hKcb⟩ := cost_combineSLPsP_polyB_on hO hA
   let C_s : ℕ → ℕ := fun X => Ks * (X + X * X + 2) ^ Ks
   let C_b : ℕ → ℕ := fun X => Kb * (X + X * X + 2) ^ Kb
   let C_o : ℕ → ℕ := fun X => Ko * (X + X * X + 2) ^ Ko
@@ -436,24 +445,25 @@ theorem giantCoreRecP_cost (hO : Level0Spec O) (hA : AnsSizeBound O) (hPS : Prae
       hCs hCb) hCo) (polyB_mul (polyB_const 3) hCa)) hCsc) (polyB_mul (polyB_const 2) hCbp))
       (polyB_mul (polyB_add polyB_id (polyB_const 2)) hCcb)) hChorner) hCmu) hCtW
   obtain ⟨K, hK⟩ := hG
-  refine ⟨K, fun f a ℓ M fuel => ?_⟩
-  let X := giantCoreScale f a M
+  refine ⟨K, fun f a ℓ M r₀ fuel aGens T hg hn hr₀_pos hr₀_le => ?_⟩
+  let X := giantCoreScaleOn f a M r₀
   let C_step := K * (X + 2) ^ K
   have hGX : G X ≤ C_step := hK X
+  revert aGens T
   induction fuel with
   | zero =>
-    intro aGens T _ _ _ hV _ _ _ hfuel
+    intro aGens T _ hV _ _ _ hfuel _
     have h1 := RootTree.leaves_length_pos_of_valid hV
     unfold fuelMeasure at hfuel; omega
   | succ fuel ih =>
-    intro aGens T hg hn hAG hV hAaut haLen hM hfuel
+    intro aGens T hAG hV hAaut haLen hM hfuel hT_r0
     let n := f.natDegree
     let A := genGroup aGens
     let reds := tableGens (sims [] aGens)
     have hsr : (simsReduceP aGens).run O = reds := run_simsReduceP O aGens
     have hreds : genGroup reds = A := by rw [← hsr]; exact (simsReduceP_spec O aGens).1
     have hreds_len : reds.length ≤ n * n := by rw [← hsr]; exact (simsReduceP_spec O aGens).2
-    obtain ⟨hnX, _, _, _, _, _⟩ := giantCoreScale_le_bounds f a M
+    obtain ⟨hnX, _, _, _, _, _⟩ := giantCoreScaleOn_le_bounds f a M r₀
     have hcost_sims : (simsReduceP aGens).cost O ≤ C_s X :=
       (hKs n aGens).trans (Nat.mul_le_mul_left Ks (Nat.pow_le_pow_left
         (by have := Nat.mul_le_mul hnX hnX; dsimp only [n, X] at *; omega) Ks))
@@ -488,16 +498,16 @@ theorem giantCoreRecP_cost (hO : Level0Spec O) (hA : AnsSizeBound O) (hPS : Prae
       have hL_le : ∀ c ∈ cs, c.leaves.length ≤ n := fun c hc => by
         have := (RootTree.leaves_nodup_of_valid (hch c hc)).length_le_card; simpa [Fintype.card_fin] using this
       have hcost_bp : (findBlockProdsP f a M (cs.map RootTree.leaves) r).cost O ≤ C_bp X :=
-        hKbp f a M (cs.map RootTree.leaves) r hn (by simp; dsimp only [d, r, n] at hd_le_r hr_le_n ⊢; omega)
+        hKbp f a M r₀ (cs.map RootTree.leaves) r hn (by simp; dsimp only [d, r, n] at hd_le_r hr_le_n ⊢; omega)
           (fun L hL => by obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hL; exact hL_le c hc) hr_le_n
       have hcomb_all : ∀ (z₁ z₂ : SLP n) (ts : List (Perm (Fin n))),
           z₁.WellFormed → z₂.WellFormed →
           z₁.gates.length ≤ 40 * n ^ 4 → z₂.gates.length ≤ 40 * n ^ 4 →
           z₁.deg ≤ 20 * n ^ 2 → z₂.deg ≤ 20 * n ^ 2 →
           z₁.ConstBitsLe (8 * n + 6) → z₂.ConstBitsLe (8 * n + 6) →
-          ts.length ≤ 8 ^ n → (combineSLPsP f a M z₁ z₂ ts).cost O ≤ C_cb X :=
+          ts.length ≤ 8 ^ r₀ → (combineSLPsP f a M z₁ z₂ ts).cost O ≤ C_cb X :=
         fun z₁ z₂ ts hW1 hW2 hG1 hG2 hD1 hD2 hC1 hC2 hts =>
-          hKcb f a M z₁ z₂ ts hn hW1 hW2 hG1 hG2 hD1 hD2 hC1 hC2 hts
+          hKcb f a M r₀ z₁ z₂ ts hn hr₀_le hW1 hW2 hG1 hG2 hD1 hD2 hC1 hC2 hts
       simp only [giantCoreRecP, Prog.cost_bind, run_simsReduceP, dite_eq_left hd2]
       by_cases hfix : (reds.all fun g => (RootTree.node cs).leaves.all fun x => decide (g x = x)) = true
       · rw [ite_eq_left hfix]
@@ -519,7 +529,9 @@ theorem giantCoreRecP_cost (hO : Level0Spec O) (hA : AnsSizeBound O) (hPS : Prae
               | inv _ _ ih1 => rw [ih1, inv_one]
             intro g hg; exact hall1 _ ((htg _).2 ⟨g, hg, rfl⟩)
           have hfuelA : fuelMeasure A (.node cs) ≤ fuel + 1 := hfuel
-          have hcaseI := cost_runCaseIChildrenP_le hO hn hVnode hreds hreds_len hAG hAaut hTopTriv hM hcomb_all
+          have hcaseI := cost_runCaseIChildrenP_le hO hn hVnode hreds hreds_len hAG hAaut hTopTriv hM
+            (fun z₁ z₂ ts h1 h2 h3 h4 h5 h6 h7 h8 hts =>
+              hcomb_all z₁ z₂ ts h1 h2 h3 h4 h5 h6 h7 h8 (hts.trans (Nat.pow_le_pow_right (by norm_num) hT_r0)))
             (fun gens c hc hle _ hMc => by
               have hAc : A ≤ autTree c := fun g hg => by
                 obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hc
@@ -543,7 +555,8 @@ theorem giantCoreRecP_cost (hO : Level0Spec O) (hA : AnsSizeBound O) (hPS : Prae
                 have := child_leaves_lt_node_leaves hVnode hc
                 have := potLog_le_iff.2 (treePotential_child_le_node hVnode hle hc hBc)
                 unfold fuelMeasure at hfuelA ⊢; omega
-              exact ih gens c hg hn (hle.trans hAG) (hch c hc) hBc hlen hMc hfuel_c)
+              have hclr := child_leaves_lt_node_leaves hVnode hc
+              exact ih gens c (hle.trans hAG) (hch c hc) hBc hlen hMc hfuel_c (by omega))
           have hloc : (simsReduceP aGens).cost O + d * C_cb X ≤ C_step := by
             have h1 : d * C_cb X ≤ (X + 2) * C_cb X := Nat.mul_le_mul_right _ (by omega)
             have h2 : C_s X + (X + 2) * C_cb X ≤ G X := by dsimp only [G]; omega
@@ -572,7 +585,9 @@ theorem giantCoreRecP_cost (hO : Level0Spec O) (hA : AnsSizeBound O) (hPS : Prae
             have hLenEq := leaves_length_eq_of_valid_iff hVref hVnode hLref
             have hMref : A.relIndex (GalLab f ℓ) * treePotential A _ ≤ M :=
               (Nat.mul_le_mul_left _ hPotLe).trans hM
-            have hcaseI := cost_runCaseIChildrenP_le hO hn hVref hreds hreds_len hAG hAutRef hTopRef hMref hcomb_all
+            have hcaseI := cost_runCaseIChildrenP_le hO hn hVref hreds hreds_len hAG hAutRef hTopRef hMref
+              (fun z₁ z₂ ts h1 h2 h3 h4 h5 h6 h7 h8 hts =>
+                hcomb_all z₁ z₂ ts h1 h2 h3 h4 h5 h6 h7 h8 (hts.trans (Nat.pow_le_pow_right (by norm_num) (hLenEq ▸ hT_r0))))
               (fun gens c hc hle _ hMc => by
                 have hAc : A ≤ autTree c := fun g hg => by
                   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hc
@@ -598,7 +613,8 @@ theorem giantCoreRecP_cost (hO : Level0Spec O) (hA : AnsSizeBound O) (hPS : Prae
                   have := child_leaves_lt_node_leaves hVref hc
                   have := potLog_le_iff.2 ((treePotential_child_le_node hVref hle hc hBc).trans hPotLe)
                   unfold fuelMeasure at hfuelA ⊢; omega
-                exact ih gens c hg hn (hle.trans hAG) hcV hBc hlen hMc hfuel_c)
+                have hclr := child_leaves_lt_node_leaves hVref hc
+                exact ih gens c (hle.trans hAG) hcV hBc hlen hMc hfuel_c (by omega))
             have hloc : (simsReduceP aGens).cost O + 2 * C_cb X ≤ C_step := by
               have h1 : 2 * C_cb X ≤ (X + 2) * C_cb X := Nat.mul_le_mul_right _ (by omega)
               have h2 : C_s X + (X + 2) * C_cb X ≤ G X := by dsimp only [G]; omega
@@ -643,8 +659,8 @@ theorem giantCoreRecP_cost (hO : Level0Spec O) (hA : AnsSizeBound O) (hPS : Prae
                 (Nat.mul_le_mul_left _ hPotLe).trans hM
               have hfuelA : fuelMeasure A (.node cs) ≤ fuel + 1 := hfuel
               have hfuel_ref : fuelMeasure A T_ref ≤ fuel := by unfold fuelMeasure at hfuelA ⊢; omega
-              have hih := ih reds T_ref hg hn (hreds.symm ▸ hAG) hVref (hreds.symm ▸ hAutRef) hreds_len
-                (hreds.symm ▸ hMref) (hreds.symm ▸ hfuel_ref)
+              have hih := ih reds T_ref (hreds.symm ▸ hAG) hVref (hreds.symm ▸ hAutRef) hreds_len
+                (hreds.symm ▸ hMref) (hreds.symm ▸ hfuel_ref) (hLenEq.le.trans hT_r0)
               rw [hreds, hLenEq] at hih
               have hloc : (simsReduceP aGens).cost O +
                   (findBlockSystemP d (reds.map (topPermOfTree cs))).cost O ≤ C_step := by
@@ -689,9 +705,9 @@ theorem giantCoreRecP_cost (hO : Level0Spec O) (hA : AnsSizeBound O) (hPS : Prae
                   have h2 : C_s X + C_b X + C_o X + C_a X + (X + 2) * C_cb X + C_bp X + C_horner X ≤ G X := by
                     dsimp only [G]; omega
                   omega
-                exact cost_caseII_step hO hPS hg hn hKa hKsp le_rfl le_rfl
-                  (fun gens T' h1 h2 h3 h4 h5 h6 => ih gens T' hg hn h1 h2 h3 h4 h5 h6)
-                  hVnode hch hnd hd2 hreds hreds_len hAG hAaut htrans hPrim hCII hM hfuel hcost_bp hcomb_all hloc
+                exact cost_caseII_step hO hPS hg hn hr₀_le hKa hKsp le_rfl le_rfl
+                  (fun gens T' h1 h2 h3 h4 h5 h6 h7 => ih gens T' h1 h2 h3 h4 h5 h6 h7)
+                  hVnode hch hnd hd2 hT_r0 hreds hreds_len hAG hAaut htrans hPrim hCII hM hfuel hcost_bp hcomb_all hloc
               · rw [ite_eq_right hcaseII, ← Nat.add_assoc, ← Nat.add_assoc]
                 have hnotCII : ¬ (d ≤ 4 ∨ 2 * Nat.card (genGroup (reds.map (topPermOfTree cs))) < d.factorial) := by
                   intro h; apply hcaseII
@@ -707,10 +723,29 @@ theorem giantCoreRecP_cost (hO : Level0Spec O) (hA : AnsSizeBound O) (hPS : Prae
                       (X + 2) * C_cb X + C_mu X + C_tW X ≤ G X := by
                     dsimp only [G]; omega
                   omega
-                exact cost_caseIII_step hO hPS hg hn hKa hKsc hKsp le_rfl le_rfl le_rfl le_rfl
-                  (fun gens T' h1 h2 h3 h4 h5 h6 => ih gens T' hg hn h1 h2 h3 h4 h5 h6)
-                  hVnode hch hnd hd2 hd5 (by omega) hreds hreds_len hAG hAaut htrans hGiant hM hfuel
+                exact cost_caseIII_step hO hPS hg hn hr₀_pos hr₀_le hKa hKsc hKsp le_rfl le_rfl le_rfl le_rfl
+                  (fun gens T' h1 h2 h3 h4 h5 h6 h7 => ih gens T' h1 h2 h3 h4 h5 h6 h7)
+                  hVnode hch hnd hd2 hd5 (by omega) hT_r0 hreds hreds_len hAG hAaut htrans hGiant hM hfuel
                   hcost_bp hcomb_all hloc
+
+/-- **Main single-exponential cost bound for `giantCoreRecP`**:
+`(giantCoreRecP fuel f a M aGens T).cost O ≤ 2 ^ (2 * T.leaves.length + potLog A T) * K * (giantCoreScale f a M + 2) ^ K`. -/
+theorem giantCoreRecP_cost (hO : Level0Spec O) (hA : AnsSizeBound O) (hPS : PraegerSaxl1980) :
+    ∃ K : ℕ, ∀ (f : ℤ[X]) (a : List (ℚ × ℚ)) (ℓ : Labelling f) (M fuel : ℕ)
+      (aGens : List (Perm (Fin f.natDegree))) (T : RootTree f.natDegree),
+      GoodInput f a ℓ → 0 < f.natDegree →
+      genGroup aGens ≤ GalLab f ℓ → T.Valid → InAutTree (genGroup aGens) T →
+      aGens.length ≤ f.natDegree * f.natDegree →
+      (genGroup aGens).relIndex (GalLab f ℓ) * treePotential (genGroup aGens) T ≤ M →
+      fuelMeasure (genGroup aGens) T ≤ fuel →
+      (giantCoreRecP fuel f a M aGens T).cost O ≤
+        2 ^ (2 * T.leaves.length + potLog (genGroup aGens) T) * (K * (giantCoreScale f a M + 2) ^ K) := by
+  obtain ⟨K, hK⟩ := giantCoreRecP_cost_on (O := O) hO hA hPS
+  refine ⟨K, fun f a ℓ M fuel aGens T hg hn hAG hV hAaut haLen hM hfuel => ?_⟩
+  have hT_n : T.leaves.length ≤ f.natDegree := by
+    have := (RootTree.leaves_nodup_of_valid hV).length_le_card
+    simpa [Fintype.card_fin] using this
+  exact hK f a ℓ M f.natDegree fuel aGens T hg hn hn le_rfl hAG hV hAaut haLen hM hfuel hT_n
 
 end GiantCoreRecCost
 

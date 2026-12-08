@@ -255,6 +255,146 @@ theorem call_count_step_bound {r L : ℕ} :
       rw [this]; exact Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
 
+/-- Parameterized single-exponential scale `giantCoreScaleOn f a M r₀ = M + 2^(6*r₀) + inSize f a`.
+Equals `giantCoreScale f a M` when `r₀ = f.natDegree`, and avoids `2^(6*n)` on small subtrees of size `≤ r₀`. -/
+def giantCoreScaleOn (f : ℤ[X]) (a : List (ℚ × ℚ)) (M r₀ : ℕ) : ℕ :=
+  M + 2 ^ (6 * r₀) + inSize f a
+
+theorem giantCoreScaleOn_self (f : ℤ[X]) (a : List (ℚ × ℚ)) (M : ℕ) :
+    giantCoreScaleOn f a M f.natDegree = giantCoreScale f a M := rfl
+
+theorem giantCoreScaleOn_le_bounds (f : ℤ[X]) (a : List (ℚ × ℚ)) (M r₀ : ℕ) :
+    let n := f.natDegree
+    let X := giantCoreScaleOn f a M r₀
+    n ≤ X ∧ M ≤ X ∧ inSize f a ≤ X ∧ 4 ^ r₀ ≤ X ∧ 8 ^ r₀ ≤ X ∧ 64 ^ r₀ ≤ X := by
+  intro n X
+  have hn : f.natDegree ≤ inSize f a := (natDegree_lt_polySize f).le.trans (by unfold inSize; omega)
+  have h64 : 64 ^ r₀ = 2 ^ (6 * r₀) := by rw [pow_mul]; norm_num
+  have h8 : 8 ^ r₀ ≤ 64 ^ r₀ := Nat.pow_le_pow_left (by norm_num) r₀
+  have h4 : 4 ^ r₀ ≤ 64 ^ r₀ := Nat.pow_le_pow_left (by norm_num) r₀
+  dsimp only [n, X, giantCoreScaleOn]
+  refine ⟨hn.trans (Nat.le_add_left _ _),
+    (Nat.le_add_right M _).trans (Nat.le_add_right _ _),
+    Nat.le_add_left _ _,
+    h4.trans (by rw [h64]; exact (Nat.le_add_left _ M).trans (Nat.le_add_right _ _)),
+    h8.trans (by rw [h64]; exact (Nat.le_add_left _ M).trans (Nat.le_add_right _ _)),
+    by rw [h64]; exact (Nat.le_add_left _ M).trans (Nat.le_add_right _ _)⟩
+
+/-- Cost bound for `findBlockProdsP` in terms of `X = giantCoreScaleOn f a M r₀`. -/
+theorem cost_findBlockProdsP_polyB_on (hO : Level0Spec O) (hA : AnsSizeBound O) :
+    ∃ K : ℕ, ∀ (f : ℤ[X]) (a : List (ℚ × ℚ)) (M r₀ : ℕ) (Ls : List (List (Fin f.natDegree))) (r : ℕ),
+      0 < f.natDegree → Ls.length ≤ f.natDegree →
+      (∀ L ∈ Ls, L.length ≤ f.natDegree) → r ≤ f.natDegree →
+      (findBlockProdsP f a M Ls r).cost O ≤ K * (giantCoreScaleOn f a M r₀ + 2) ^ K := by
+  obtain ⟨Ksd, hKsd⟩ := cost_sepDistinctSLPsP hO hA
+  let G : ℕ → ℕ := fun X =>
+    (X ^ 3 + 1) * (Ksd * (X + X + X * (14 * X + 12) + X + 2) ^ Ksd)
+  have hG : PolyB G := polyB_mul (polyB_add (polyB_pow polyB_id 3) (polyB_const 1))
+    (polyB_mul (polyB_const Ksd) (polyB_pow (polyB_add (polyB_add (polyB_add (polyB_add polyB_id polyB_id)
+      (polyB_mul polyB_id (polyB_add (polyB_mul (polyB_const 14) polyB_id) (polyB_const 12))))
+      polyB_id) (polyB_const 2)) Ksd))
+  obtain ⟨K, hK⟩ := hG
+  refine ⟨K, fun f a M r₀ Ls r hn hLlen hLmem hr => ?_⟩
+  set X := giantCoreScaleOn f a M r₀
+  obtain ⟨hnX, hMX, hinX, -, -, -⟩ := giantCoreScaleOn_le_bounds f a M r₀
+  simp only [findBlockProdsP, Prog.cost_bind, Prog.cost_pure', add_zero]
+  refine (cost_findSepIntP_le O 0 (r ^ 3)
+    (Ksd * (X + X + X * (14 * X + 12) + X + 2) ^ Ksd) _ fun k hk => ?_).trans ?_
+  · refine (hKsd f a M _).trans (Nat.mul_le_mul_left Ksd (Nat.pow_le_pow_left ?_ Ksd))
+    have htb : bitLen ((0 + k : ℕ) : ℤ) ≤ 8 * f.natDegree + 6 :=
+      (giantCore_const_bitLen_le hn).1 _ (by omega)
+        (Int.ofNat_le.2 (by simpa using hk.trans (Nat.pow_le_pow_left hr 3)))
+    have hsum_le : ((Ls.map (blockProdAtSLP f.natDegree ((0 + k : ℕ) : ℤ))).map slpMeasure).sum ≤
+        Ls.length * (14 * X + 12) := by
+      have aux : ∀ l : List (List (Fin f.natDegree)),
+          (∀ L ∈ l, L.length ≤ f.natDegree) →
+          ((l.map (blockProdAtSLP f.natDegree ((0 + k : ℕ) : ℤ))).map slpMeasure).sum ≤
+            l.length * (14 * X + 12) := by
+        intro l; induction l with
+        | nil => intro _; simp
+        | cons L tl ih =>
+          intro hl
+          have hsp := blockProdAtSLP_spec.{0} f.natDegree ((0 + k : ℕ) : ℤ) L
+          have hL : L.length ≤ f.natDegree := hl L (by simp)
+          have h1 : bitLen (1 : ℤ) = 2 := by decide
+          have hmeas : slpMeasure (blockProdAtSLP f.natDegree ((0 + k : ℕ) : ℤ) L) ≤ 14 * X + 12 := by
+            unfold slpMeasure
+            rw [hsp.2.2.2.2, h1]
+            have := hsp.2.2.2.1
+            omega
+          have htl := ih fun L' hL' => hl L' (by simp [hL'])
+          simp only [List.map_cons, List.sum_cons, List.length_cons]
+          calc slpMeasure (blockProdAtSLP f.natDegree ((0 + k : ℕ) : ℤ) L) +
+                ((tl.map (blockProdAtSLP f.natDegree ((0 + k : ℕ) : ℤ))).map slpMeasure).sum
+              ≤ (14 * X + 12) + tl.length * (14 * X + 12) := Nat.add_le_add hmeas htl
+            _ = (tl.length + 1) * (14 * X + 12) := by ring
+      exact aux Ls hLmem
+    have hlen : (Ls.map (blockProdAtSLP f.natDegree ((0 + k : ℕ) : ℤ))).length ≤ X := by
+      rw [List.length_map]; exact hLlen.trans hnX
+    have hmul : Ls.length * (14 * X + 12) ≤ X * (14 * X + 12) :=
+      Nat.mul_le_mul_right _ (hLlen.trans hnX)
+    omega
+  · refine (Nat.mul_le_mul_right _ (Nat.add_le_add_right (Nat.pow_le_pow_left (hr.trans hnX) 3) 1)).trans ?_
+    exact hK X
+
+/-- Cost bound for `combineSLPsP` in terms of `X = giantCoreScaleOn f a M r₀`, assuming `ts.length ≤ 8 ^ r₀`. -/
+theorem cost_combineSLPsP_polyB_on (hO : Level0Spec O) (hA : AnsSizeBound O) :
+    ∃ K : ℕ, ∀ (f : ℤ[X]) (a : List (ℚ × ℚ)) (M r₀ : ℕ) (z₁ z₂ : SLP f.natDegree)
+      (ts : List (Perm (Fin f.natDegree))),
+      0 < f.natDegree → r₀ ≤ f.natDegree →
+      z₁.WellFormed → z₂.WellFormed →
+      z₁.gates.length ≤ 40 * f.natDegree ^ 4 → z₂.gates.length ≤ 40 * f.natDegree ^ 4 →
+      z₁.deg ≤ 20 * f.natDegree ^ 2 → z₂.deg ≤ 20 * f.natDegree ^ 2 →
+      z₁.ConstBitsLe (8 * f.natDegree + 6) → z₂.ConstBitsLe (8 * f.natDegree + 6) →
+      ts.length ≤ 8 ^ r₀ →
+      (combineSLPsP f a M z₁ z₂ ts).cost O ≤ K * (giantCoreScaleOn f a M r₀ + 2) ^ K := by
+  obtain ⟨Ksp, hKsp⟩ := cost_sepPairsRelabelP hO hA
+  let G : ℕ → ℕ := fun X =>
+    (X + 1) * (Ksp * (X + (1300 * X ^ 5 + 20 * X ^ 2 + 12) + X + X + 2) ^ Ksp)
+  have hG : PolyB G := polyB_mul (polyB_add polyB_id (polyB_const 1))
+    (polyB_mul (polyB_const Ksp) (polyB_pow (polyB_add (polyB_add (polyB_add (polyB_add polyB_id
+      (polyB_add (polyB_add (polyB_mul (polyB_const 1300) (polyB_pow polyB_id 5))
+        (polyB_mul (polyB_const 20) (polyB_pow polyB_id 2))) (polyB_const 12)))
+      polyB_id) polyB_id) (polyB_const 2)) Ksp))
+  obtain ⟨K, hK⟩ := hG
+  refine ⟨K, fun f a M r₀ z₁ z₂ ts hn hr₀_le hW1 hW2 hG1 hG2 hD1 hD2 hC1 hC2 hts => ?_⟩
+  let X := giantCoreScaleOn f a M r₀
+  obtain ⟨hnX, hMX, hinX, -, h8X, -⟩ := giantCoreScaleOn_le_bounds f a M r₀
+  have h8r0_n : 8 ^ r₀ ≤ 8 ^ f.natDegree := Nat.pow_le_pow_right (by norm_num) hr₀_le
+  simp only [combineSLPsP, Prog.cost_bind, Prog.cost_pure', add_zero]
+  refine (cost_findSepIntP_le O 1 ts.length
+    (Ksp * (X + (1300 * X ^ 5 + 20 * X ^ 2 + 12) + X + X + 2) ^ Ksp) _ fun k hk => ?_).trans ?_
+  · unfold sepFromOneP
+    refine (hKsp f a M _ _).trans (Nat.mul_le_mul_left Ksp (Nat.pow_le_pow_left ?_ Ksp))
+    have hμ_le : ((1 + k : ℕ) : ℤ) ≤ ((1 + 8 ^ f.natDegree : ℕ) : ℤ) := by
+      have : 1 + k ≤ 1 + 8 ^ f.natDegree := by omega
+      exact Int.ofNat_le.2 this
+    have hμ_bits : bitLen ((1 + k : ℕ) : ℤ) ≤ 8 * f.natDegree + 6 :=
+      (giantCore_const_bitLen_le hn).2.1 _ (by omega) hμ_le
+    have hsp := slpAddConstMul_spec.{0} hW1 hW2 ((1 + k : ℕ) : ℤ)
+    have hcb := slpAddConstMul_constBitsLe hC1 hC2 hμ_bits
+    have hsz : (slpAddConstMul z₁ z₂ ((1 + k : ℕ) : ℤ)).size ≤ 1300 * X ^ 5 + 10 := by
+      have h1 := SLP.size_le_of_constBitsLe hcb
+      have hgl : (slpAddConstMul z₁ z₂ ((1 + k : ℕ) : ℤ)).gates.length ≤ 80 * f.natDegree ^ 4 + 3 := by
+        rw [hsp.2.2.1]; omega
+      have hmul : (80 * f.natDegree ^ 4 + 3) * (8 * f.natDegree + 6 + 1) =
+          640 * f.natDegree ^ 5 + 560 * f.natDegree ^ 4 + 24 * f.natDegree + 21 := by ring
+      have hn15 : f.natDegree ≤ f.natDegree ^ 5 := le_self_pow₀ hn (by omega)
+      have hn45 : f.natDegree ^ 4 ≤ f.natDegree ^ 5 := Nat.pow_le_pow_right hn (by omega)
+      have h5X : 1300 * f.natDegree ^ 5 ≤ 1300 * X ^ 5 :=
+        Nat.mul_le_mul_left 1300 (Nat.pow_le_pow_left hnX 5)
+      have h2 := h1.trans (Nat.mul_le_mul_right _ hgl)
+      omega
+    have hdg : (slpAddConstMul z₁ z₂ ((1 + k : ℕ) : ℤ)).deg ≤ 20 * X ^ 2 + 2 := by
+      have h2X : f.natDegree ^ 2 ≤ X ^ 2 := Nat.pow_le_pow_left hnX 2
+      have h3 := hsp.2.2.2.1
+      omega
+    have hpr : (ts.map fun g => ((1 : Perm (Fin f.natDegree)), g)).length ≤ X := by
+      rw [List.length_map]; exact hts.trans h8X
+    unfold slpMeasure; omega
+  · refine (Nat.mul_le_mul_right _ (Nat.add_le_add_right (hts.trans h8X) 1)).trans ?_
+    exact hK X
+
 /-- Cost bound for `runCaseIChildrenP` when each child call satisfies `GiantCoreRecSpec` and
 the single-exponential cost invariant. -/
 theorem cost_runCaseIChildrenP_le (hO : Level0Spec O)
@@ -271,7 +411,7 @@ theorem cost_runCaseIChildrenP_le (hO : Level0Spec O)
       z₁.gates.length ≤ 40 * f.natDegree ^ 4 → z₂.gates.length ≤ 40 * f.natDegree ^ 4 →
       z₁.deg ≤ 20 * f.natDegree ^ 2 → z₂.deg ≤ 20 * f.natDegree ^ 2 →
       z₁.ConstBitsLe (8 * f.natDegree + 6) → z₂.ConstBitsLe (8 * f.natDegree + 6) →
-      ts.length ≤ 8 ^ f.natDegree → (combineSLPsP f a M z₁ z₂ ts).cost O ≤ C_comb)
+      ts.length ≤ 8 ^ (RootTree.node cs).leaves.length → (combineSLPsP f a M z₁ z₂ ts).cost O ≤ C_comb)
     (hRecSpec : ∀ (gens : List (Perm (Fin f.natDegree))) (c : RootTree f.natDegree),
       c ∈ cs → genGroup gens ≤ A → gens.length ≤ f.natDegree * f.natDegree →
       (genGroup gens).relIndex (GalLab f ℓ) * treePotential (genGroup gens) c ≤ M →
@@ -403,7 +543,7 @@ theorem cost_runCaseIChildrenP_le (hO : Level0Spec O)
           _ = B.relIndex A * treePotentialList B built * treePotentialList B (c :: rest) := by
               rw [Nat.mul_assoc _ (treePotential B c), ← h2]
           _ ≤ treePotentialList A cs := hBpot
-      have hnewCosets_len : newCosets.tail.length ≤ 8 ^ n := by
+      have hnewCosets_len : newCosets.tail.length ≤ 8 ^ (RootTree.node cs).leaves.length := by
         have htl : newCosets.tail.length ≤ newCosets.length := by cases newCosets <;> simp
         refine htl.trans ?_
         rw [isLeftTransversal_length_eq_relIndex hC_le_A hCtr]
@@ -421,7 +561,7 @@ theorem cost_runCaseIChildrenP_le (hO : Level0Spec O)
                 Nat.mul_le_mul (Nat.mul_le_mul_left _ hpos1) hpos2
             _ ≤ treePotentialList A cs := hCpot_step
         exact h1.trans ((treePotential_pos_and_le A hVnode).2.trans
-          (Nat.pow_le_pow_right (by norm_num) (by omega)))
+          (Nat.pow_le_pow_right (by norm_num) (Nat.sub_le _ 1)))
       have hpref_lt_n : pref.length < n := by
         have : pref.length + 1 ≤ cs.length := by rw [hcs, List.length_append, List.length_cons]; omega
         omega
@@ -499,7 +639,10 @@ theorem cost_runCaseIChildrenP_le (hO : Level0Spec O)
               (fun μ => sepFromOneP f a M (slpAddConstMul z1 z2 μ) newCosets.tail)
             have hμ_bits : bitLen μ ≤ 8 * n + 6 :=
               (giantCore_const_bitLen_le hn).2.1 μ (by omega)
-                (hμb.2.trans (Int.ofNat_le.2 (by dsimp only [n] at hnewCosets_len; omega)))
+                (hμb.2.trans (Int.ofNat_le.2 (by
+                  have hnew_n : newCosets.tail.length ≤ 8 ^ n :=
+                    hnewCosets_len.trans (Nat.pow_le_pow_right (by norm_num) hr_le_n)
+                  dsimp only [n] at hnew_n; omega)))
             have hsp := slpAddConstMul_spec.{0} hW1 hW2 μ
             refine ⟨hsp.1, ?_, ?_, slpAddConstMul_constBitsLe hC1 hC2 hμ_bits⟩
             · rw [hsp.2.2.1, Nat.add_mul, one_mul]; omega

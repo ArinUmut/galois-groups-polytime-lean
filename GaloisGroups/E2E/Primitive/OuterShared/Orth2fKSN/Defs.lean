@@ -64,6 +64,98 @@ structure F2qOps (q : ℕ) where
   left_distrib : ∀ x y z, mul x (add y z) = add (mul x y) (mul x z)
   zero_ne_one : zero ≠ one
 
+/-- Safe multiplicative inverse over `F2qOps`: returns `ops.zero` on `ops.zero`, uses `ops.inv`
+when valid, and otherwise searches `Fin q`. -/
+def invSafe {q : ℕ} (ops : F2qOps q) (x : Fin q) : Fin q :=
+  if x = ops.zero then ops.zero
+  else if ops.mul x (ops.inv x) = ops.one then ops.inv x
+  else ((List.finRange q).find? fun y => decide (ops.mul x y = ops.one)).getD ops.zero
+
+/-- Boolean check that `ops.inv` satisfies `x = 0 ∨ x * x⁻¹ = 1` on `Fin q`. -/
+def checkF2qOps {q : ℕ} (ops : F2qOps q) : Bool :=
+  (List.finRange q).all fun x => decide (x = ops.zero) || decide (ops.mul x (ops.inv x) = ops.one)
+
+/-- Carrier wrapper for `Fin q` equipped with `F2qOps` field operations. -/
+@[ext]
+structure F2qCarrier {q : ℕ} (ops : F2qOps q) where
+  val : Fin q
+deriving DecidableEq
+
+instance {q : ℕ} {ops : F2qOps q} : Fintype (F2qCarrier ops) :=
+  Fintype.ofEquiv (Fin q) ⟨F2qCarrier.mk, F2qCarrier.val, fun _ => rfl, fun _ => rfl⟩
+
+/-- Construct a `Field` instance on `F2qCarrier ops` from `checkF2qOps ops = true`. -/
+@[instance_reducible]
+def F2qOps.toField {q : ℕ} (ops : F2qOps q) (h : checkF2qOps ops = true) :
+    Field (F2qCarrier ops) :=
+  have hinv : ∀ x : Fin q, x = ops.zero ∨ ops.mul x (ops.inv x) = ops.one := fun x => by
+    unfold checkF2qOps at h
+    simp only [List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
+    exact h x (List.mem_finRange x)
+  let _instAdd : Add (F2qCarrier ops) := ⟨fun a b => ⟨ops.add a.val b.val⟩⟩
+  let _instZero : Zero (F2qCarrier ops) := ⟨⟨ops.zero⟩⟩
+  let _instNeg : Neg (F2qCarrier ops) := ⟨fun a => a⟩
+  let _instSub : Sub (F2qCarrier ops) := ⟨fun a b => ⟨ops.add a.val b.val⟩⟩
+  let _instMul : Mul (F2qCarrier ops) := ⟨fun a b => ⟨ops.mul a.val b.val⟩⟩
+  let _instOne : One (F2qCarrier ops) := ⟨⟨ops.one⟩⟩
+  let _instInv : Inv (F2qCarrier ops) :=
+    ⟨fun a => ⟨if a.val = ops.zero then ops.zero else ops.inv a.val⟩⟩
+  let instCR : CommRing (F2qCarrier ops) :=
+    { add := (· + ·),
+      add_assoc := fun a b c => F2qCarrier.ext (ops.add_assoc a.val b.val c.val),
+      zero := 0,
+      zero_add := fun a => F2qCarrier.ext (by
+        show ops.add ops.zero a.val = a.val
+        rw [ops.add_comm, ops.add_zero]),
+      add_zero := fun a => F2qCarrier.ext (ops.add_zero a.val),
+      nsmul := nsmulRec,
+      neg := (-·),
+      sub := (· - ·),
+      sub_eq_add_neg := fun _ _ => rfl,
+      zsmul := zsmulRec,
+      neg_add_cancel := fun a => F2qCarrier.ext (ops.add_self a.val),
+      add_comm := fun a b => F2qCarrier.ext (ops.add_comm a.val b.val),
+      mul := (· * ·),
+      mul_assoc := fun a b c => F2qCarrier.ext (ops.mul_assoc a.val b.val c.val),
+      one := 1,
+      one_mul := fun a => F2qCarrier.ext (by
+        show ops.mul ops.one a.val = a.val
+        rw [ops.mul_comm, ops.mul_one]),
+      mul_one := fun a => F2qCarrier.ext (ops.mul_one a.val),
+      left_distrib := fun a b c => F2qCarrier.ext (ops.left_distrib a.val b.val c.val),
+      right_distrib := fun a b c => F2qCarrier.ext (by
+        show ops.mul (ops.add a.val b.val) c.val = ops.add (ops.mul a.val c.val) (ops.mul b.val c.val)
+        rw [ops.mul_comm, ops.left_distrib, ops.mul_comm c.val a.val, ops.mul_comm c.val b.val]),
+      zero_mul := fun a => F2qCarrier.ext (by
+        show ops.mul ops.zero a.val = ops.zero
+        rw [ops.mul_comm, ops.mul_zero]),
+      mul_zero := fun a => F2qCarrier.ext (ops.mul_zero a.val),
+      mul_comm := fun a b => F2qCarrier.ext (ops.mul_comm a.val b.val) }
+  { toCommRing := instCR,
+    inv := (·⁻¹),
+    exists_pair_ne := ⟨0, 1, fun heq => ops.zero_ne_one (congrArg F2qCarrier.val heq)⟩,
+    mul_inv_cancel := fun a ha => F2qCarrier.ext (by
+      have hav : a.val ≠ ops.zero := fun hv => ha (F2qCarrier.ext hv)
+      show ops.mul a.val (if a.val = ops.zero then ops.zero else ops.inv a.val) = ops.one
+      simp only [hav, ↓reduceIte]
+      exact (hinv a.val).resolve_left hav),
+    inv_zero := F2qCarrier.ext (by
+      change (if ops.zero = ops.zero then ops.zero else ops.inv ops.zero) = ops.zero
+      simp),
+    nnqsmul := _, nnqsmul_def := fun _ _ => rfl,
+    qsmul := _, qsmul_def := fun _ _ => rfl }
+
+/-- Minimal geometric input for constructing `K_{SN}` data from scratch: dimension `m₀`, field size
+`q = 2^f`, sign `ε ∈ {1, -1}`, `𝔽_q` operations, upper-triangular quadratic-form Gram matrix, and
+normalized projective singular representatives `sReps`. -/
+structure Orth2fGeomInput where
+  m₀ : ℕ
+  q : ℕ
+  ε : ℤ
+  ops : F2qOps q
+  qMat : Fin (2 * m₀) → Fin (2 * m₀) → Fin q
+  sReps : List (Fin (2 * m₀) → Fin q)
+
 /-- Input of the shared even-characteristic orthogonal `K_{SN}` bridge: the field operations, the
 Gram matrix of the polar form on `𝔽_q^{2m₀}`, the singular point set `S_c` through one
 representative per class (`sReps`), and the Bose–Mesner basis data `B₁, W_θ, V_S` supplied by the
@@ -461,6 +553,27 @@ theorem evalPolarF2q_self (ops : F2qOps q) (qMat : Fin n → Fin n → Fin q) (v
   unfold evalPolarF2q
   exact ops.add_self _
 
+theorem dotF2q_foldl_zero_left {α : Type*} (ops : F2qOps q) (l : List α)
+    (v : α → Fin q) (acc : Fin q) :
+    l.foldl (fun a i => ops.add a (ops.mul ops.zero (v i))) acc = acc := by
+  induction l generalizing acc with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.foldl_cons]
+    have hz : ops.mul ops.zero (v x) = ops.zero := by
+      rw [ops.mul_comm, ops.mul_zero]
+    rw [hz, ops.add_zero]
+    exact ih acc
+
+theorem dotF2q_zero_left (ops : F2qOps q) (v : Fin n → Fin q) :
+    dotF2q ops (fun _ => ops.zero) v = ops.zero :=
+  dotF2q_foldl_zero_left ops (List.finRange n) v ops.zero
+
+theorem evalQuadF2q_zero (ops : F2qOps q) (qMat : Fin n → Fin n → Fin q) :
+    evalQuadF2q ops qMat (fun _ => ops.zero) = ops.zero := by
+  unfold evalQuadF2q
+  exact dotF2q_zero_left ops _
+
 end QuadForm
 
 /-! ## 5. Enumeration of `𝔽_q^n`, the Norm-One Vectors, and the Transversal Action -/
@@ -491,35 +604,78 @@ theorem mem_allVecs {q n : ℕ} (hq : 0 < q) (v : Fin n → Fin q) : v ∈ allVe
     refine List.mem_flatMap.2 ⟨v 0, List.mem_finRange (v 0), ?_⟩
     exact List.mem_map.2 ⟨fun i => v i.succ, ih _, rfl⟩
 
-/-- The non-zero isotropic vectors of `𝔽_q^{2m₀}` (the "norm-one" points `N₁` of the bridge). -/
+/-- The norm-one vectors of `𝔽_q^{2m₀}` (`N₁ = { v : Q(v) = 1 }`). -/
 def enumN1Vecs (ops : F2qOps q) (qMat : Fin n → Fin n → Fin q) : List (Fin n → Fin q) :=
-  (allVecs q n).filter fun v =>
-    decide (evalQuadF2q ops qMat v = ops.zero) && decide (v ≠ fun _ => ops.zero)
+  (allVecs q n).filter fun v => decide (evalQuadF2q ops qMat v = ops.one)
 
 theorem mem_enumN1Vecs (ops : F2qOps q) {qMat : Fin n → Fin n → Fin q} {v : Fin n → Fin q}
     (h : v ∈ enumN1Vecs ops qMat) :
-    evalQuadF2q ops qMat v = ops.zero ∧ v ≠ fun _ => ops.zero := by
+    evalQuadF2q ops qMat v = ops.one ∧ v ≠ fun _ => ops.zero := by
   simp only [enumN1Vecs, List.mem_filter] at h
-  obtain ⟨-, hv⟩ := h
-  rw [Bool.and_eq_true_iff] at hv
-  exact ⟨of_decide_eq_true hv.1, of_decide_eq_true hv.2⟩
+  have hq1 : evalQuadF2q ops qMat v = ops.one := of_decide_eq_true h.2
+  refine ⟨hq1, ?_⟩
+  intro hv0
+  subst hv0
+  rw [evalQuadF2q_zero] at hq1
+  exact ops.zero_ne_one hq1
 
-/-- The adjacency matrix of the orthogonality relation on the singular point set `S_c`, as a
-Boolean matrix of size `S × S`. -/
+theorem mem_enumN1Vecs_iff (ops : F2qOps q) (hq : 0 < q) {qMat : Fin n → Fin n → Fin q}
+    {v : Fin n → Fin q} :
+    v ∈ enumN1Vecs ops qMat ↔ evalQuadF2q ops qMat v = ops.one := by
+  simp only [enumN1Vecs, List.mem_filter, decide_eq_true_eq]
+  exact ⟨fun h => h.2, fun h => ⟨mem_allVecs hq v, h⟩⟩
+
+/-- Canonical projective normalization of a vector over `𝔽_q`: scales by the inverse of its first
+nonzero coordinate. -/
+def projNormVec (ops : F2qOps q) (v : Fin n → Fin q) : Fin n → Fin q :=
+  match (List.finRange n).find? fun i => decide (v i ≠ ops.zero) with
+  | none => v
+  | some i => fun j => ops.mul (invSafe ops (v i)) (v j)
+
+/-- Projective equality test between two vectors over `𝔽_q`. -/
+def projEqB (ops : F2qOps q) (u v : Fin n → Fin q) : Bool :=
+  decide (projNormVec ops u = projNormVec ops v)
+
+theorem projEqB_refl (ops : F2qOps q) (u : Fin n → Fin q) : projEqB ops u u = true := by
+  simp [projEqB]
+
+/-- Test whether `v` is the canonical projective representative of a nonzero line (first nonzero
+coordinate equals `ops.one`). -/
+def isProjCanon (ops : F2qOps q) (v : Fin n → Fin q) : Bool :=
+  match (List.finRange n).find? fun i => decide (v i ≠ ops.zero) with
+  | none => false
+  | some i => decide (v i = ops.one)
+
+/-- Enumerate canonical projective representatives of all singular points `S = { [v] : Q(v) = 0 }`. -/
+def enumSVecs (ops : F2qOps q) (qMat : Fin n → Fin n → Fin q) : List (Fin n → Fin q) :=
+  (allVecs q n).filter fun v =>
+    isProjCanon ops v && decide (evalQuadF2q ops qMat v = ops.zero)
+
+theorem mem_enumSVecs_iff (ops : F2qOps q) (hq : 0 < q) {qMat : Fin n → Fin n → Fin q}
+    {v : Fin n → Fin q} :
+    v ∈ enumSVecs ops qMat ↔
+      isProjCanon ops v = true ∧ evalQuadF2q ops qMat v = ops.zero := by
+  simp only [enumSVecs, List.mem_filter, Bool.and_eq_true, decide_eq_true_eq]
+  exact ⟨fun h => h.2, fun h => ⟨mem_allVecs hq v, h⟩⟩
+
+/-- The adjacency matrix of the orthogonality relation on the singular point set `S_c` (irreflexive
+`i ≠ j ∧ B(s_i, s_j) = 0`), as a Boolean matrix of size `S × S`. -/
 def buildAdjS (ops : F2qOps q) {S : ℕ} (qMat : Fin n → Fin n → Fin q)
     (sReps : Fin S → Fin n → Fin q) : List (List Bool) :=
   (List.finRange S).map fun i => (List.finRange S).map fun j =>
-    decide (evalPolarF2q ops qMat (sReps i) (sReps j) = ops.zero)
+    decide (i ≠ j) && decide (evalPolarF2q ops qMat (sReps i) (sReps j) = ops.zero)
 
 theorem buildAdjS_length (ops : F2qOps q) {qMat : Fin n → Fin n → Fin q}
     {S : ℕ} (sReps : Fin S → Fin n → Fin q) : (buildAdjS ops qMat sReps).length = S := by
   simp [buildAdjS]
 
-/-- The test used by `buildTransvAct`: does the representative `t` equal `t_w(s)`? -/
+/-- The test used by `buildTransvAct`: is the representative `t` projectively equivalent to
+`t_w(s)`? -/
 def transvRepTest (ops : F2qOps q) {N₁ S n : ℕ} (qMat : Fin n → Fin n → Fin q)
     (n1Vecs : List (Fin n → Fin q)) (sReps : Fin S → Fin n → Fin q) (w : Fin N₁) (s : Fin S) :
     Fin S → Bool :=
-  fun t => decide (sReps t = transvF2q ops qMat (n1Vecs.getD w.1 (fun _ => ops.zero)) (sReps s))
+  fun t => projEqB ops (sReps t)
+    (transvF2q ops qMat (n1Vecs.getD w.1 (fun _ => ops.zero)) (sReps s))
 
 /-- The transversal action of the norm-one vectors on the singular points: `w ∈ N₁` sends the
 class of `s` to the class of `t_w(s) = s + B(s, w) w`, located by a search through the
@@ -528,18 +684,17 @@ def buildTransvAct (ops : F2qOps q) {N₁ S n : ℕ} (qMat : Fin n → Fin n →
     (n1Vecs : List (Fin n → Fin q)) (sReps : Fin S → Fin n → Fin q) : Fin N₁ → Fin S → Fin S :=
   fun w s => ((List.finRange S).find? (transvRepTest ops qMat n1Vecs sReps w s)).getD s
 
-/-- Specification of the transversal action: if the transvected point is represented in `S_c`, then
-the located class is its class. -/
-theorem buildTransvAct_spec (ops : F2qOps q) {N₁ S n : ℕ} {qMat : Fin n → Fin n → Fin q}
+/-- Specification of the transversal action up to projective equivalence. -/
+theorem buildTransvAct_proj_spec (ops : F2qOps q) {N₁ S n : ℕ} {qMat : Fin n → Fin n → Fin q}
     {n1Vecs : List (Fin n → Fin q)} {sReps : Fin S → Fin n → Fin q} {w : Fin N₁} {s : Fin S}
-    (h : ∃ t : Fin S, sReps t =
-      transvF2q ops qMat (n1Vecs.getD w.1 (fun _ => ops.zero)) (sReps s)) :
-    sReps (buildTransvAct ops qMat n1Vecs sReps w s) =
-      transvF2q ops qMat (n1Vecs.getD w.1 (fun _ => ops.zero)) (sReps s) := by
+    (h : ∃ t : Fin S, projEqB ops (sReps t)
+      (transvF2q ops qMat (n1Vecs.getD w.1 (fun _ => ops.zero)) (sReps s)) = true) :
+    projEqB ops (sReps (buildTransvAct ops qMat n1Vecs sReps w s))
+      (transvF2q ops qMat (n1Vecs.getD w.1 (fun _ => ops.zero)) (sReps s)) = true := by
   obtain ⟨t, ht⟩ := h
   have hsome : ((List.finRange S).find? (transvRepTest ops qMat n1Vecs sReps w s)).isSome := by
     rw [List.find?_isSome]
-    exact ⟨t, List.mem_finRange t, by simp only [transvRepTest, ht, decide_eq_true_eq]⟩
+    exact ⟨t, List.mem_finRange t, ht⟩
   obtain ⟨t', ht'⟩ := Option.isSome_iff_exists.1 hsome
   have hpred : transvRepTest ops qMat n1Vecs sReps w s t' = true := List.find?_some ht'
   have hval : buildTransvAct ops qMat n1Vecs sReps w s = t' := by
@@ -547,7 +702,18 @@ theorem buildTransvAct_spec (ops : F2qOps q) {N₁ S n : ℕ} {qMat : Fin n → 
     rw [ht']
     rfl
   rw [hval]
-  exact of_decide_eq_true hpred
+  exact hpred
+
+/-- Specification of the transversal action when the transvected vector equals a representative
+on the nose. -/
+theorem buildTransvAct_spec (ops : F2qOps q) {N₁ S n : ℕ} {qMat : Fin n → Fin n → Fin q}
+    {n1Vecs : List (Fin n → Fin q)} {sReps : Fin S → Fin n → Fin q} {w : Fin N₁} {s : Fin S}
+    (h : ∃ t : Fin S, sReps t =
+      transvF2q ops qMat (n1Vecs.getD w.1 (fun _ => ops.zero)) (sReps s)) :
+    projEqB ops (sReps (buildTransvAct ops qMat n1Vecs sReps w s))
+      (transvF2q ops qMat (n1Vecs.getD w.1 (fun _ => ops.zero)) (sReps s)) = true := by
+  obtain ⟨t, ht⟩ := h
+  exact buildTransvAct_proj_spec ops ⟨t, by simp [projEqB, ht]⟩
 
 end Enumeration
 
@@ -709,7 +875,7 @@ def testInputPlus42 : Orth2fInput where
   ops := f2qOps2
   qMat := quadPlus42
   ψ := cycPsi 3
-  sReps := (List.finRange 4).map fun i => fun j => if j = i then 1 else 0
+  sReps := enumSVecs f2qOps2 quadPlus42
   B₁ := []
   Wθ := []
   VS := []
@@ -723,7 +889,7 @@ def testInputMinus62 : Orth2fInput where
   ops := f2qOps2
   qMat := quadMinus62
   ψ := cycPsi 3
-  sReps := (List.finRange 6).map fun i => fun j => if j = i then 1 else 0
+  sReps := enumSVecs f2qOps2 quadMinus62
   B₁ := []
   Wθ := []
   VS := []
@@ -731,19 +897,11 @@ def testInputMinus62 : Orth2fInput where
 
 #assert_computable smallestOddPrimeDivFrom smallestOddPrimeDiv cycPsi cycPowVec findIrredC0From
   findIrredC0 f2q2Mul f2q2Norm f2q2One f2q2Pow muTest findMuGeneratorFrom findMuGenerator
-  buildThetaTable dotF2q evalQuadF2q evalPolarF2q transvF2q allVecs enumN1Vecs buildAdjS
-  buildTransvAct orth2fKSNPrecBound orth2fKSNDataOf orth2fKSNBuildP orth2fKSNDicksonSLPP f2qOps2
+  buildThetaTable dotF2q evalQuadF2q evalPolarF2q transvF2q allVecs invSafe checkF2qOps
+  projNormVec projEqB isProjCanon enumSVecs enumN1Vecs buildAdjS buildTransvAct
+  orth2fKSNPrecBound orth2fKSNDataOf orth2fKSNBuildP orth2fKSNDicksonSLPP f2qOps2
   quadPlus42 quadMinus62 testInputPlus42 testInputMinus62
 
-#eval (List.range 9).map (fun n => (n, smallestOddPrimeDiv n))
-#eval (findIrredC0 f2qOps2).map (fun c => c.1)
-#eval (enumN1Vecs f2qOps2 quadPlus42).length
-#eval (enumN1Vecs f2qOps2 quadMinus62).length
-
-#eval ((orth2fKSNDataOf testInputPlus42).d₀, (orth2fKSNDataOf testInputPlus42).dS,
-  (orth2fKSNDataOf testInputPlus42).S, (orth2fKSNDataOf testInputPlus42).N₁)
-#eval ((orth2fKSNDataOf testInputMinus62).d₀, (orth2fKSNDataOf testInputMinus62).dS,
-  (orth2fKSNDataOf testInputMinus62).S, (orth2fKSNDataOf testInputMinus62).N₁)
 end ComputabilityChecks
 
 end GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN

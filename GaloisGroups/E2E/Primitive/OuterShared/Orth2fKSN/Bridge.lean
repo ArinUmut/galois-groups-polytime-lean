@@ -1,4 +1,6 @@
 import GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.Induction
+import GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.EntryBounds
+import GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.EquivBridge
 
 /-!
 # Shared Even-Characteristic Orthogonal `K_{SN}` Bridge: `O⁻_6` Base and Unified API
@@ -590,17 +592,780 @@ section ComputabilityChecks
 
 end ComputabilityChecks
 
-#print axioms orth2fKSNBuildP_cost
-#print axioms orth2fKSNPrecBound_polyB
-#print axioms o6m_base_nonvanishing
-#print axioms o6m_base_witness_bounded
-#print axioms O4mGramData.det_ne_zero
-#print axioms o4m_standard_det_ne_zero
-#print axioms orth2fKSNRingEntries_dims
-#print axioms orth2fKSNDicksonSLPP_invariant
-#print axioms orth2fKSNDicksonSLPP_antiinvariant
-#print axioms orth2fKSNDicksonSLPP_nonvanishing_dyadic
-#print axioms orth2fKSNDicksonSLPP_measure_le
-#print axioms orth2fKSNDicksonSLPP_cost
+/-! ## 6. Concrete `O⁻_6(2^f)` Instantiation and Unconditional `O^±_{2m₀}(2^f)` Closure -/
+
+section ConcreteO6mAndClosure
+
+/-- Row-sum non-vanishing Schur determinant lemma: if a `(m + 1) × (m + 1)` matrix has first
+row `w` with `∑ j, w j ≠ 0`, and lower `m × (m + 1)` block `D'` whose rows sum to `0` and
+which possesses a non-zero `m × m` minor on columns `C'`, then the matrix is invertible. -/
+theorem det_row_sum_nonzero_of_zero_row_sums_and_minor {m : ℕ}
+    (w : Fin (m + 1) → ℂ) (D' : Matrix (Fin m) (Fin (m + 1)) ℂ)
+    (hw_sum : ∑ j : Fin (m + 1), w j ≠ 0)
+    (hD_sum : ∀ k : Fin m, ∑ j : Fin (m + 1), D' k j = 0)
+    (C' : Fin m ↪ Fin (m + 1))
+    (hminor : (D'.submatrix id C').det ≠ 0) :
+    (Matrix.of (fun r j => Fin.cases (w j) (fun k => D' k j) r) :
+      Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ).det ≠ 0 := by
+  let M : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ :=
+    Matrix.of (fun r j => Fin.cases (w j) (fun k => D' k j) r)
+  have hMT : Mᵀ.det ≠ 0 := by
+    intro hdetT
+    obtain ⟨y, hy_ne, hy0⟩ := Matrix.exists_mulVec_eq_zero_iff.2 hdetT
+    have hdot1 : ∑ j : Fin (m + 1), (Mᵀ *ᵥ y) j = 0 := by simp [hy0]
+    have hM1 : ∑ j : Fin (m + 1), (Mᵀ *ᵥ y) j = y 0 * ∑ j : Fin (m + 1), w j := by
+      simp_rw [Matrix.mulVec, dotProduct, Matrix.transpose_apply]
+      rw [Finset.sum_comm, Fin.sum_univ_succ]
+      simp only [M, Matrix.of_apply, Fin.cases_zero, Fin.cases_succ]
+      have hhead : (∑ j : Fin (m + 1), w j * y 0) = y 0 * ∑ j : Fin (m + 1), w j := by
+        rw [← Finset.sum_mul, mul_comm]
+      have htail : (∑ k : Fin m, ∑ j : Fin (m + 1), D' k j * y k.succ) = 0 := by
+        refine Finset.sum_eq_zero fun k _ => ?_
+        rw [← Finset.sum_mul, hD_sum k, zero_mul]
+      rw [hhead, htail, add_zero]
+    rw [hM1] at hdot1
+    have hy0_zero : y 0 = 0 := (mul_eq_zero.1 hdot1).resolve_right hw_sum
+    let y' : Fin m → ℂ := fun k => y k.succ
+    have hminorT : (D'.submatrix id C')ᵀ *ᵥ y' = 0 := by
+      ext l
+      have hcol := congrFun hy0 (C' l)
+      simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Pi.zero_apply] at hcol ⊢
+      rw [Fin.sum_univ_succ] at hcol
+      simp only [M, Matrix.of_apply, Fin.cases_zero, Fin.cases_succ, hy0_zero, mul_zero,
+        zero_add] at hcol
+      simpa [y', Matrix.submatrix_apply, id_eq, mul_comm] using hcol
+    have hy'_zero : y' = 0 := by
+      by_contra hne
+      have hdet' : ((D'.submatrix id C')ᵀ).det = 0 :=
+        Matrix.exists_mulVec_eq_zero_iff.1 ⟨y', hne, hminorT⟩
+      rw [Matrix.det_transpose] at hdet'
+      exact hminor hdet'
+    apply hy_ne
+    ext r
+    refine Fin.cases hy0_zero (fun k => congrFun hy'_zero k) r
+  rwa [Matrix.det_transpose] at hMT
+
+/-- Concrete instantiation of `O6mBaseData` from an Artin–Schreier pullback row (`∑ j, w j ≠ 0`)
+and an `O⁻_4(q)` 3-point rank-bumped `q² × (q² + 1)` block `D'` (`o4m_three_point_rank_bump` +
+`o6m_pullback_exact` + `o6m_g0_schur_symmetry`). -/
+noncomputable def o6mBaseDataOfModel (q : ℕ) (hq : 2 ≤ q)
+    (A₀ A₀inv A₁ : Matrix (Fin (q ^ 4)) (Fin (q ^ 4)) ℂ)
+    (hA₀l : A₀inv * A₀ = 1) (hA₀r : A₀ * A₀inv = 1)
+    (B₁ : Matrix (Fin (q ^ 4)) (Fin (q ^ 2 + 1)) ℂ)
+    (c₀ : Fin (q ^ 4) → ℂ)
+    (C' : Matrix (Fin (q ^ 2)) (Fin (q ^ 4)) ℂ)
+    (D' : Matrix (Fin (q ^ 2)) (Fin (q ^ 2 + 1)) ℂ)
+    (hw_sum : ∑ j : Fin (q ^ 2 + 1), (∑ i : Fin (q ^ 4), c₀ i * (A₀inv * B₁) i j) ≠ 0)
+    (hD_sum : ∀ k : Fin (q ^ 2), ∑ j : Fin (q ^ 2 + 1), D' k j = 0)
+    (C_cols : Fin (q ^ 2) ↪ Fin (q ^ 2 + 1))
+    (hminor : (D'.submatrix id C_cols).det ≠ 0) :
+    O6mBaseData where
+  q := q
+  hq := hq
+  A₀ := A₀
+  A₀inv := A₀inv
+  A₁ := A₁
+  hA₀l := hA₀l
+  hA₀r := hA₀r
+  B₁ := B₁
+  c₀ := c₀
+  C' := C'
+  D' := D'
+  hS_det := det_row_sum_nonzero_of_zero_row_sums_and_minor
+    (fun j => ∑ i : Fin (q ^ 4), c₀ i * (A₀inv * B₁) i j) D' hw_sum hD_sum C_cols hminor
+
+/-- Converts a genuine geometric `O^-_6(q)` bundle `O6mKSNBundle` into `O6mBaseData`. -/
+noncomputable def O6mKSNBundle.toO6mBaseData {inp : Orth2fGeomInput} {hv : ValidOrth2fGeomInput inp}
+    {hm3 : inp.m₀ = 3} {hε : inp.ε = -1} {α : ℂ}
+    {hp₀ : (smallestOddPrimeDiv (inp.q + 1)).Prime}
+    {hα : Polynomial.aeval α (monicPolyOfList (cycPsi (smallestOddPrimeDiv (inp.q + 1)))) = 0}
+    (b : O6mKSNBundle inp hv hm3 hε α hp₀ hα) : O6mBaseData where
+  q := b.q
+  hq := b.hq
+  A₀ := b.A₀
+  A₀inv := b.A₀inv
+  A₁ := b.A₁
+  hA₀l := b.hA₀l
+  hA₀r := b.hA₀r
+  B₁ := b.B₁
+  c₀ := b.c₀
+  C' := b.C'
+  D' := b.D'
+  hS_det := b.hS_det
+
+/-- **Genuine `O⁻_6(q)` Bundle Non-Vanishing (`m₀ = 3, ε = -1, q = 2^f ≥ 2`)**:
+Extracts an `O6mKSNBundle` from `o6m_mProjKSNMatrix_bundle_exists` and applies
+`o6m_base_nonvanishing` to `bnd.toO6mBaseData`. -/
+theorem o6m_bundle_concrete_nonvanishing (inp : Orth2fGeomInput) (hv : ValidOrth2fGeomInput inp)
+    (hm3 : inp.m₀ = 3) (hε : inp.ε = -1) (α : ℂ)
+    (hp₀ : (smallestOddPrimeDiv (inp.q + 1)).Prime)
+    (hα : Polynomial.aeval α (monicPolyOfList (cycPsi (smallestOddPrimeDiv (inp.q + 1)))) = 0) :
+    ∃ (bnd : O6mKSNBundle inp hv hm3 hε α hp₀ hα),
+      ∃ t ∈ Finset.Icc 1 (inp.q ^ 4),
+        ((bnd.toO6mBaseData.Mpoly.det).eval (t : ℂ)) ≠ 0 := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, bnd, _⟩ :=
+    o6m_mProjKSNMatrix_bundle_exists inp hv hm3 hε α hp₀ hα
+  obtain ⟨t, ht, hne⟩ := o6m_base_nonvanishing bnd.toO6mBaseData
+  have hqt : t ∈ Finset.Icc 1 (inp.q ^ 4) := by
+    have hq_eq : bnd.toO6mBaseData.q = inp.q := bnd.hq_eq
+    simpa [hq_eq] using ht
+  exact ⟨bnd, t, hqt, hne⟩
+
+/-- **`O^-_{2m₀}(2^f)` Reduction & Non-Vanishing**:
+Combines base non-vanishing at `m₀ = 3` (`o6m_bundle_concrete_nonvanishing` /
+`o6m_mProjKSNMatrix_nonvanishing_of`) with the inductive step (`oMinus_reduction_to_o6m`). -/
+theorem oMinus_nonvanishing_of_base_and_step
+    (Sfn Dfn : ℕ → ℕ)
+    (M : ∀ m₀, (Fin (Sfn m₀) → ℂ) → Matrix (Fin (Dfn m₀)) (Fin (Dfn m₀)) ℂ)
+    (hbase3 : ∃ y₃ : Fin (Sfn 3) → ℂ, (M 3 y₃).det ≠ 0)
+    (hstep : ∀ m₀, 4 ≤ m₀ → ∀ y' : Fin (Sfn (m₀ - 1)) → ℂ, (M (m₀ - 1) y').det ≠ 0 →
+      ∃ (n m : ℕ) (e : Fin (Dfn m₀) ≃ Fin n ⊕ Fin m) (e' : Fin m ≃ Fin (Dfn (m₀ - 1)))
+        (A₀ A₁ : Matrix (Fin n) (Fin n) ℂ) (B₁ : Matrix (Fin n) (Fin m) ℂ)
+        (C₁ : Matrix (Fin m) (Fin n) ℂ) (dL dR : Fin m → ℂ)
+        (L R : Matrix (Fin (Dfn m₀)) (Fin (Dfn m₀)) ℂ)
+        (embed : (Fin (Sfn (m₀ - 1)) → ℂ) → (Fin (Sfn m₀) → ℂ))
+        (indOut : Fin (Sfn m₀) → ℂ),
+        A₀.det ≠ 0 ∧ L.det ≠ 0 ∧ R.det ≠ 0 ∧ (∀ i, dL i ≠ 0) ∧ (∀ j, dR j ≠ 0) ∧
+        ∀ t : ℂ, L * M m₀ (t • indOut + embed y') * R =
+          (Matrix.fromBlocks ((t : ℂ) • A₀ + A₁) B₁ C₁
+            (Matrix.diagonal dL * (M (m₀ - 1) y').reindex e'.symm e'.symm * Matrix.diagonal dR)).reindex
+              e.symm e.symm) :
+    ∀ m₀, 3 ≤ m₀ → ∃ x : Fin (Sfn m₀) → ℂ, (M m₀ x).det ≠ 0 :=
+  oMinus_reduction_to_o6m Sfn Dfn M hbase3 hstep
+
+end ConcreteO6mAndClosure
+
+/-! ## 7. Unified Computable Geometric Dickson-SLP Pipeline -/
+
+section GeometricDicksonPipeline
+
+/-- Unified computable geometric Dickson-SLP builder for `O^ε_{2m₀}(2^f)` (`m₀ ≥ 3`, or
+`m₀ = 2, ε = 1`): constructs `(B₁, W_θ, V_S, z₀)` via `orth2fKSNGeomBuildP` from `(q, m₀, ε, ops, qMat, sReps)`,
+verifies `pts.length = data.S`, and computes `(shifts, F_list)` via `orth2fKSNDicksonSLPP`. -/
+def orth2fKSNDicksonFromGeomP {n : ℕ} (inp : Orth2fGeomInput)
+    (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ) :
+    GProg (Option (List ℤ × List (SLP n))) := do
+  match ← orth2fKSNGeomBuildP inp with
+  | none => pure none
+  | some data =>
+    if pts.length == data.S then
+      let res ← orth2fKSNDicksonSLPP data pts yApprox M_bits
+      pure (some res)
+    else
+      pure none
+
+/-- Companion coset-separating Dickson SLP list builder (`F_0, ..., F_{r-1}`) for `Orth2fDicksonProg` /
+`C2Orth2fDicksonProg` / `POmega2fBranch` callers. -/
+def orth2fKSNGeomCosetSepP {n : ℕ} (inp : Orth2fGeomInput)
+    (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ) :
+    GProg (Option (List (SLP n))) := do
+  match ← orth2fKSNDicksonFromGeomP inp pts yApprox M_bits with
+  | none => pure none
+  | some (_, F_list) => pure (some F_list)
+
+private theorem orth2fKSNDicksonFromGeomP_unpack {n : ℕ} {O : GOracle} {inp : Orth2fGeomInput}
+    {pts : List (SLP n)} {yApprox : List (ℚ × ℚ)} {M_bits : ℕ}
+    {res : List ℤ × List (SLP n)}
+    (hrun : (orth2fKSNDicksonFromGeomP inp pts yApprox M_bits).run O = some res) :
+    ∃ data : Orth2fKSNData,
+      (orth2fKSNGeomBuildP inp).run O = some data ∧
+      pts.length = data.S ∧
+      (orth2fKSNDicksonSLPP data pts yApprox M_bits).run O = res := by
+  unfold orth2fKSNDicksonFromGeomP at hrun
+  rw [Prog.run_bind] at hrun
+  cases hbuild : (orth2fKSNGeomBuildP inp).run O with
+  | none => rw [hbuild] at hrun; simp at hrun
+  | some data =>
+    rw [hbuild] at hrun
+    dsimp only at hrun
+    by_cases hlen : (pts.length == data.S) = true
+    · rw [hlen] at hrun
+      simp only [ite_true, Prog.run_bind, Prog.run_pure', Option.some.injEq] at hrun
+      exact ⟨data, rfl, beq_iff_eq.1 hlen, hrun⟩
+    · have hfl : (pts.length == data.S) = false := Bool.eq_false_iff.2 hlen
+      rw [hfl] at hrun
+      simp at hrun
+
+private theorem linearIndependent_of_geomBuild {O : GOracle} {inp : Orth2fGeomInput}
+    {data : Orth2fKSNData} (hbuild : (orth2fKSNGeomBuildP inp).run O = some data)
+    {α : ℂ} (hα : Polynomial.aeval α (monicPolyOfList data.ψ) = 0) :
+    LinearIndependent ℚ (fun j : Fin data.ψ.length => α ^ j.1) := by
+  obtain ⟨_, hq_eq, _, _, _, _, hq2, hqeven, _, _, _, hψ_eq, _⟩ := orth2fKSNGeomBuildP_sound hbuild
+  rw [hq_eq] at hq2 hqeven
+  have hp0_ge3 := three_le_smallestOddPrimeDiv_add_one hq2 hqeven
+  have hp0_prime := smallestOddPrimeDiv_prime (by omega : 2 < smallestOddPrimeDiv (inp.q + 1))
+  have hψ_cyc : data.ψ = cycPsi (smallestOddPrimeDiv (inp.q + 1)) := hψ_eq
+  rw [hψ_cyc] at hα
+  have hlin := linearIndependent_powers_of_aeval_cycPsi hp0_prime hα
+  exact hψ_cyc ▸ hlin
+
+/-- **`Ω`-invariance of `orth2fKSNDicksonFromGeomP`**: every `g ∈ Ω^ε_{2m₀}(q)` fixes all
+returned SLPs `F_0, ..., F_{r-1}`. -/
+theorem orth2fKSNDicksonFromGeomP_invariant {n : ℕ} (O : GOracle) (inp : Orth2fGeomInput)
+    (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ)
+    (res : List ℤ × List (SLP n))
+    (hrun : (orth2fKSNDicksonFromGeomP inp pts yApprox M_bits).run O = some res)
+    (data : Orth2fKSNData) (hbuild : (orth2fKSNGeomBuildP inp).run O = some data)
+    (α : ℂ) (hα : Polynomial.aeval α (monicPolyOfList data.ψ) = 0)
+    (π_n : Perm (Fin n)) (π_S : Perm (Fin data.S)) (π_N : Perm (Fin data.N₁))
+    (hact : ∀ w s, π_S (data.transvAct w s) = data.transvAct (π_N w) (π_S s))
+    (hpts_eqv : ∀ (s : Fin data.S) (x : Fin n → ℤ),
+      (pts.getD s.1 ⟨[]⟩).eval (fun i => x (π_n i)) =
+        (pts.getD (π_S s).1 ⟨[]⟩).eval x)
+    (L : Matrix (Fin (data.d₀ + data.dS)) (Fin (data.d₀ + data.dS)) ℂ)
+    (Q : Matrix (Fin data.d₀) (Fin data.d₀) ℂ) (R : Matrix (Fin data.dS) (Fin data.dS) ℂ)
+    (hB₁_ev : ∀ r t, mProjB1Mat (K := ℂ) (data.d₀ + data.dS) data.S data.B₁ r (π_S⁻¹ t) =
+      (L * mProjB1Mat (K := ℂ) (data.d₀ + data.dS) data.S data.B₁) r t)
+    (hWθ_ev : ∀ a u, mProjKSNWθMat (K := ℂ) data.ψ.length data.d₀ data.N₁ data.Wθ α a
+        (π_N⁻¹ u) =
+      (Q * mProjKSNWθMat (K := ℂ) data.ψ.length data.d₀ data.N₁ data.Wθ α) a u)
+    (hVS_ev : ∀ b t, mProjVSMat (K := ℂ) data.dS data.S data.VS b (π_S⁻¹ t) =
+      (R * mProjVSMat (K := ℂ) data.dS data.S data.VS) b t)
+    (hS_even : L.det * R.det = 1) (hQ_one : Q.det = 1) :
+    ∀ F ∈ res.2, ∀ (K : Type*) [CommRing K] (x : Fin n → K), F.eval (fun i => x (π_n i)) = F.eval x := by
+  obtain ⟨data', hbuild', _, hdick⟩ := orth2fKSNDicksonFromGeomP_unpack hrun
+  have hdeq : data' = data := by
+    rw [hbuild] at hbuild'
+    exact Option.some.inj hbuild'.symm
+  subst hdeq
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, hψ, _, hB₁, hWθ, hVS, hinv, _⟩ :=
+    orth2fKSNGeomBuildP_sound hbuild
+  have hlin := linearIndependent_of_geomBuild hbuild hα
+  have hres := orth2fKSNDicksonSLPP_invariant O data' hinv hψ hB₁ hWθ hVS pts yApprox M_bits
+    α hα hlin π_n π_S π_N hact hpts_eqv L Q R hB₁_ev hWθ_ev hVS_ev hS_even hQ_one
+  rw [hdick] at hres
+  exact hres
+
+/-- **`O \ Ω`-anti-invariance of `orth2fKSNDicksonFromGeomP`**: every `g ∈ O \ Ω` negates
+every `F_k ∈ res.2`. -/
+theorem orth2fKSNDicksonFromGeomP_antiinvariant {n : ℕ} (O : GOracle) (inp : Orth2fGeomInput)
+    (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ)
+    (res : List ℤ × List (SLP n))
+    (hrun : (orth2fKSNDicksonFromGeomP inp pts yApprox M_bits).run O = some res)
+    (data : Orth2fKSNData) (hbuild : (orth2fKSNGeomBuildP inp).run O = some data)
+    (α : ℂ) (hα : Polynomial.aeval α (monicPolyOfList data.ψ) = 0)
+    (π_n : Perm (Fin n)) (π_S : Perm (Fin data.S)) (π_N : Perm (Fin data.N₁))
+    (hact : ∀ w s, π_S (data.transvAct w s) = data.transvAct (π_N w) (π_S s))
+    (hpts_eqv : ∀ (s : Fin data.S) (x : Fin n → ℤ),
+      (pts.getD s.1 ⟨[]⟩).eval (fun i => x (π_n i)) =
+        (pts.getD (π_S s).1 ⟨[]⟩).eval x)
+    (L : Matrix (Fin (data.d₀ + data.dS)) (Fin (data.d₀ + data.dS)) ℂ)
+    (Q : Matrix (Fin data.d₀) (Fin data.d₀) ℂ) (R : Matrix (Fin data.dS) (Fin data.dS) ℂ)
+    (hB₁_ev : ∀ r t, mProjB1Mat (K := ℂ) (data.d₀ + data.dS) data.S data.B₁ r (π_S⁻¹ t) =
+      (L * mProjB1Mat (K := ℂ) (data.d₀ + data.dS) data.S data.B₁) r t)
+    (hWθ_ev : ∀ a u, mProjKSNWθMat (K := ℂ) data.ψ.length data.d₀ data.N₁ data.Wθ α a
+        (π_N⁻¹ u) =
+      (Q * mProjKSNWθMat (K := ℂ) data.ψ.length data.d₀ data.N₁ data.Wθ α) a u)
+    (hVS_ev : ∀ b t, mProjVSMat (K := ℂ) data.dS data.S data.VS b (π_S⁻¹ t) =
+      (R * mProjVSMat (K := ℂ) data.dS data.S data.VS) b t)
+    (hS_even : L.det * R.det = 1) (hQ_neg : Q.det = -1) :
+    ∀ F ∈ res.2, ∀ (K : Type*) [CommRing K] (x : Fin n → K), F.eval (fun i => x (π_n i)) = -F.eval x := by
+  obtain ⟨data', hbuild', _, hdick⟩ := orth2fKSNDicksonFromGeomP_unpack hrun
+  have hdeq : data' = data := by
+    rw [hbuild] at hbuild'
+    exact Option.some.inj hbuild'.symm
+  subst hdeq
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, hψ, _, hB₁, hWθ, hVS, hinv, _⟩ :=
+    orth2fKSNGeomBuildP_sound hbuild
+  have hlin := linearIndependent_of_geomBuild hbuild hα
+  have hres := orth2fKSNDicksonSLPP_antiinvariant O data' hinv hψ hB₁ hWθ hVS pts yApprox M_bits
+    α hα hlin π_n π_S π_N hact hpts_eqv L Q R hB₁_ev hWθ_ev hVS_ev hS_even hQ_neg
+  rw [hdick] at hres
+  exact hres
+
+/-- **Non-Vanishing on Complex Labels of `orth2fKSNDicksonFromGeomP`**:
+discharges `(α, Φ_{p₀} irreducibility, det M_proj(z₀) ≠ 0)` automatically from `orth2fKSNGeomBuildP_sound`. -/
+theorem orth2fKSNDicksonFromGeomP_nonvanishing_dyadic {O : GOracle} (hO : Level0Spec O)
+    {n : ℕ} (inp : Orth2fGeomInput) (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ)
+    (res : List ℤ × List (SLP n))
+    (hrun : (orth2fKSNDicksonFromGeomP inp pts yApprox M_bits).run O = some res)
+    (data : Orth2fKSNData) (hbuild : (orth2fKSNGeomBuildP inp).run O = some data)
+    (ℓ : Fin n → ℂ)
+    (hdist : ∀ u v : Fin data.S, u ≠ v →
+      toC (yApprox.getD u.1 (0, 0)) ≠ toC (yApprox.getD v.1 (0, 0)))
+    (hc_norm : ∀ k : Fin data.S, ‖toC ((lagrangeCoeffsQ
+      ((List.range data.S).map fun s => yApprox.getD s (0, 0))
+      ((List.range data.S).map fun s => data.z₀.getD s 0)).getD k.1 (0, 0))‖ ≤
+        (2 : ℝ) ^ M_bits)
+    (hy_norm : ∀ s : Fin data.S, ‖toC (yApprox.getD s.1 (0, 0))‖ ≤ (2 : ℝ) ^ M_bits)
+    (hy_ex_norm : ∀ s : Fin data.S, ‖(pts.getD s.1 ⟨[]⟩).eval ℓ‖ ≤
+      (2 : ℝ) ^ M_bits)
+    (hy_approx : ∀ s : Fin data.S,
+      ‖toC (yApprox.getD s.1 (0, 0)) - (pts.getD s.1 ⟨[]⟩).eval ℓ‖ ≤
+        (2 : ℝ) ^ (-(orth2fKSNPrecBound data M_bits : ℤ))) :
+    res.1.length = data.S ∧ (∀ c ∈ res.1, 0 ≤ c ∧ c ≤ (data.d₀ + data.dS : ℤ)) ∧
+      ∃ j < data.ψ.length, ((res.2.getD j ⟨[]⟩).eval ℓ : ℂ) ≠ 0 := by
+  obtain ⟨data', hbuild', _, hdick⟩ := orth2fKSNDicksonFromGeomP_unpack hrun
+  have hdeq : data' = data := by
+    rw [hbuild] at hbuild'
+    exact Option.some.inj hbuild'.symm
+  subst hdeq
+  obtain ⟨_, hq_eq, _, _, _, _, hq2, hqeven, _, _, hψ, hψ_eq, hB₁, hWθ, hVS, hinv, hdet⟩ :=
+    orth2fKSNGeomBuildP_sound hbuild
+  rw [hq_eq] at hq2 hqeven
+  have hp0_ge3 := three_le_smallestOddPrimeDiv_add_one hq2 hqeven
+  have hp0_prime := smallestOddPrimeDiv_prime (by omega : 2 < smallestOddPrimeDiv (inp.q + 1))
+  have hirr : Irreducible ((monicPolyOfList data'.ψ).map (Int.castRingHom ℚ)) := by
+    rw [hψ_eq, buildPsi]
+    exact irreducible_cycPsi hp0_prime
+  have hnat_pos : 0 < ((monicPolyOfList data'.ψ).map (Int.castRingHom ℂ)).natDegree := by
+    rw [Polynomial.natDegree_map_eq_of_injective (f := Int.castRingHom ℂ) Int.cast_injective,
+      ← Polynomial.natDegree_map_eq_of_injective (f := Int.castRingHom ℚ) Int.cast_injective]
+    exact hirr.natDegree_pos
+  have hp_ne : (monicPolyOfList data'.ψ).map (Int.castRingHom ℂ) ≠ 0 := fun h => by
+    simp [h] at hnat_pos
+  have hdeg_ne : ((monicPolyOfList data'.ψ).map (Int.castRingHom ℂ)).degree ≠ 0 := by
+    rw [Polynomial.degree_eq_natDegree hp_ne]
+    exact Nat.cast_ne_zero.2 hnat_pos.ne'
+  obtain ⟨α, hα_root⟩ := IsAlgClosed.exists_root
+    ((monicPolyOfList data'.ψ).map (Int.castRingHom ℂ)) hdeg_ne
+  have hα : Polynomial.aeval α (monicPolyOfList data'.ψ) = 0 := by
+    simpa [Polynomial.IsRoot.def, Polynomial.eval_map, Polynomial.aeval_def] using hα_root
+  have hz₀ := hdet α hα
+  have hnv := orth2fKSNDicksonSLPP_nonvanishing_dyadic hO data' hinv hψ hB₁ hWθ hVS pts yApprox M_bits
+    α hα hirr ℓ hz₀ hdist hc_norm hy_norm hy_ex_norm hy_approx
+  simpa [hdick] using hnv
+
+/-- **Coset-separation corollary**: if `Q ∈ F_list` is non-zero at `x ∘ g₀` and negated by `tw₀`
+at `x ∘ g₀`, then `Q.eval (x ∘ (g₀ * tw₀)) ≠ Q.eval (x ∘ g₀)`. -/
+theorem exists_dickson_ne_of_antiinvariant_nonvanishing {n : ℕ}
+    {F_list : List (SLP n)} {x : Fin n → ℂ} {g₀ tw₀ : Equiv.Perm (Fin n)}
+    (hne : ∃ Q ∈ F_list, Q.eval (x ∘ ⇑g₀) ≠ 0)
+    (hanti : ∀ Q ∈ F_list, Q.eval (x ∘ ⇑(g₀ * tw₀)) = -Q.eval (x ∘ ⇑g₀)) :
+    ∃ Q ∈ F_list, Q.eval (x ∘ ⇑(g₀ * tw₀)) ≠ Q.eval (x ∘ ⇑g₀) := by
+  obtain ⟨Q, hQ, hQne⟩ := hne
+  refine ⟨Q, hQ, ?_⟩
+  rw [hanti Q hQ]
+  intro heq
+  apply hQne
+  have h2 : (2 : ℂ) * Q.eval (x ∘ ⇑g₀) = 0 := by linear_combination -heq
+  exact (mul_eq_zero.1 h2).resolve_left (by norm_num)
+
+private theorem slp_eval_empty_zero {n : ℕ} (x : Fin n → ℂ) : (⟨[]⟩ : SLP n).eval x = 0 := by
+  simp [SLP.eval, SLP.values]
+
+theorem exists_mem_ne_of_getD_ne {n : ℕ} {F_list : List (SLP n)} {j : ℕ} {ℓ : Fin n → ℂ}
+    (hne : (F_list.getD j ⟨[]⟩).eval ℓ ≠ 0) :
+    ∃ F ∈ F_list, F.eval ℓ ≠ 0 := by
+  by_cases hj : j < F_list.length
+  · rw [List.getD_eq_getElem _ _ hj] at hne
+    exact ⟨F_list[j], List.getElem_mem hj, hne⟩
+  · exfalso
+    rw [List.getD, List.getElem?_eq_none (not_lt.1 hj)] at hne
+    exact hne (slp_eval_empty_zero ℓ)
+
+/-- **Uniform `PolyB` measure bound for `orth2fKSNDicksonFromGeomP`**. -/
+theorem orth2fKSNDicksonFromGeomP_measure_le {n : ℕ} (O : GOracle)
+    (inp : Orth2fGeomInput) (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ)
+    (res : List ℤ × List (SLP n))
+    (hrun : (orth2fKSNDicksonFromGeomP inp pts yApprox M_bits).run O = some res)
+    {data : Orth2fKSNData} (hbuild : (orth2fKSNGeomBuildP inp).run O = some data) :
+    let D := data.d₀ + data.dS; let rr := data.ψ.length
+    let Bψ := (data.ψ.map bitLen).foldr max 2
+    let Gbase := D ^ 2 * rr + 4 * D ^ 2 * rr * data.S + (D + 1) ^ 4 * (22 * rr ^ 2 + 12) + rr + 4
+    let ptsG := ((List.range data.S).map fun s => (pts.getD s ⟨[]⟩).gates.length).sum
+    let ptsCB := ((List.range data.S).map fun s =>
+      ((pts.getD s ⟨[]⟩).gates.map SLPGate.constBits).sum).sum
+    let ptsD := ((List.range data.S).map fun s => (pts.getD s ⟨[]⟩).deg).foldr max 1
+    let hG := data.S * (2 * data.S + 3) + 1; let Dz := (2 * data.S + 3) * (ptsD + 1)
+    let Gtot := 1 + (ptsG + data.S * (hG + 2)) + Gbase + 1
+    ∀ F ∈ res.2,
+      F.gates.length ≤ Gtot ∧ F.depth ≤ Gtot ∧
+      F.deg ≤ max Dz (((D + 1) ^ 2 * (2 + data.S + 3 * rr + D + 6) + 2) * (Dz + 1)) ∧
+      F.size ≤ 3 + (ptsG + data.S * (hG + 2)) +
+        (ptsCB + data.S * (data.S * bitLen (D : ℤ) + 2 * data.S + 6)) +
+        (Gbase + ringEntryConstBits (mProjKSNRingEntries rr data.S data.N₁ data.transvAct
+          data.B₁ data.Wθ data.VS) + Bψ * Gbase) + 2 := by
+  obtain ⟨data', hbuild', _, hdick⟩ := orth2fKSNDicksonFromGeomP_unpack hrun
+  have hdeq : data' = data := by
+    rw [hbuild] at hbuild'
+    exact Option.some.inj hbuild'.symm
+  subst hdeq
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, hψ, _, hB₁, hWθ, hVS, _, _⟩ :=
+    orth2fKSNGeomBuildP_sound hbuild
+  have hm := orth2fKSNDicksonSLPP_measure_le O data' pts yApprox M_bits hψ hB₁ hWθ hVS
+  rw [hdick] at hm
+  exact hm
+
+/-- **Uniform `PolyB` cost of `orth2fKSNDicksonFromGeomP`**: polynomial in `(X, S, N₁, M_bits, pts, yApprox)`,
+with ZERO external bounds on `(ψ, B₁, W_θ, V_S, z₀)`. -/
+theorem orth2fKSNDicksonFromGeomP_cost {O : GOracle} (hO : Level0Spec O)
+    {B_S B_N1 B_M B_pts B_y : ℕ → ℕ}
+    (hS : PolyB B_S) (hN1 : PolyB B_N1) (hM : PolyB B_M) (hPts : PolyB B_pts) (hY : PolyB B_y) :
+    ∃ K : ℕ, ∀ (X n : ℕ) (inp : Orth2fGeomInput) (pts : List (SLP n))
+      (yApprox : List (ℚ × ℚ)) (M_bits : ℕ),
+      inp.sReps.length ≤ B_S X →
+      (enumN1Vecs inp.ops inp.qMat).length ≤ B_N1 X →
+      M_bits ≤ B_M X →
+      (pts.map SLP.size).sum ≤ B_pts X →
+      (yApprox.map approxSize).foldr max 1 ≤ B_y X →
+      (orth2fKSNDicksonFromGeomP inp pts yApprox M_bits).cost O ≤ K * (X + 2) ^ K := by
+  obtain ⟨K₁, hK₁⟩ := orth2fKSNGeomBuildP_cost hO hS hN1
+  let B_mat : ℕ → ℕ := fun X =>
+    B_S X * ((B_S X + B_S X) * (B_S X * ((B_S X + 1) *
+      (1 + B_N1 X * (B_S X + 2) * (B_S X + 2) ^ 2 + (B_S X + 2) * (B_S X + 2) ^ 2 + 1)))) + 2
+  have hmat : PolyB B_mat := by
+    dsimp only [B_mat]
+    have hS2 := polyB_add hS (polyB_const 2)
+    have hS2sq := polyB_pow hS2 2
+    exact polyB_add
+      (polyB_mul hS (polyB_mul (polyB_add hS hS) (polyB_mul hS (polyB_mul (polyB_add hS (polyB_const 1))
+        (polyB_add (polyB_add (polyB_add (polyB_const 1)
+          (polyB_mul (polyB_mul hN1 hS2) hS2sq)) (polyB_mul hS2 hS2sq)) (polyB_const 1))))))
+      (polyB_const 2)
+  let B_z : ℕ → ℕ := fun X => 8 * B_S X + 8
+  have hz : PolyB B_z := by
+    dsimp only [B_z]
+    exact polyB_add (polyB_mul (polyB_const 8) hS) (polyB_const 8)
+  obtain ⟨K₂, hK₂⟩ := orth2fKSNDicksonSLPP_cost hO hS hS hS hN1 hM hS hmat hPts hz hY
+  let G : ℕ → ℕ := fun X => K₁ * (X + 2) ^ K₁ + K₂ * (X + 2) ^ K₂
+  have hG : PolyB G := by
+    dsimp only [G]
+    exact polyB_add (polyB_mul (polyB_const K₁) (polyB_pow (polyB_add polyB_id (polyB_const 2)) K₁))
+      (polyB_mul (polyB_const K₂) (polyB_pow (polyB_add polyB_id (polyB_const 2)) K₂))
+  obtain ⟨K, hK⟩ := hG
+  refine ⟨K, fun X n inp pts yApprox M_bits hSX hN1X hMX hPtsX hYX => ?_⟩
+  unfold orth2fKSNDicksonFromGeomP
+  rw [Prog.cost_bind]
+  have hbuildCost : (orth2fKSNGeomBuildP inp).cost O ≤ K₁ * (X + 2) ^ K₁ := hK₁ X inp hSX hN1X
+  cases hbuild : (orth2fKSNGeomBuildP inp).run O with
+  | none =>
+    simp only [Prog.cost_pure', add_zero]
+    exact hbuildCost.trans ((Nat.le_add_right _ _).trans (hK X))
+  | some data =>
+    dsimp only
+    by_cases hlen : (pts.length == data.S) = true
+    · simp only [hlen, ↓reduceIte, Prog.cost_bind, Prog.cost_pure', add_zero]
+      obtain ⟨hm₀_eq, hq_eq, hε_eq, hd₀, hdS, hS_eq, hq2, hqeven, hε_pm, hm_cases, hψ_pos, hψ_eq,
+        hB₁_len, hWθ_len, hVS_len, _, _⟩ := orth2fKSNGeomBuildP_sound hbuild
+      rw [hq_eq] at hq2 hqeven
+      rw [hε_eq] at hε_pm
+      rw [hm₀_eq, hε_eq] at hm_cases
+      have hpure : orth2fKSNGeomBuildPure inp = some data := by
+        unfold orth2fKSNGeomBuildP at hbuild
+        rw [Prog.run_bind, Prog.run_pure'] at hbuild
+        exact hbuild
+      have hm2 : 2 ≤ inp.m₀ := by rcases hm_cases with h3 | ⟨h2, _⟩ <;> omega
+      have hS_card : (inp.sReps.length : ℤ) = orthSCard inp.m₀ inp.q inp.ε := by
+        unfold orth2fKSNGeomBuildPure at hpure
+        dsimp only at hpure
+        by_contra hne
+        have hfl : (decide (2 ≤ inp.q) && (inp.q % 2 == 0) && (inp.ε == 1 || inp.ε == -1) &&
+            (decide (3 ≤ inp.m₀) || (decide (inp.m₀ = 2) && (inp.ε == 1))) &&
+            checkF2qOps inp.ops && ((inp.sReps.length : ℤ) == orthSCard inp.m₀ inp.q inp.ε) &&
+            decide (1 ≤ (buildPsi inp.q).length)) = false := by
+          simp [hne]
+        rw [hfl] at hpure
+        simp at hpure
+      have hqpow : inp.q ^ (inp.m₀ - 1) ≤ inp.sReps.length := by
+        have h1 := orth_q_pow_le_SCard hm2 hq2 hε_pm
+        rw [← hS_card] at h1
+        exact_mod_cast h1
+      have hm_le_S : inp.m₀ ≤ inp.sReps.length := by
+        have h_two_pow : ∀ m : ℕ, 2 ≤ m → m ≤ 2 ^ (m - 1) := by
+          intro m hm
+          induction m with
+          | zero => omega
+          | succ m ih =>
+            by_cases hm2' : 2 ≤ m
+            · have ih' := ih hm2'
+              simp only [Nat.add_sub_cancel] at ih' ⊢
+              have : 2 ^ m = 2 * 2 ^ (m - 1) := by
+                rw [← pow_succ', show m - 1 + 1 = m by omega]
+              have hp : 1 ≤ 2 ^ (m - 1) := Nat.one_le_two_pow
+              omega
+            · have : m = 1 := by omega
+              subst this; norm_num
+        have h1 := h_two_pow inp.m₀ hm2
+        have h2 : 2 ^ (inp.m₀ - 1) ≤ inp.q ^ (inp.m₀ - 1) := Nat.pow_le_pow_left hq2 _
+        exact h1.trans (h2.trans hqpow)
+      have hdims := orth_dims_le_S hm_cases hq2 hε_pm
+      have hS_nat : data.S = (orthSCard inp.m₀ inp.q inp.ε).toNat := by omega
+      have hd₀_le : data.d₀ ≤ data.S := by
+        rw [hd₀, hS_nat]; exact hdims.2.2.1
+      have hdS_le : data.dS ≤ data.S := by
+        rw [hdS, hS_nat]; exact hdims.2.2.2
+      have hψ_le_S : data.ψ.length ≤ data.S := by
+        rw [hψ_eq, buildPsi_length, hS_eq]
+        have hp_ge3 := three_le_smallestOddPrimeDiv_add_one hq2 hqeven
+        have hp_dvd := smallestOddPrimeDiv_dvd (by omega : 2 < smallestOddPrimeDiv (inp.q + 1))
+        have hp_le : smallestOddPrimeDiv (inp.q + 1) ≤ inp.q + 1 :=
+          Nat.le_of_dvd (by omega) hp_dvd
+        have hq_S : (inp.q : ℤ) + 1 ≤ (inp.sReps.length : ℤ) := by
+          rw [hS_card]; exact orthSCard_ge_q_add_one hm_cases hq2 hε_pm
+        have : inp.q + 1 ≤ inp.sReps.length := by exact_mod_cast hq_S
+        omega
+      have hfields : data.B₁ = buildB1Block inp ∧ data.VS = buildVSBlock inp ∧
+          buildWThetaBlock inp = some data.Wθ ∧
+          buildZ0Witness inp data.ψ (mProjKSNRingEntries data.ψ.length data.S data.N₁
+            data.transvAct data.B₁ data.Wθ data.VS) (data.d₀ + data.dS) = some data.z₀ ∧
+          data.N₁ = (enumN1Vecs inp.ops inp.qMat).length := by
+        unfold orth2fKSNGeomBuildPure at hpure
+        dsimp only at hpure
+        have hc1 : (decide (2 ≤ inp.q) && (inp.q % 2 == 0) && (inp.ε == 1 || inp.ε == -1) &&
+            (decide (3 ≤ inp.m₀) || (decide (inp.m₀ = 2) && (inp.ε == 1))) &&
+            checkF2qOps inp.ops && ((inp.sReps.length : ℤ) == orthSCard inp.m₀ inp.q inp.ε) &&
+            decide (1 ≤ (buildPsi inp.q).length)) = true := by
+          by_contra hf
+          rw [Bool.eq_false_iff.2 hf] at hpure
+          simp at hpure
+        rw [hc1] at hpure
+        simp only [Bool.not_true, Bool.false_eq_true, ite_false] at hpure
+        cases hW : buildWThetaBlock inp with
+        | none => rw [hW] at hpure; simp at hpure
+        | some Wθ =>
+          rw [hW] at hpure; dsimp only at hpure
+          have hact_eq : buildTransvActFromTable inp.sReps.length
+                (buildTransvTable (N₁ := (enumN1Vecs inp.ops inp.qMat).length) inp.ops inp.qMat
+                  (enumN1Vecs inp.ops inp.qMat)
+                  (fun s : Fin inp.sReps.length => inp.sReps.getD s.1 (fun _ => inp.ops.zero))) =
+              buildTransvAct inp.ops inp.qMat (enumN1Vecs inp.ops inp.qMat)
+                (fun s : Fin inp.sReps.length => inp.sReps.getD s.1 (fun _ => inp.ops.zero)) :=
+            funext fun w => funext fun s => buildTransvActFromTable_eq inp.ops inp.qMat
+              (enumN1Vecs inp.ops inp.qMat)
+              (fun u : Fin inp.sReps.length => inp.sReps.getD u.1 (fun _ => inp.ops.zero)) w s
+          rw [hact_eq] at hpure
+          have hc2 : ((buildB1Block inp).length == (orthD0 inp.m₀ inp.q inp.ε).toNat + (orthDS inp.m₀ inp.q inp.ε).toNat &&
+              Wθ.length == (orthD0 inp.m₀ inp.q inp.ε).toNat &&
+              (buildVSBlock inp).length == (orthDS inp.m₀ inp.q inp.ε).toNat &&
+              checkTransvInv (N₁ := (enumN1Vecs inp.ops inp.qMat).length)
+                (buildTransvAct inp.ops inp.qMat (enumN1Vecs inp.ops inp.qMat)
+                (fun s : Fin inp.sReps.length => inp.sReps.getD s.1 (fun _ => inp.ops.zero)))) = true := by
+            by_contra hf
+            rw [Bool.eq_false_iff.2 hf] at hpure
+            simp at hpure
+          rw [hc2] at hpure
+          simp only [Bool.not_true, Bool.false_eq_true, ite_false] at hpure
+          cases hZ : buildZ0Witness inp (buildPsi inp.q) _ _ with
+          | none => rw [hZ] at hpure; simp at hpure
+          | some z₀ =>
+            rw [hZ] at hpure; dsimp only at hpure
+            rw [buildKSNRingEntriesFast_eq] at hpure hZ
+            have hc3 : (matRankCyc (buildPsi inp.q ++ [1])
+                ((orthD0 inp.m₀ inp.q inp.ε).toNat + (orthDS inp.m₀ inp.q inp.ε).toNat)
+                (evalRingEntriesAtZ (mProjKSNRingEntries (buildPsi inp.q).length inp.sReps.length
+                  (enumN1Vecs inp.ops inp.qMat).length
+                  (buildTransvAct inp.ops inp.qMat (enumN1Vecs inp.ops inp.qMat)
+                    (fun s : Fin inp.sReps.length => inp.sReps.getD s.1 (fun _ => inp.ops.zero)))
+                  (buildB1Block inp) Wθ (buildVSBlock inp)) z₀) ==
+                (orthD0 inp.m₀ inp.q inp.ε).toNat + (orthDS inp.m₀ inp.q inp.ε).toNat) = true := by
+              by_contra hf
+              rw [Bool.eq_false_iff.2 hf] at hpure
+              simp at hpure
+            rw [hc3] at hpure
+            simp only [ite_true, Option.some.injEq] at hpure
+            subst hpure
+            exact ⟨rfl, rfl, rfl, by simpa [hψ_eq, hd₀, hdS] using hZ, rfl⟩
+      rcases hfields with ⟨hB1_eq, hVS_eq, hWθ_eq, hz0_eq, hN1_eq⟩
+      have hB_mem : ∀ row ∈ data.B₁, ∀ z ∈ row, z.natAbs ≤ data.S + 2 := by
+        rw [hB1_eq, hS_eq]; exact buildB1Block_mem_le inp hm2 hε_pm hqpow
+      have hV_mem : ∀ row ∈ data.VS, ∀ z ∈ row, z.natAbs ≤ (data.S + 2) ^ 2 := by
+        rw [hVS_eq, hS_eq]; exact buildVSBlock_mem_le inp hm2 hq2 hε_pm hqpow
+      have hW_mem : ∀ row ∈ data.Wθ, ∀ e ∈ row, ∀ z ∈ e, z.natAbs ≤ data.S + 2 := by
+        rw [hS_eq]; exact buildWThetaBlock_mem_le hWθ_eq hε_pm hqpow
+      have hW_mem' : ∀ row ∈ data.Wθ, ∀ e ∈ row, ∀ z ∈ e, z.natAbs ≤ (data.S + 2) ^ 2 := by
+        intro row hr e he z hz
+        exact (hW_mem row hr e he z hz).trans (by nlinarith)
+      have hring_le : ringEntryConstBits (mProjKSNRingEntries data.ψ.length data.S data.N₁
+          data.transvAct data.B₁ data.Wθ data.VS) ≤ B_mat X := by
+        refine (ringEntryConstBits_mProjKSNRingEntries_le data.transvAct data.B₁ data.Wθ data.VS
+          hB_mem hW_mem' hV_mem).trans ?_
+        rw [hB₁_len, hWθ_len, hVS_len]
+        have hS' : data.S ≤ B_S X := by rw [hS_eq]; exact hSX
+        have hN1' : data.N₁ ≤ B_N1 X := by rw [hN1_eq]; exact hN1X
+        have hd0' : data.d₀ ≤ B_S X := hd₀_le.trans hS'
+        have hdS' : data.dS ≤ B_S X := hdS_le.trans hS'
+        have hψ' : data.ψ.length ≤ B_S X := hψ_le_S.trans hS'
+        have hd0dS_S : data.d₀ + data.dS ≤ data.S := by
+          have : (data.d₀ + data.dS : ℤ) ≤ data.S := by
+            rw [hd₀, hdS, hS_eq, hS_card]
+            obtain ⟨_, hsum⟩ := orth_dim_identities inp.m₀ inp.q inp.ε hε_pm hm2 hq2
+            have h0 : 0 ≤ orthD0 inp.m₀ inp.q inp.ε := hdims.1
+            have h1 : 0 ≤ orthDS inp.m₀ inp.q inp.ε := hdims.2.1
+            omega
+          exact_mod_cast this
+        have hd0dS : data.d₀ + data.dS ≤ B_S X := hd0dS_S.trans hS'
+        have h1 : data.S + 2 ≤ B_S X + 2 := by omega
+        have h2 : (data.S + 2) ^ 2 ≤ (B_S X + 2) ^ 2 := Nat.pow_le_pow_left h1 2
+        have h3 : data.S + 1 ≤ B_S X + 1 := by omega
+        have h4 : data.N₁ * (data.S + 2) * (data.S + 2) ^ 2 ≤ B_N1 X * (B_S X + 2) * (B_S X + 2) ^ 2 :=
+          Nat.mul_le_mul (Nat.mul_le_mul hN1' h1) h2
+        have h5 : (data.S + 2) * (data.S + 2) ^ 2 ≤ (B_S X + 2) * (B_S X + 2) ^ 2 :=
+          Nat.mul_le_mul h1 h2
+        have h6 : 1 + data.N₁ * (data.S + 2) * (data.S + 2) ^ 2 + (data.S + 2) * (data.S + 2) ^ 2 + 1 ≤
+            1 + B_N1 X * (B_S X + 2) * (B_S X + 2) ^ 2 + (B_S X + 2) * (B_S X + 2) ^ 2 + 1 := by omega
+        have h7 := Nat.mul_le_mul h3 h6
+        have h8 := Nat.mul_le_mul hψ' h7
+        have h9 := Nat.mul_le_mul (Nat.add_le_add hd0' hdS') h8
+        have h10 := Nat.mul_le_mul hd0dS h9
+        dsimp only [B_mat]
+        omega
+      have hψ_bits : (data.ψ.map bitLen).foldr max 2 ≤ B_mat X := by
+        rw [hψ_eq, buildPsi]
+        exact (cycPsi_bitLen_le _).trans (by dsimp only [B_mat]; omega)
+      have hz_bits : (data.z₀.map bitLen).foldr max 1 ≤ B_z X := by
+        refine foldr_max_le_of_forall bitLen 1 (B_z X) data.z₀ (by dsimp [B_z]; omega) fun z hzmem => ?_
+        have hD_le : data.d₀ + data.dS ≤ 2 * inp.sReps.length := by
+          rw [← hS_eq]; omega
+        have hzabs := buildZ0Witness_mem_le hz0_eq hm_le_S hD_le z hzmem
+        refine (bitLen_le_natAbs_add_one z).trans ?_
+        dsimp only [B_z]
+        omega
+      have hslpp := hK₂ X n data pts yApprox M_bits hψ_pos hB₁_len hWθ_len hVS_len
+        (hd₀_le.trans (hS_eq ▸ hSX)) (hdS_le.trans (hS_eq ▸ hSX))
+        (hS_eq ▸ hSX) (hN1_eq ▸ hN1X) hMX (hψ_le_S.trans (hS_eq ▸ hSX))
+        hψ_bits hring_le hPtsX hz_bits hYX
+      exact (Nat.add_le_add hbuildCost hslpp).trans (hK X)
+    · have hfl : (pts.length == data.S) = false := Bool.eq_false_iff.2 hlen
+      rw [hfl]
+      simp only [Bool.false_eq_true, ite_false, Prog.cost_pure', add_zero]
+      exact hbuildCost.trans ((Nat.le_add_right _ _).trans (hK X))
+
+private theorem orth2fKSNGeomCosetSepP_unpack {n : ℕ} {O : GOracle} {inp : Orth2fGeomInput}
+    {pts : List (SLP n)} {yApprox : List (ℚ × ℚ)} {M_bits : ℕ} {F_list : List (SLP n)}
+    (hrun : (orth2fKSNGeomCosetSepP inp pts yApprox M_bits).run O = some F_list) :
+    ∃ shifts : List ℤ, (orth2fKSNDicksonFromGeomP inp pts yApprox M_bits).run O = some (shifts, F_list) := by
+  unfold orth2fKSNGeomCosetSepP at hrun
+  rw [Prog.run_bind] at hrun
+  cases h : (orth2fKSNDicksonFromGeomP inp pts yApprox M_bits).run O with
+  | none => rw [h] at hrun; simp at hrun
+  | some p =>
+    rw [h] at hrun
+    rcases p with ⟨shifts, F_list'⟩
+    simp only [Prog.run_pure', Option.some.injEq] at hrun
+    subst hrun
+    exact ⟨shifts, rfl⟩
+
+/-- **`Ω`-invariance of `orth2fKSNGeomCosetSepP`**: every `g ∈ Ω^ε_{2m₀}(q)` fixes `F_0, ..., F_{r-1}`. -/
+theorem orth2fKSNGeomCosetSepP_invariant {n : ℕ} (O : GOracle) (inp : Orth2fGeomInput)
+    (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ)
+    (F_list : List (SLP n))
+    (hrun : (orth2fKSNGeomCosetSepP inp pts yApprox M_bits).run O = some F_list)
+    (data : Orth2fKSNData) (hbuild : (orth2fKSNGeomBuildP inp).run O = some data)
+    (α : ℂ) (hα : Polynomial.aeval α (monicPolyOfList data.ψ) = 0)
+    (π_n : Perm (Fin n)) (π_S : Perm (Fin data.S)) (π_N : Perm (Fin data.N₁))
+    (hact : ∀ w s, π_S (data.transvAct w s) = data.transvAct (π_N w) (π_S s))
+    (hpts_eqv : ∀ (s : Fin data.S) (x : Fin n → ℤ),
+      (pts.getD s.1 ⟨[]⟩).eval (fun i => x (π_n i)) =
+        (pts.getD (π_S s).1 ⟨[]⟩).eval x)
+    (L : Matrix (Fin (data.d₀ + data.dS)) (Fin (data.d₀ + data.dS)) ℂ)
+    (Q : Matrix (Fin data.d₀) (Fin data.d₀) ℂ) (R : Matrix (Fin data.dS) (Fin data.dS) ℂ)
+    (hB₁_ev : ∀ r t, mProjB1Mat (K := ℂ) (data.d₀ + data.dS) data.S data.B₁ r (π_S⁻¹ t) =
+      (L * mProjB1Mat (K := ℂ) (data.d₀ + data.dS) data.S data.B₁) r t)
+    (hWθ_ev : ∀ a u, mProjKSNWθMat (K := ℂ) data.ψ.length data.d₀ data.N₁ data.Wθ α a
+        (π_N⁻¹ u) =
+      (Q * mProjKSNWθMat (K := ℂ) data.ψ.length data.d₀ data.N₁ data.Wθ α) a u)
+    (hVS_ev : ∀ b t, mProjVSMat (K := ℂ) data.dS data.S data.VS b (π_S⁻¹ t) =
+      (R * mProjVSMat (K := ℂ) data.dS data.S data.VS) b t)
+    (hS_even : L.det * R.det = 1) (hQ_one : Q.det = 1) :
+    ∀ F ∈ F_list, ∀ (K : Type*) [CommRing K] (x : Fin n → K), F.eval (fun i => x (π_n i)) = F.eval x := by
+  obtain ⟨shifts, hfrom⟩ := orth2fKSNGeomCosetSepP_unpack hrun
+  exact orth2fKSNDicksonFromGeomP_invariant O inp pts yApprox M_bits (shifts, F_list) hfrom
+    data hbuild α hα π_n π_S π_N hact hpts_eqv L Q R hB₁_ev hWθ_ev hVS_ev hS_even hQ_one
+
+/-- **Anti-invariance of `orth2fKSNGeomCosetSepP`**: every outer orthogonal transvection negates
+`F_0, ..., F_{r-1}`. -/
+theorem orth2fKSNGeomCosetSepP_antiinvariant {n : ℕ} (O : GOracle) (inp : Orth2fGeomInput)
+    (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ)
+    (F_list : List (SLP n))
+    (hrun : (orth2fKSNGeomCosetSepP inp pts yApprox M_bits).run O = some F_list)
+    (data : Orth2fKSNData) (hbuild : (orth2fKSNGeomBuildP inp).run O = some data)
+    (α : ℂ) (hα : Polynomial.aeval α (monicPolyOfList data.ψ) = 0)
+    (π_n : Perm (Fin n)) (π_S : Perm (Fin data.S)) (π_N : Perm (Fin data.N₁))
+    (hact : ∀ w s, π_S (data.transvAct w s) = data.transvAct (π_N w) (π_S s))
+    (hpts_eqv : ∀ (s : Fin data.S) (x : Fin n → ℤ),
+      (pts.getD s.1 ⟨[]⟩).eval (fun i => x (π_n i)) =
+        (pts.getD (π_S s).1 ⟨[]⟩).eval x)
+    (L : Matrix (Fin (data.d₀ + data.dS)) (Fin (data.d₀ + data.dS)) ℂ)
+    (Q : Matrix (Fin data.d₀) (Fin data.d₀) ℂ) (R : Matrix (Fin data.dS) (Fin data.dS) ℂ)
+    (hB₁_ev : ∀ r t, mProjB1Mat (K := ℂ) (data.d₀ + data.dS) data.S data.B₁ r (π_S⁻¹ t) =
+      (L * mProjB1Mat (K := ℂ) (data.d₀ + data.dS) data.S data.B₁) r t)
+    (hWθ_ev : ∀ a u, mProjKSNWθMat (K := ℂ) data.ψ.length data.d₀ data.N₁ data.Wθ α a
+        (π_N⁻¹ u) =
+      (Q * mProjKSNWθMat (K := ℂ) data.ψ.length data.d₀ data.N₁ data.Wθ α) a u)
+    (hVS_ev : ∀ b t, mProjVSMat (K := ℂ) data.dS data.S data.VS b (π_S⁻¹ t) =
+      (R * mProjVSMat (K := ℂ) data.dS data.S data.VS) b t)
+    (hS_even : L.det * R.det = 1) (hQ_neg : Q.det = -1) :
+    ∀ F ∈ F_list, ∀ (K : Type*) [CommRing K] (x : Fin n → K), F.eval (fun i => x (π_n i)) = -F.eval x := by
+  obtain ⟨shifts, hfrom⟩ := orth2fKSNGeomCosetSepP_unpack hrun
+  exact orth2fKSNDicksonFromGeomP_antiinvariant O inp pts yApprox M_bits (shifts, F_list) hfrom
+    data hbuild α hα π_n π_S π_N hact hpts_eqv L Q R hB₁_ev hWθ_ev hVS_ev hS_even hQ_neg
+
+/-- **Non-vanishing of `orth2fKSNGeomCosetSepP`** at dyadic approximations `yApprox`. -/
+theorem orth2fKSNGeomCosetSepP_nonvanishing_dyadic {O : GOracle} (hO : Level0Spec O)
+    {n : ℕ} (inp : Orth2fGeomInput) (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ)
+    (F_list : List (SLP n))
+    (hrun : (orth2fKSNGeomCosetSepP inp pts yApprox M_bits).run O = some F_list)
+    (data : Orth2fKSNData) (hbuild : (orth2fKSNGeomBuildP inp).run O = some data)
+    (ℓ : Fin n → ℂ)
+    (hdist : ∀ u v : Fin data.S, u ≠ v →
+      toC (yApprox.getD u.1 (0, 0)) ≠ toC (yApprox.getD v.1 (0, 0)))
+    (hc_norm : ∀ k : Fin data.S, ‖toC ((lagrangeCoeffsQ
+      ((List.range data.S).map fun s => yApprox.getD s (0, 0))
+      ((List.range data.S).map fun s => data.z₀.getD s 0)).getD k.1 (0, 0))‖ ≤
+        (2 : ℝ) ^ M_bits)
+    (hy_norm : ∀ s : Fin data.S, ‖toC (yApprox.getD s.1 (0, 0))‖ ≤ (2 : ℝ) ^ M_bits)
+    (hy_ex_norm : ∀ s : Fin data.S, ‖(pts.getD s.1 ⟨[]⟩).eval ℓ‖ ≤
+      (2 : ℝ) ^ M_bits)
+    (hy_approx : ∀ s : Fin data.S,
+      ‖toC (yApprox.getD s.1 (0, 0)) - (pts.getD s.1 ⟨[]⟩).eval ℓ‖ ≤
+        (2 : ℝ) ^ (-(orth2fKSNPrecBound data M_bits : ℤ))) :
+    ∃ F ∈ F_list, F.eval ℓ ≠ 0 := by
+  obtain ⟨shifts, hfrom⟩ := orth2fKSNGeomCosetSepP_unpack hrun
+  obtain ⟨_, _, j, _, hjne⟩ := orth2fKSNDicksonFromGeomP_nonvanishing_dyadic hO inp pts yApprox
+    M_bits (shifts, F_list) hfrom data hbuild ℓ hdist hc_norm hy_norm hy_ex_norm hy_approx
+  exact exists_mem_ne_of_getD_ne hjne
+
+/-- **Uniform `PolyB` measure bound for `orth2fKSNGeomCosetSepP`**. -/
+theorem orth2fKSNGeomCosetSepP_measure_le {n : ℕ} (O : GOracle)
+    (inp : Orth2fGeomInput) (pts : List (SLP n)) (yApprox : List (ℚ × ℚ)) (M_bits : ℕ)
+    (F_list : List (SLP n))
+    (hrun : (orth2fKSNGeomCosetSepP inp pts yApprox M_bits).run O = some F_list)
+    {data : Orth2fKSNData} (hbuild : (orth2fKSNGeomBuildP inp).run O = some data) :
+    let D := data.d₀ + data.dS; let rr := data.ψ.length
+    let Bψ := (data.ψ.map bitLen).foldr max 2
+    let Gbase := D ^ 2 * rr + 4 * D ^ 2 * rr * data.S + (D + 1) ^ 4 * (22 * rr ^ 2 + 12) + rr + 4
+    let ptsG := ((List.range data.S).map fun s => (pts.getD s ⟨[]⟩).gates.length).sum
+    let ptsCB := ((List.range data.S).map fun s =>
+      ((pts.getD s ⟨[]⟩).gates.map SLPGate.constBits).sum).sum
+    let ptsD := ((List.range data.S).map fun s => (pts.getD s ⟨[]⟩).deg).foldr max 1
+    let hG := data.S * (2 * data.S + 3) + 1; let Dz := (2 * data.S + 3) * (ptsD + 1)
+    let Gtot := 1 + (ptsG + data.S * (hG + 2)) + Gbase + 1
+    ∀ F ∈ F_list,
+      F.gates.length ≤ Gtot ∧ F.depth ≤ Gtot ∧
+      F.deg ≤ max Dz (((D + 1) ^ 2 * (2 + data.S + 3 * rr + D + 6) + 2) * (Dz + 1)) ∧
+      F.size ≤ 3 + (ptsG + data.S * (hG + 2)) +
+        (ptsCB + data.S * (data.S * bitLen (D : ℤ) + 2 * data.S + 6)) +
+        (Gbase + ringEntryConstBits (mProjKSNRingEntries rr data.S data.N₁ data.transvAct
+          data.B₁ data.Wθ data.VS) + Bψ * Gbase) + 2 := by
+  obtain ⟨shifts, hfrom⟩ := orth2fKSNGeomCosetSepP_unpack hrun
+  exact orth2fKSNDicksonFromGeomP_measure_le O inp pts yApprox M_bits (shifts, F_list) hfrom hbuild
+
+/-- **Uniform `PolyB` cost of `orth2fKSNGeomCosetSepP`**. -/
+theorem orth2fKSNGeomCosetSepP_cost {O : GOracle} (hO : Level0Spec O)
+    {B_S B_N1 B_M B_pts B_y : ℕ → ℕ}
+    (hS : PolyB B_S) (hN1 : PolyB B_N1) (hM : PolyB B_M) (hPts : PolyB B_pts) (hY : PolyB B_y) :
+    ∃ K : ℕ, ∀ (X n : ℕ) (inp : Orth2fGeomInput) (pts : List (SLP n))
+      (yApprox : List (ℚ × ℚ)) (M_bits : ℕ),
+      inp.sReps.length ≤ B_S X →
+      (enumN1Vecs inp.ops inp.qMat).length ≤ B_N1 X →
+      M_bits ≤ B_M X →
+      (pts.map SLP.size).sum ≤ B_pts X →
+      (yApprox.map approxSize).foldr max 1 ≤ B_y X →
+      (orth2fKSNGeomCosetSepP inp pts yApprox M_bits).cost O ≤ K * (X + 2) ^ K := by
+  obtain ⟨K, hK⟩ := orth2fKSNDicksonFromGeomP_cost hO hS hN1 hM hPts hY
+  refine ⟨K, fun X n inp pts yApprox M_bits hSX hN1X hMX hPtsX hYX => ?_⟩
+  unfold orth2fKSNGeomCosetSepP
+  rw [Prog.cost_bind]
+  have hpure : (match (orth2fKSNDicksonFromGeomP inp pts yApprox M_bits).run O with
+      | none => (pure none : GProg (Option (List (SLP n))))
+      | some (_, F_list) => (pure (some F_list) : GProg (Option (List (SLP n))))).cost O = 0 := by
+    cases (orth2fKSNDicksonFromGeomP inp pts yApprox M_bits).run O <;> simp [Prog.cost_pure']
+  rw [hpure, add_zero]
+  exact hK X n inp pts yApprox M_bits hSX hN1X hMX hPtsX hYX
+
+end GeometricDicksonPipeline
+
+#assert_computable orth2fKSNDicksonFromGeomP orth2fKSNGeomCosetSepP
 
 end GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN

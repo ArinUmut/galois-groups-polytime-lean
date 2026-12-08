@@ -908,6 +908,177 @@ def c2CheckC3SubfieldP (hA hBig : ℤ[X]) (k : ℕ) : GProg Bool := do
   else
     pure (3 ≤ chainA.length && hBig.natDegree < hA.natDegree && hA.natDegree % hBig.natDegree == 0)
 
+
+abbrev c2StageTryGam (f : ℤ[X]) (a : List (ℚ × ℚ)) (p e : ℕ) (hp : 2 ≤ p) (hn : f.natDegree = p ^ e)
+    (src0 : Fin f.natDegree) (orb2 : List (List (Fin 2 ↪ Fin f.natDegree)))
+    (orb3 : List (List (Fin 3 ↪ Fin f.natDegree)))
+    (n0 r0 a0 : List (Fin f.natDegree))
+    (vecIdx : Fin f.natDegree → Fin e → ZMod p) (idxVec : (Fin e → ZMod p) → Fin f.natDegree)
+    (dQ : ℕ) (hdQ1 : 1 ≤ dQ) (a₀ b : ℕ) (hb : 2 ≤ b)
+    (fqData : C2FQFieldData p dQ) (coordsA : Fin f.natDegree → Fin a₀ → Fin dQ → ZMod p)
+    (rawTensor : Fin f.natDegree → Fin a₀ → Fin b → Fin dQ → ZMod p)
+    (transGens : List (Perm (Fin f.natDegree)))
+    (f₀ k : ℕ) (hk : dQ = k * f₀ ∧ e = dQ * a₀ * b ∧ b ≤ k * a₀ ∧ 1 ≤ f₀ ∧ 1 ≤ k)
+    (gam : List (Fin dQ → ZMod p)) : GProg (Option (F3ClBGe2Model f.natDegree)) := do
+  let toTensor := c2ScaleTensor fqData rawTensor gam
+  if !(c2CheckWInN1 (f₀ := f₀) fqData vecIdx idxVec orb3 toTensor) then
+    pure none
+  else
+    match c2ProjClasses fqData f₀ r0 coordsA with
+    | none => pure none
+    | some (saQ, saBig) =>
+      match c2RecoverPolarForm fqData vecIdx idxVec r0 a0 saBig coordsA orb3 src0 with
+      | none => pure none
+      | some polar =>
+        if (polar.xType != .sl && (a₀ < 26 || a₀ < 12 * b)) ||
+            !(c2CheckPolarInN1 (f₀ := f₀) fqData vecIdx idxVec orb3 toTensor polar) then
+          pure none
+        else
+          match c2BuildProjBlocksAux fqData f₀ vecIdx idxVec orb3 src0 n0 coordsA toTensor true saQ,
+                c2BuildProjBlocksAux fqData f₀ vecIdx idxVec orb3 src0 n0 coordsA toTensor false saBig with
+          | some (orbQ, partsQ, _), some (orbBig, partsBig, fibArrBig) => do
+            if !(c2CheckG0PrimOnProj src0 partsBig.length fibArrBig orb2 orb3) then
+              pure none
+            else
+              let resA? ← lemmaBResolventsP f a 2 orbQ partsQ
+              let resBig? ← lemmaBResolventsP f a 2 orbBig partsBig
+              match resA?, resBig? with
+              | some (_, _, hA, _), some (_, _, hBig, aBig) => do
+                let lHBig ← Core.landauLabP hBig aBig (hBig.natDegree ^ 8)
+                let okC3 ← c2CheckC3SubfieldP hA hBig k
+                if okC3 && lHBig.isNone then
+                  pure (some
+                    { p := p, e := e, hp := hp, hn := hn,
+                      f₀ := f₀, k := k, dQ := dQ, hdQpos := hdQ1, a₀ := a₀, b := b,
+                      hdQ := hk.1, he := hk.2.1, hb := hb,
+                      hbka := hk.2.2.1, hf0 := hk.2.2.2.1, hk1 := hk.2.2.2.2,
+                      vecIdx := vecIdx, idxVec := idxVec,
+                      fqData := fqData, toTensor := toTensor,
+                      polar := polar,
+                      saQPoints := saQ, saBigPoints := saBig,
+                      hRes := hBig, aRes := aBig,
+                      transGens := transGens })
+                else pure none
+              | _, _ => pure none
+          | _, _ => pure none
+
+abbrev c2StageTryF (f : ℤ[X]) (a : List (ℚ × ℚ)) (p e : ℕ) (hp : 2 ≤ p) (hn : f.natDegree = p ^ e)
+    (src0 : Fin f.natDegree) (orb2 : List (List (Fin 2 ↪ Fin f.natDegree)))
+    (orb3 : List (List (Fin 3 ↪ Fin f.natDegree)))
+    (n0 r0 a0 : List (Fin f.natDegree))
+    (vecIdx : Fin f.natDegree → Fin e → ZMod p) (idxVec : (Fin e → ZMod p) → Fin f.natDegree)
+    (dQ : ℕ) (hdQ1 : 1 ≤ dQ) (a₀ b : ℕ) (hb : 2 ≤ b)
+    (fqData : C2FQFieldData p dQ) (coordsA : Fin f.natDegree → Fin a₀ → Fin dQ → ZMod p)
+    (rawTensor : Fin f.natDegree → Fin a₀ → Fin b → Fin dQ → ZMod p)
+    (transGens : List (Perm (Fin f.natDegree)))
+    (f₀ : ℕ) : GProg (Option (F3ClBGe2Model f.natDegree)) :=
+  let k := dQ / f₀
+  if hk : dQ = k * f₀ ∧ e = dQ * a₀ * b ∧ b ≤ k * a₀ ∧ 1 ≤ f₀ ∧ 1 ≤ k then
+    if (c2FQSubBasis p dQ f₀ fqData).length != f₀ then pure none
+    else
+      let reps := c2FQCosetReps p dQ f₀ hp fqData
+      let gams := c2TuplesCapped reps f.natDegree (b - 1)
+      firstSomeM (c2StageTryGam f a p e hp hn src0 orb2 orb3 n0 r0 a0 vecIdx idxVec dQ hdQ1 a₀ b hb
+        fqData coordsA rawTensor transGens f₀ k hk) gams
+  else pure none
+
+abbrev c2StageAfterA0 (f : ℤ[X]) (a : List (ℚ × ℚ)) (p e : ℕ) (hp : 2 ≤ p) (hn : f.natDegree = p ^ e)
+    (src0 : Fin f.natDegree) (orb2 : List (List (Fin 2 ↪ Fin f.natDegree)))
+    (orb3 : List (List (Fin 3 ↪ Fin f.natDegree)))
+    (n0 r0 a0 : List (Fin f.natDegree)) (basisSpaces : List (List (Fin f.natDegree)))
+    (vecIdx : Fin f.natDegree → Fin e → ZMod p) (idxVec : (Fin e → ZMod p) → Fin f.natDegree)
+    (dQ : ℕ) (hdQ1 : 1 ≤ dQ) (s1 : Fin f.natDegree) (thresh : ℕ)
+    (transGens : List (Perm (Fin f.natDegree))) (b : ℕ) (hb : 2 ≤ b) (a₀ : ℕ) :
+    GProg (Option (F3ClBGe2Model f.natDegree)) :=
+  if 14 ≤ a₀ ∧ 6 * b ≤ a₀ then
+    match c2RecoverSliceFQ f.natDegree p e dQ hp hdQ1 vecIdx idxVec orb3 src0 s1 r0 a0 thresh with
+    | none => pure none
+    | some (fqData, bPts0) =>
+      match c2AlignFQSpaceA f.natDegree p e dQ a₀ fqData vecIdx idxVec orb3 src0 r0 a0 bPts0 thresh with
+      | none => pure none
+      | some (basisGroups0, coordsA) =>
+        match c2AlignSlicesFQ f.natDegree p e dQ a₀ b vecIdx idxVec orb3 src0 r0 basisSpaces basisGroups0 thresh with
+        | none => pure none
+        | some (_flatBasis, rawTensor) =>
+          firstSomeM (c2StageTryF f a p e hp hn src0 orb2 orb3 n0 r0 a0 vecIdx idxVec dQ hdQ1 a₀ b hb
+            fqData coordsA rawTensor transGens) (c2Divisors dQ).reverse
+  else pure none
+
+abbrev c2StageAfterB (f : ℤ[X]) (a : List (ℚ × ℚ)) (p e : ℕ) (hp : 2 ≤ p) (hn : f.natDegree = p ^ e)
+    (src0 : Fin f.natDegree) (graphs : List GraphData)
+    (orb2 : List (List (Fin 2 ↪ Fin f.natDegree))) (orb3 : List (List (Fin 3 ↪ Fin f.natDegree)))
+    (orb4? : Option (List (List (Fin 4 ↪ Fin f.natDegree))))
+    (Γ : GraphData) (hΓN : Γ.N = f.natDegree)
+    (rSlicesG : List (List (Fin Γ.N))) (n0G : List (Fin Γ.N)) (thresh dA b : ℕ) (hb : 2 ≤ b) :
+    GProg (Option (F3ClBGe2Model f.natDegree)) :=
+  let src0G : Fin Γ.N := Fin.cast hΓN.symm src0
+  let aSpacesG := rSlicesG.map fun rs => c2CloseSliceBFS Γ src0G rs thresh
+  let m := (aSpacesG.headD []).length
+  let rsArr : Array (List (List (Fin Γ.N))) := Array.ofFn fun x => c2RowSpacesAt Γ x
+  match c2BuildCartesianCoords Γ rsArr src0G b m aSpacesG with
+  | none => pure none
+  | some (basisSpacesG, coordArr) =>
+    let transPerms := (c2RecoverTransPerms Γ graphs src0G basisSpacesG coordArr).map
+      fun π => (finCongr hΓN).permCongr π
+    match c2BuildBasisFromPerms f.natDegree p e hp hn src0 transPerms with
+    | none => pure none
+    | some (transGens, vecIdx, idxVec) =>
+      let okΓInv := graphs.all fun Γ' =>
+        if hN' : Γ'.N = f.natDegree then
+          transGens.all fun t =>
+            (List.finRange f.natDegree).all fun x =>
+              (List.finRange f.natDegree).all fun y =>
+                Γ'.adj (Fin.cast hN'.symm x) (Fin.cast hN'.symm y) ==
+                  Γ'.adj (Fin.cast hN'.symm (t x)) (Fin.cast hN'.symm (t y))
+        else false
+      let okIrredG0 := graphs.all fun Γ' =>
+        if hN' : Γ'.N = f.natDegree then
+          let nbrs := c2Nbrs Γ' (Fin.cast hN'.symm src0)
+          nbrs.isEmpty || (c2NullspaceZMod p e (nbrs.map fun u => vecIdx (Fin.cast hN' u))).isEmpty
+        else false
+      if !okΓInv || !okIrredG0 || !(c2CheckAGL f.natDegree p e vecIdx orb3 orb4?) then pure none
+      else
+        let basisSpaces := basisSpacesG.map (·.map (Fin.cast hΓN))
+        let a0 := basisSpaces.getD 0 []
+        let r0 := (rSlicesG.find? fun rs =>
+          (c2CloseSliceBFS Γ src0G rs thresh).length == m &&
+            rs.all fun u => a0.any (· == Fin.cast hΓN u)).getD (rSlicesG.getD 0 []) |>.map (Fin.cast hΓN)
+        let n0 := n0G.map (Fin.cast hΓN)
+        match r0.head? with
+        | none => pure none
+        | some s1 =>
+          let w1Sz := ((src0 :: (c2SmallOrbitUnion f.natDegree orb3 src0 s1 thresh).filter fun u =>
+            a0.any (· == u)).eraseDups).length
+          match c2LogExact p w1Sz with
+          | none => pure none
+          | some dQ =>
+            if hdQCond : 1 ≤ dQ ∧ dA % dQ = 0 then
+              c2StageAfterA0 f a p e hp hn src0 orb2 orb3 n0 r0 a0 basisSpaces vecIdx idxVec
+                dQ hdQCond.1 s1 thresh transGens b hb (dA / dQ)
+            else pure none
+
+abbrev c2TryGraph (f : ℤ[X]) (a : List (ℚ × ℚ)) (p e : ℕ) (hp : 2 ≤ p) (hn : f.natDegree = p ^ e)
+    (src0 : Fin f.natDegree) (graphs : List GraphData)
+    (orb2 : List (List (Fin 2 ↪ Fin f.natDegree))) (orb3 : List (List (Fin 3 ↪ Fin f.natDegree)))
+    (orb4? : Option (List (List (Fin 4 ↪ Fin f.natDegree))))
+    (Γ : GraphData) : GProg (Option (F3ClBGe2Model f.natDegree)) :=
+  if hΓN : Γ.N = f.natDegree then
+    let src0G : Fin Γ.N := Fin.cast hΓN.symm src0
+    let n0G := c2Nbrs Γ src0G
+    let thresh := Nat.sqrt n0G.length
+    let rSlicesG := c2RootSlicesAt Γ src0G
+    if rSlicesG.length < 2 then pure none
+    else
+      let aSpacesG := rSlicesG.map fun rs => c2CloseSliceBFS Γ src0G rs thresh
+      let m := (aSpacesG.headD []).length
+      match c2LogExact p m with
+      | none => pure none
+      | some dA =>
+        if hbCond : dA ≠ 0 ∧ e % dA = 0 ∧ 2 ≤ e / dA then
+          c2StageAfterB f a p e hp hn src0 graphs orb2 orb3 orb4? Γ hΓN rSlicesG n0G thresh dA (e / dA) hbCond.2.2
+        else pure none
+  else pure none
+
 /-- Computable `Theorem C.2` Steps 1–2 recognition over `ℚ`.
 
 Uncharged local steps:
@@ -944,137 +1115,8 @@ def f3ClBGe2RecogP (f : ℤ[X]) (a : List (ℚ × ℚ)) :
       let orb3Len := (orb3.map List.length).sum
       let orb4Len := match orb4? with | none => 0 | some o4 => (o4.map List.length).sum
       stepsLinP (graphs.length * (n * n * n + 1) + n * n * n * n + orb2Len + orb3Len + orb4Len + 1)
-      let tryGraph (Γ : GraphData) : GProg (Option (F3ClBGe2Model n)) := do
-        if hΓN : Γ.N = n then
-          let castΓ : Fin Γ.N → Fin n := Fin.cast hΓN
-          let castΓ' : Fin n → Fin Γ.N := Fin.cast hΓN.symm
-          let src0G : Fin Γ.N := castΓ' src0
-          let n0G := c2Nbrs Γ src0G
-          let thresh := Nat.sqrt n0G.length
-          let rSlicesG := c2RootSlicesAt Γ src0G
-          if rSlicesG.length < 2 then pure none
-          else
-            let aSpacesG := rSlicesG.map fun rs => c2CloseSliceBFS Γ src0G rs thresh
-            let m := (aSpacesG.headD []).length
-            match c2LogExact p m with
-            | none => pure none
-            | some dA =>
-              if hbCond : dA ≠ 0 ∧ e % dA = 0 ∧ 2 ≤ e / dA then
-                let b := e / dA
-                have hb : 2 ≤ b := hbCond.2.2
-                let rsArr : Array (List (List (Fin Γ.N))) := Array.ofFn fun x => c2RowSpacesAt Γ x
-                match c2BuildCartesianCoords Γ rsArr src0G b m aSpacesG with
-                | none => pure none
-                | some (basisSpacesG, coordArr) =>
-                  let transPerms := (c2RecoverTransPerms Γ graphs src0G basisSpacesG coordArr).map
-                    fun π => (finCongr hΓN).permCongr π
-                  match c2BuildBasisFromPerms n p e hp hn src0 transPerms with
-                  | none => pure none
-                  | some (transGens, vecIdx, idxVec) =>
-                    let okΓInv := graphs.all fun Γ' =>
-                      if hN' : Γ'.N = n then
-                        transGens.all fun t =>
-                          (List.finRange n).all fun x =>
-                            (List.finRange n).all fun y =>
-                              Γ'.adj (Fin.cast hN'.symm x) (Fin.cast hN'.symm y) ==
-                                Γ'.adj (Fin.cast hN'.symm (t x)) (Fin.cast hN'.symm (t y))
-                      else false
-                    let okIrredG0 := graphs.all fun Γ' =>
-                      if hN' : Γ'.N = n then
-                        let nbrs := c2Nbrs Γ' (Fin.cast hN'.symm src0)
-                        nbrs.isEmpty || (c2NullspaceZMod p e (nbrs.map fun u => vecIdx (Fin.cast hN' u))).isEmpty
-                      else false
-                    if !okΓInv || !okIrredG0 || !(c2CheckAGL n p e vecIdx orb3 orb4?) then pure none
-                    else
-                      let basisSpaces := basisSpacesG.map (·.map castΓ)
-                      let a0 := basisSpaces.getD 0 []
-                      let r0 := (rSlicesG.find? fun rs =>
-                        (c2CloseSliceBFS Γ src0G rs thresh).length == m &&
-                          rs.all fun u => a0.any (· == castΓ u)).getD (rSlicesG.getD 0 []) |>.map castΓ
-                      let n0 := n0G.map castΓ
-                      match r0.head? with
-                      | none => pure none
-                      | some s1 =>
-                        let w1Sz := ((src0 :: (c2SmallOrbitUnion n orb3 src0 s1 thresh).filter fun u =>
-                          a0.any (· == u)).eraseDups).length
-                        match c2LogExact p w1Sz with
-                        | none => pure none
-                        | some dQ =>
-                          if hdQCond : 1 ≤ dQ ∧ dA % dQ = 0 then
-                            have hdQ1 : 1 ≤ dQ := hdQCond.1
-                            let a₀ := dA / dQ
-                            if ha0 : 14 ≤ a₀ ∧ 6 * b ≤ a₀ then
-                              match c2RecoverSliceFQ n p e dQ hp hdQ1 vecIdx idxVec orb3 src0 s1 r0 a0 thresh with
-                              | none => pure none
-                              | some (fqData, bPts0) =>
-                                match c2AlignFQSpaceA n p e dQ a₀ fqData vecIdx idxVec orb3 src0 r0 a0 bPts0 thresh with
-                                | none => pure none
-                                | some (basisGroups0, coordsA) =>
-                                  match c2AlignSlicesFQ n p e dQ a₀ b vecIdx idxVec orb3 src0 r0 basisSpaces basisGroups0 thresh with
-                                  | none => pure none
-                                  | some (_flatBasis, rawTensor) =>
-                                    let fCands := (c2Divisors dQ).reverse
-                                    let tryF (f₀ : ℕ) : GProg (Option (F3ClBGe2Model n)) :=
-                                      let k := dQ / f₀
-                                      if hk : dQ = k * f₀ ∧ e = dQ * a₀ * b ∧ b ≤ k * a₀ ∧ 1 ≤ f₀ ∧ 1 ≤ k then
-                                        have hdQ_eq : dQ = k * f₀ := hk.1
-                                        have he_eq : e = dQ * a₀ * b := hk.2.1
-                                        have hbka : b ≤ k * a₀ := hk.2.2.1
-                                        have hf0 : 1 ≤ f₀ := hk.2.2.2.1
-                                        have hk1 : 1 ≤ k := hk.2.2.2.2
-                                        if (c2FQSubBasis p dQ f₀ fqData).length != f₀ then pure none
-                                        else
-                                          let reps := c2FQCosetReps p dQ f₀ hp fqData
-                                          let gams := c2TuplesCapped reps n (b - 1)
-                                          let tryGam (gam : List (Fin dQ → ZMod p)) : GProg (Option (F3ClBGe2Model n)) := do
-                                            let toTensor := c2ScaleTensor fqData rawTensor gam
-                                            if !(c2CheckWInN1 (f₀ := f₀) fqData vecIdx idxVec orb3 toTensor) then
-                                              pure none
-                                            else
-                                              match c2ProjClasses fqData f₀ r0 coordsA with
-                                              | none => pure none
-                                              | some (saQ, saBig) =>
-                                                match c2RecoverPolarForm fqData vecIdx idxVec r0 a0 saBig coordsA orb3 src0 with
-                                                | none => pure none
-                                                | some polar =>
-                                                  if (polar.xType != .sl && (a₀ < 26 || a₀ < 12 * b)) ||
-                                                      !(c2CheckPolarInN1 (f₀ := f₀) fqData vecIdx idxVec orb3 toTensor polar) then
-                                                    pure none
-                                                  else
-                                                    match c2BuildProjBlocksAux fqData f₀ vecIdx idxVec orb3 src0 n0 coordsA toTensor true saQ,
-                                                          c2BuildProjBlocksAux fqData f₀ vecIdx idxVec orb3 src0 n0 coordsA toTensor false saBig with
-                                                    | some (orbQ, partsQ, _), some (orbBig, partsBig, fibArrBig) => do
-                                                      if !(c2CheckG0PrimOnProj src0 partsBig.length fibArrBig orb2 orb3) then
-                                                        pure none
-                                                      else
-                                                        let resA? ← lemmaBResolventsP f a 2 orbQ partsQ
-                                                        let resBig? ← lemmaBResolventsP f a 2 orbBig partsBig
-                                                        match resA?, resBig? with
-                                                        | some (_, _, hA, _), some (_, _, hBig, aBig) => do
-                                                          let lHBig ← Core.landauLabP hBig aBig (hBig.natDegree ^ 8)
-                                                          let okC3 ← c2CheckC3SubfieldP hA hBig k
-                                                          if okC3 && lHBig.isNone then
-                                                            pure (some
-                                                              { p := p, e := e, hp := hp, hn := hn,
-                                                                f₀ := f₀, k := k, dQ := dQ, hdQpos := hdQ1, a₀ := a₀, b := b,
-                                                                hdQ := hdQ_eq, he := he_eq, hb := hb,
-                                                                hbka := hbka, hf0 := hf0, hk1 := hk1,
-                                                                vecIdx := vecIdx, idxVec := idxVec,
-                                                                fqData := fqData, toTensor := toTensor,
-                                                                polar := polar,
-                                                                saQPoints := saQ, saBigPoints := saBig,
-                                                                hRes := hBig, aRes := aBig,
-                                                                transGens := transGens })
-                                                          else pure none
-                                                        | _, _ => pure none
-                                                    | _, _ => pure none
-                                          firstSomeM tryGam gams
-                                      else pure none
-                                    firstSomeM tryF fCands
-                            else pure none
-                          else pure none
-              else pure none
-        else pure none
+      let tryGraph (Γ : GraphData) : GProg (Option (F3ClBGe2Model n)) :=
+        c2TryGraph f a p e hp hn src0 graphs orb2 orb3 orb4? Γ
       firstSomeM tryGraph graphs
     else pure none
 

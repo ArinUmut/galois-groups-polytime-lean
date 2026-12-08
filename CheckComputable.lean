@@ -538,6 +538,12 @@ open GaloisGroups.E2E.Primitive
   GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNBuildP
   GaloisGroups.E2E.Primitive.OuterShared.Orth2fKSN.orth2fKSNDicksonSLPP
 
+-- PhaseD_AS.G3Flag (OuterQRHFree, OuterCheb, Branch)
+#assert_computable GaloisGroups.E2E.Primitive.g3OuterQRHFreeP
+  GaloisGroups.E2E.Primitive.g3BranchQRHFreeLoopP GaloisGroups.E2E.Primitive.g3BranchQRHFreeP
+  GaloisGroups.E2E.Primitive.g3OuterChebP GaloisGroups.E2E.Primitive.g3BranchChebLoopP
+  GaloisGroups.E2E.Primitive.g3BranchP
+
 -- Main.Common dispatch programs
 #assert_computable GaloisGroups.E2E.Primitive.Main.qrhFreeEntries
   GaloisGroups.E2E.Primitive.Main.primitiveQRHFreeBranchP

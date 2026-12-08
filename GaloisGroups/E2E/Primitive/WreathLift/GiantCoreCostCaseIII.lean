@@ -22,7 +22,7 @@ variable {O : GOracle}
 /-- Cost of the final Vandermonde parity-separation tail in Case III (`if eCosets.length ≤ 1 ...`). -/
 private theorem cost_caseIII_vdm_tail (hO : Level0Spec O)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ) (hn : 0 < f.natDegree)
-    {M C_bp C_cb : ℕ} {cs : List (RootTree f.natDegree)}
+    {M r₀ C_bp C_cb : ℕ} {cs : List (RootTree f.natDegree)}
     (hVnode : (RootTree.node cs).Valid) (hd2 : 2 ≤ cs.length) (hd5 : 5 ≤ cs.length)
     (h0 : 0 < cs.length) (hnd : (RootTree.node cs).leaves.Nodup)
     {A : Subgroup (Perm (Fin f.natDegree))} (hAG : A ≤ GalLab f ℓ) (hAaut : InAutTree A (.node cs))
@@ -37,13 +37,13 @@ private theorem cost_caseIII_vdm_tail (hO : Level0Spec O)
       z₁.gates.length ≤ 40 * f.natDegree ^ 4 → z₂.gates.length ≤ 40 * f.natDegree ^ 4 →
       z₁.deg ≤ 20 * f.natDegree ^ 2 → z₂.deg ≤ 20 * f.natDegree ^ 2 →
       z₁.ConstBitsLe (8 * f.natDegree + 6) → z₂.ConstBitsLe (8 * f.natDegree + 6) →
-      ts.length ≤ 8 ^ f.natDegree → (combineSLPsP f a M z₁ z₂ ts).cost O ≤ C_cb)
+      ts.length ≤ 8 ^ r₀ → (combineSLPsP f a M z₁ z₂ ts).cost O ≤ C_cb)
     (uGensE eCosets cosetsE : List (Perm (Fin f.natDegree)))
     (zEOpt : Option (SLP f.natDegree)) (treeE : RootTree f.natDegree)
     (hzE_some : ∀ zE, zEOpt = some zE →
       zE.WellFormed ∧ zE.gates.length ≤ 40 * f.natDegree ^ 4 ∧
       zE.deg ≤ 20 * f.natDegree ^ 2 ∧ zE.ConstBitsLe (8 * f.natDegree + 6) ∧
-      (composeTransversals eCosets cosetsE).tail.length ≤ 8 ^ f.natDegree) :
+      (composeTransversals eCosets cosetsE).tail.length ≤ 8 ^ r₀) :
     (if eCosets.length ≤ 1 then
       pure (GiantCoreOut.mk uGensE cosetsE zEOpt treeE)
     else do
@@ -115,18 +115,19 @@ private theorem cost_caseIII_vdm_tail (hO : Level0Spec O)
 /-- Subcase III.2 Stage 1a: cost of `stabChainP` and `transversalStabP` plus properties of `W`, `T'`, `wC`. -/
 private theorem cost_caseIII_subcase2_W (hO : Level0Spec O)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hn : 0 < f.natDegree)
-    {M Ka Ksc C_a C_sc : ℕ}
+    {M r₀ Ka Ksc C_a C_sc : ℕ}
     (hKa : ∀ (n : ℕ) {α : Type} [DecidableEq α] (act : Perm (Fin n) → α → α)
       (gens : List (Perm (Fin n))) (x₀ : α) (cap : ℕ),
       (actionStabP act gens x₀ cap).cost O ≤ Ka * (cap + n + gens.length + 2) ^ Ka)
     (hKsc : ∀ (n : ℕ) (gens : List (Perm (Fin n))),
       (stabChainP n gens).cost O ≤ Ksc * (n + gens.length + 2) ^ Ksc)
-    (hCa_def : Ka * (giantCoreScale f a M + giantCoreScale f a M +
-      giantCoreScale f a M * giantCoreScale f a M + 2) ^ Ka ≤ C_a)
-    (hCsc_def : Ksc * (giantCoreScale f a M + giantCoreScale f a M * giantCoreScale f a M + 2) ^ Ksc ≤ C_sc)
+    (hCa_def : Ka * (giantCoreScaleOn f a M r₀ + giantCoreScaleOn f a M r₀ +
+      giantCoreScaleOn f a M r₀ * giantCoreScaleOn f a M r₀ + 2) ^ Ka ≤ C_a)
+    (hCsc_def : Ksc * (giantCoreScaleOn f a M r₀ + giantCoreScaleOn f a M r₀ * giantCoreScaleOn f a M r₀ + 2) ^ Ksc ≤ C_sc)
     {cs : List (RootTree f.natDegree)} (hVnode : (RootTree.node cs).Valid)
     (hch : ∀ c ∈ cs, c.Valid) (hnd : (RootTree.node cs).leaves.Nodup)
     (hd5 : 5 ≤ cs.length) (h0 : 0 < cs.length)
+    (hr_r0 : (RootTree.node cs).leaves.length ≤ r₀)
     {A E H₁ : Subgroup (Perm (Fin f.natDegree))}
     {eGens : List (Perm (Fin f.natDegree))}
     (heGens_eq : genGroup eGens = E) (heGens_len : eGens.length ≤ f.natDegree * f.natDegree)
@@ -155,8 +156,8 @@ private theorem cost_caseIII_subcase2_W (hO : Level0Spec O)
     T'.Valid ∧ T'.leaves.length = (RootTree.node cs).leaves.length ∧
     genGroup wG ≤ E ∧ wG.length ≤ f.natDegree * f.natDegree ∧
     IsLeftTransversal E (genGroup wG) wC ∧ InAutTree (genGroup wG) T' ∧
-    wC.length ≤ 8 ^ f.natDegree ∧
-    out0.cosets.length ^ cs.length ≤ 8 ^ f.natDegree ∧
+    wC.length ≤ 8 ^ r₀ ∧
+    out0.cosets.length ^ cs.length ≤ 8 ^ r₀ ∧
     (genGroup wG).relIndex A * treePotential (genGroup wG) T' ≤ treePotential A (.node cs) ∧
     cs.length * (potLog H₁ cs[0] - potLog (genGroup out0.uGens) out0.tree) ≤
       potLog A (.node cs) - potLog (genGroup wG) T' ∧
@@ -164,8 +165,8 @@ private theorem cost_caseIII_subcase2_W (hO : Level0Spec O)
     fuelMeasure (genGroup wG) T' < fuelMeasure A (.node cs) ∧
     (genGroup wG).relIndex (GalLab f ℓ) * treePotential (genGroup wG) T' ≤ M := by
   subst hT'_def hu0Chain_def hwG_def hwC_def
-  let X := giantCoreScale f a M
-  obtain ⟨hnX, _, _, _, h8X, _⟩ := giantCoreScale_le_bounds f a M
+  let X := giantCoreScaleOn f a M r₀
+  obtain ⟨hnX, _, _, _, h8X, _⟩ := giantCoreScaleOn_le_bounds f a M r₀
   have hr_le_n : (RootTree.node cs).leaves.length ≤ f.natDegree := by
     have := hnd.length_le_card; simpa [Fintype.card_fin] using this
   let U₀ := genGroup out0.uGens
@@ -179,7 +180,7 @@ private theorem cost_caseIII_subcase2_W (hO : Level0Spec O)
     have hpos := relIndex_pos' U₀ H₁
     exact hU0_ne_H1 (eq_of_le_of_relIndex_eq_one hU0_le_H1 (by omega))
   have hm_pos : 0 < out0.cosets.length := by omega
-  have hm_md : out0.cosets.length ^ cs.length ≤ 8 ^ f.natDegree := by
+  have hm_md : out0.cosets.length ^ cs.length ≤ 8 ^ r₀ := by
     have hm_le : out0.cosets.length ≤ treePotential H₁ cs[0] :=
       hm_eq ▸ (Nat.le_mul_of_pos_right _ (treePotential_pos_and_le U₀ hout0_spec.tree_valid).1).trans
         hout0_spec.pot_conserve
@@ -190,7 +191,7 @@ private theorem cost_caseIII_subcase2_W (hO : Level0Spec O)
       _ = 8 ^ ((cs[0].leaves.length - 1) * cs.length) := (pow_mul _ _ _).symm
       _ ≤ 8 ^ (cs[0].leaves.length * cs.length) :=
           Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_right _ (Nat.sub_le _ 1))
-      _ ≤ 8 ^ f.natDegree := by rw [hbd_eq_r]; exact Nat.pow_le_pow_right (by norm_num) hr_le_n
+      _ ≤ 8 ^ r₀ := by rw [hbd_eq_r]; exact Nat.pow_le_pow_right (by norm_num) hr_r0
   obtain ⟨hTj_leaves, hT'_valid, hT'_leaves, htop_T'_eq⟩ :=
     caseIII_transport_tree_spec hVnode hch hnd hd5 h0 (hE_le_A.trans hAaut) blockReps hReps_mt
       hout0_spec.tree_valid hout0_spec.tree_leaves_iff
@@ -211,7 +212,7 @@ private theorem cost_caseIII_subcase2_W (hO : Level0Spec O)
         = E.relIndex A * (W₀.relIndex E * treePotential W₀ T'₀) := by rw [← hmul]; ring
       _ ≤ E.relIndex A * treePotential E (.node cs) := Nat.mul_le_mul_left _ hpot_WE
       _ ≤ treePotential A (.node cs) := hpot_E_le_A
-  have hwC_8n : (wRes₀.2.map Prod.snd).length ≤ 8 ^ f.natDegree := by
+  have hwC_8n : (wRes₀.2.map Prod.snd).length ≤ 8 ^ r₀ := by
     rw [isLeftTransversal_length_eq_relIndex hW_le_E hW_tr]
     have h1 := (Nat.le_mul_of_pos_right _ (treePotential_pos_and_le W₀ hT'_valid).1).trans hpot_WE
     have h2 := (Nat.le_mul_of_pos_left _ hE_idx_pos).trans hpot_E_le_A
@@ -235,17 +236,17 @@ private theorem cost_caseIII_subcase2_W (hO : Level0Spec O)
 taking `wC`, `tsVal`, and `potW` as opaque parameters for fast elaboration. -/
 private theorem cost_caseIII_subcase2_zW (_hO : Level0Spec O)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hn : 0 < f.natDegree)
-    {M Ksp C_mu C_tW : ℕ}
+    {M r₀ Ksp C_mu C_tW : ℕ} (hr₀_le : r₀ ≤ f.natDegree)
     (hKsp : ∀ (f : ℤ[X]) (a : List (ℚ × ℚ)) (M : ℕ) (E : SLP f.natDegree)
       (pairs : List (Perm (Fin f.natDegree) × Perm (Fin f.natDegree))),
       (sepPairsRelabelP f a M E pairs).cost O ≤
         Ksp * (M + slpMeasure E + pairs.length + inSize f a + 2) ^ Ksp)
-    (hCmu_def : (giantCoreScale f a M ^ 3 + 1) * (Ksp * (giantCoreScale f a M +
-      (600 * giantCoreScale f a M ^ 4 + 20 * giantCoreScale f a M ^ 2 + 50) +
-      giantCoreScale f a M ^ 3 + giantCoreScale f a M + 2) ^ Ksp) ≤ C_mu)
-    (hCtW_def : (giantCoreScale f a M * giantCoreScale f a M + 1) * (Ksp * (giantCoreScale f a M +
-      (800 * giantCoreScale f a M ^ 5 + 30 * giantCoreScale f a M ^ 3 + 20) +
-      giantCoreScale f a M + giantCoreScale f a M + 2) ^ Ksp) ≤ C_tW)
+    (hCmu_def : (giantCoreScaleOn f a M r₀ ^ 3 + 1) * (Ksp * (giantCoreScaleOn f a M r₀ +
+      (600 * giantCoreScaleOn f a M r₀ ^ 4 + 20 * giantCoreScaleOn f a M r₀ ^ 2 + 50) +
+      giantCoreScaleOn f a M r₀ ^ 3 + giantCoreScaleOn f a M r₀ + 2) ^ Ksp) ≤ C_mu)
+    (hCtW_def : (giantCoreScaleOn f a M r₀ * giantCoreScaleOn f a M r₀ + 1) * (Ksp * (giantCoreScaleOn f a M r₀ +
+      (800 * giantCoreScaleOn f a M r₀ ^ 5 + 30 * giantCoreScaleOn f a M r₀ ^ 3 + 20) +
+      giantCoreScaleOn f a M r₀ + giantCoreScaleOn f a M r₀ + 2) ^ Ksp) ≤ C_tW)
     {cs : List (RootTree f.natDegree)} (hVnode : (RootTree.node cs).Valid)
     (hch : ∀ c ∈ cs, c.Valid) (hnd : (RootTree.node cs).leaves.Nodup)
     (hd5 : 5 ≤ cs.length) (h0 : 0 < cs.length)
@@ -256,8 +257,8 @@ private theorem cost_caseIII_subcase2_zW (_hO : Level0Spec O)
     (hbd_eq_r : cs[0].leaves.length * cs.length = (RootTree.node cs).leaves.length)
     {out0 : GiantCoreOut f.natDegree} (hout0_spec : GiantCoreRecSpec f ℓ H₁ cs[0] out0)
     {z0 : SLP f.natDegree} (hz0 : out0.zSLP = some z0)
-    (wC : List (Perm (Fin f.natDegree))) (hwC_8n : wC.length ≤ 8 ^ f.natDegree)
-    (hm_md : out0.cosets.length ^ cs.length ≤ 8 ^ f.natDegree)
+    (wC : List (Perm (Fin f.natDegree))) (hwC_8n : wC.length ≤ 8 ^ r₀)
+    (hm_md : out0.cosets.length ^ cs.length ≤ 8 ^ r₀)
     (potW : ℕ) (hDW_ge : cs.length * (potLog H₁ cs[0] - potLog (genGroup out0.uGens) out0.tree) ≤
       potLog A (.node cs) - potW)
     (tsVal : ℤ) (hts1 : 0 ≤ tsVal) (hts2 : tsVal ≤ (((RootTree.node cs).leaves.length ^ 3 : ℕ) : ℤ)) :
@@ -278,8 +279,10 @@ private theorem cost_caseIII_subcase2_zW (_hO : Level0Spec O)
     zW.gates.length ≤ 40 * f.natDegree ^ 4 ∧ zW.deg ≤ 14 * f.natDegree ^ 2 ∧
     zW.ConstBitsLe (8 * f.natDegree + 6) := by
   intro s0 cbPairs μ0 z0' zs' tW zW
-  let X := giantCoreScale f a M
-  obtain ⟨hnX, hMX, hinX, _, h8X, h64X⟩ := giantCoreScale_le_bounds f a M
+  let X := giantCoreScaleOn f a M r₀
+  obtain ⟨hnX, hMX, hinX, _, h8X, h64X⟩ := giantCoreScaleOn_le_bounds f a M r₀
+  have h8r0_n : 8 ^ r₀ ≤ 8 ^ f.natDegree := Nat.pow_le_pow_right (by norm_num) hr₀_le
+  have h64r0_n : 64 ^ r₀ ≤ 64 ^ f.natDegree := Nat.pow_le_pow_right (by norm_num) hr₀_le
   have hr_le_n : (RootTree.node cs).leaves.length ≤ f.natDegree := by
     have := hnd.length_le_card; simpa [Fintype.card_fin] using this
   have hd_le_r : cs.length ≤ (RootTree.node cs).leaves.length := by
@@ -304,7 +307,7 @@ private theorem cost_caseIII_subcase2_zW (_hO : Level0Spec O)
     (giantCore_const_bitLen_le hn).1 tsVal hts1 (hts2.trans (Int.ofNat_le.2 (Nat.pow_le_pow_left hr_le_n 3)))
   have hs0_sp := blockProdAtSLP_spec.{0} f.natDegree tsVal cs[0].leaves
   have hs0_cb : s0.ConstBitsLe (8 * f.natDegree + 6) := blockProdAtSLP_constBitsLe hts_bits (by omega) _
-  have hcb_len : cbPairs.length ≤ f.natDegree ^ 2 * 64 ^ f.natDegree := by
+  have hcb_len : cbPairs.length ≤ f.natDegree ^ 2 * 64 ^ r₀ := by
     have h1 : cbPairs.length ≤ cs.length * cs.length * out0.cosets.length * out0.cosets.length := by
       unfold cbPairs crossBucketPairs
       have hl1 : ∀ l : List (Fin cs.length),
@@ -339,14 +342,16 @@ private theorem cost_caseIII_subcase2_zW (_hO : Level0Spec O)
       have := hl1 (List.finRange cs.length); simp only [List.length_finRange] at this
       calc cbPairs.length ≤ cs.length * (cs.length * (out0.cosets.length * out0.cosets.length)) := this
         _ = cs.length * cs.length * out0.cosets.length * out0.cosets.length := by ring
-    have hm_8n : out0.cosets.length ≤ 8 ^ f.natDegree :=
+    have hm_8n : out0.cosets.length ≤ 8 ^ r₀ :=
       (le_self_pow₀ hm_pos (by omega : cs.length ≠ 0)).trans hm_md
     calc cbPairs.length ≤ cs.length * cs.length * out0.cosets.length * out0.cosets.length := h1
-      _ ≤ f.natDegree * f.natDegree * 8 ^ f.natDegree * 8 ^ f.natDegree :=
+      _ ≤ f.natDegree * f.natDegree * 8 ^ r₀ * 8 ^ r₀ :=
           Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul hdn hdn) hm_8n) hm_8n
-      _ = f.natDegree ^ 2 * 64 ^ f.natDegree := by rw [show (64 : ℕ) = 8 * 8 by norm_num, mul_pow]; ring
+      _ = f.natDegree ^ 2 * 64 ^ r₀ := by rw [show (64 : ℕ) = 8 * 8 by norm_num, mul_pow]; ring
+  have hcb_len_n : cbPairs.length ≤ f.natDegree ^ 2 * 64 ^ f.natDegree :=
+    hcb_len.trans (Nat.mul_le_mul_left _ h64r0_n)
   have hcb_X3 : cbPairs.length ≤ X ^ 3 := by
-    calc cbPairs.length ≤ f.natDegree ^ 2 * 64 ^ f.natDegree := hcb_len
+    calc cbPairs.length ≤ f.natDegree ^ 2 * 64 ^ r₀ := hcb_len
       _ ≤ X ^ 2 * X := Nat.mul_le_mul (Nat.pow_le_pow_left hnX 2) h64X
       _ = X ^ 3 := by ring
   have hD0_le : potLog H₁ cs[0] - potLog (genGroup out0.uGens) out0.tree ≤ 3 * f.natDegree := by
@@ -452,7 +457,7 @@ private theorem cost_caseIII_subcase2_zW (_hO : Level0Spec O)
     refine (hKsp f a M _ _).trans (Nat.mul_le_mul_left Ksp (Nat.pow_le_pow_left ?_ Ksp))
     have htb : bitLen ((0 + k : ℕ) : ℤ) ≤ 8 * f.natDegree + 6 :=
       (giantCore_const_bitLen_le hn).2.2.2.2 _ (by omega)
-        (Int.ofNat_le.2 (by simpa using hk.trans (Nat.mul_le_mul hdn hwC_8n)))
+        (Int.ofNat_le.2 (by simpa using hk.trans (Nat.mul_le_mul hdn (hwC_8n.trans h8r0_n))))
     obtain ⟨_, hGps, hDps, hCps⟩ := hps_bounds _ htb
     have hsz : (prodShiftSLP f.natDegree ((0 + k : ℕ) : ℤ) zs').size ≤ 800 * X ^ 5 + 10 := by
       have h1 := (SLP.size_le_of_constBitsLe hCps).trans (Nat.mul_le_mul_right _ hGps)
@@ -471,7 +476,7 @@ private theorem cost_caseIII_subcase2_zW (_hO : Level0Spec O)
     (fun t => sepFromOneP f a M (prodShiftSLP f.natDegree t zs') wC.tail)
   have htW_bits : bitLen tW ≤ 8 * f.natDegree + 6 :=
     (giantCore_const_bitLen_le hn).2.2.2.2 tW (by omega)
-      (htW_b.2.trans (Int.ofNat_le.2 (by simpa using Nat.mul_le_mul hdn hwC_8n)))
+      (htW_b.2.trans (Int.ofNat_le.2 (by simpa using Nat.mul_le_mul hdn (hwC_8n.trans h8r0_n))))
   have hb2 : 2 ≤ cs[0].leaves.length := by
     by_contra hlt; push Not at hlt
     have hfix := le_fixKer_of_leaves_length_le_one (hch cs[0] (List.getElem_mem _)) hH1_aut0 (by omega)
@@ -523,7 +528,8 @@ private theorem cost_caseIII_subcase2_zW (_hO : Level0Spec O)
 the final Vandermonde tail. -/
 private theorem cost_caseIII_subcase2 (hO : Level0Spec O) (hPS : PraegerSaxl1980)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ) (hn : 0 < f.natDegree)
-    {M fuel Ka Ksc Ksp C_a C_sc C_bp C_mu C_tW C_cb C_step : ℕ}
+    {M r₀ fuel Ka Ksc Ksp C_a C_sc C_bp C_mu C_tW C_cb C_step : ℕ}
+    (hr₀_le : r₀ ≤ f.natDegree)
     (hKa : ∀ (n : ℕ) {α : Type} [DecidableEq α] (act : Perm (Fin n) → α → α)
       (gens : List (Perm (Fin n))) (x₀ : α) (cap : ℕ),
       (actionStabP act gens x₀ cap).cost O ≤ Ka * (cap + n + gens.length + 2) ^ Ka)
@@ -533,25 +539,26 @@ private theorem cost_caseIII_subcase2 (hO : Level0Spec O) (hPS : PraegerSaxl1980
       (pairs : List (Perm (Fin f.natDegree) × Perm (Fin f.natDegree))),
       (sepPairsRelabelP f a M E pairs).cost O ≤
         Ksp * (M + slpMeasure E + pairs.length + inSize f a + 2) ^ Ksp)
-    (hCa_def : Ka * (giantCoreScale f a M + giantCoreScale f a M +
-      giantCoreScale f a M * giantCoreScale f a M + 2) ^ Ka ≤ C_a)
-    (hCsc_def : Ksc * (giantCoreScale f a M + giantCoreScale f a M * giantCoreScale f a M + 2) ^ Ksc ≤ C_sc)
-    (hCmu_def : (giantCoreScale f a M ^ 3 + 1) * (Ksp * (giantCoreScale f a M +
-      (600 * giantCoreScale f a M ^ 4 + 20 * giantCoreScale f a M ^ 2 + 50) +
-      giantCoreScale f a M ^ 3 + giantCoreScale f a M + 2) ^ Ksp) ≤ C_mu)
-    (hCtW_def : (giantCoreScale f a M * giantCoreScale f a M + 1) * (Ksp * (giantCoreScale f a M +
-      (800 * giantCoreScale f a M ^ 5 + 30 * giantCoreScale f a M ^ 3 + 20) +
-      giantCoreScale f a M + giantCoreScale f a M + 2) ^ Ksp) ≤ C_tW)
+    (hCa_def : Ka * (giantCoreScaleOn f a M r₀ + giantCoreScaleOn f a M r₀ +
+      giantCoreScaleOn f a M r₀ * giantCoreScaleOn f a M r₀ + 2) ^ Ka ≤ C_a)
+    (hCsc_def : Ksc * (giantCoreScaleOn f a M r₀ + giantCoreScaleOn f a M r₀ * giantCoreScaleOn f a M r₀ + 2) ^ Ksc ≤ C_sc)
+    (hCmu_def : (giantCoreScaleOn f a M r₀ ^ 3 + 1) * (Ksp * (giantCoreScaleOn f a M r₀ +
+      (600 * giantCoreScaleOn f a M r₀ ^ 4 + 20 * giantCoreScaleOn f a M r₀ ^ 2 + 50) +
+      giantCoreScaleOn f a M r₀ ^ 3 + giantCoreScaleOn f a M r₀ + 2) ^ Ksp) ≤ C_mu)
+    (hCtW_def : (giantCoreScaleOn f a M r₀ * giantCoreScaleOn f a M r₀ + 1) * (Ksp * (giantCoreScaleOn f a M r₀ +
+      (800 * giantCoreScaleOn f a M r₀ ^ 5 + 30 * giantCoreScaleOn f a M r₀ ^ 3 + 20) +
+      giantCoreScaleOn f a M r₀ + giantCoreScaleOn f a M r₀ + 2) ^ Ksp) ≤ C_tW)
     (hih : ∀ (aGens : List (Perm (Fin f.natDegree))) (T : RootTree f.natDegree),
       genGroup aGens ≤ GalLab f ℓ → T.Valid → InAutTree (genGroup aGens) T →
       aGens.length ≤ f.natDegree * f.natDegree →
       (genGroup aGens).relIndex (GalLab f ℓ) * treePotential (genGroup aGens) T ≤ M →
-      fuelMeasure (genGroup aGens) T ≤ fuel →
+      fuelMeasure (genGroup aGens) T ≤ fuel → T.leaves.length ≤ r₀ →
       (giantCoreRecP fuel f a M aGens T).cost O ≤
         2 ^ (2 * T.leaves.length + potLog (genGroup aGens) T) * C_step)
     {cs : List (RootTree f.natDegree)} (hVnode : (RootTree.node cs).Valid)
     (hch : ∀ c ∈ cs, c.Valid) (hnd : (RootTree.node cs).leaves.Nodup)
     (hd2 : 2 ≤ cs.length) (hd5 : 5 ≤ cs.length) (h0 : 0 < cs.length)
+    (hr_r0 : (RootTree.node cs).leaves.length ≤ r₀)
     {A E H₁ : Subgroup (Perm (Fin f.natDegree))}
     {eGens eCosets : List (Perm (Fin f.natDegree))}
     (heGens_eq : genGroup eGens = E) (heGens_len : eGens.length ≤ f.natDegree * f.natDegree)
@@ -579,7 +586,7 @@ private theorem cost_caseIII_subcase2 (hO : Level0Spec O) (hPS : PraegerSaxl1980
       z₁.gates.length ≤ 40 * f.natDegree ^ 4 → z₂.gates.length ≤ 40 * f.natDegree ^ 4 →
       z₁.deg ≤ 20 * f.natDegree ^ 2 → z₂.deg ≤ 20 * f.natDegree ^ 2 →
       z₁.ConstBitsLe (8 * f.natDegree + 6) → z₂.ConstBitsLe (8 * f.natDegree + 6) →
-      ts.length ≤ 8 ^ f.natDegree → (combineSLPsP f a M z₁ z₂ ts).cost O ≤ C_cb)
+      ts.length ≤ 8 ^ r₀ → (combineSLPsP f a M z₁ z₂ ts).cost O ≤ C_cb)
     {out0 : GiantCoreOut f.natDegree} (hout0_spec : GiantCoreRecSpec f ℓ H₁ cs[0] out0)
     {z0 : SLP f.natDegree} (hz0 : out0.zSLP = some z0) :
     let n := f.natDegree
@@ -627,7 +634,7 @@ private theorem cost_caseIII_subcase2 (hO : Level0Spec O) (hPS : PraegerSaxl1980
   generalize hwC : ((transversalStabP n cs blockReps u0Chain out0.cosets eGens).run O).2.map Prod.snd = wC
   obtain ⟨hcost_sc, hcost_tr, hT'_valid, hT'_len, hW_le_E, hW_len, hW_tr, hW_aut_T', hwC_8n, hm_md,
     hpot_W_conserve, hDW_ge, hDW_ge5, hW_fuel_lt, hW_M⟩ :=
-    cost_caseIII_subcase2_W hO hn hKa hKsc hCa_def hCsc_def hVnode hch hnd hd5 h0 heGens_eq heGens_len
+    cost_caseIII_subcase2_W hO hn hKa hKsc hCa_def hCsc_def hVnode hch hnd hd5 h0 hr_r0 heGens_eq heGens_len
       hAG hAaut hE_le_A hE_idx_pos hE_iff hH1_eq blockReps hReps_spec hReps_mt hbr0 hb_pos hbd_eq_r
       hpot_E_node hpot_E_le_A hM hout0_spec hz0 T' rfl u0Chain hu0.symm wG wC hwG.symm hwC.symm
   have htsVal_b := findSepIntP_run_bounds O 0 (r ^ 3)
@@ -638,7 +645,7 @@ private theorem cost_caseIII_subcase2 (hO : Level0Spec O) (hPS : PraegerSaxl1980
     simpa [findBlockProdsP] using htsVal_b.2
   generalize hts : ((findBlockProdsP f a M (cs.map RootTree.leaves) r).run O).2.2 = tsVal at hts1 hts2
   obtain ⟨hcost_mu, hcost_tW, hzW_W, hzW_G30, hzW_G40, hzW_deg14, hzW_CB⟩ :=
-    cost_caseIII_subcase2_zW hO hn hKsp hCmu_def hCtW_def hVnode hch hnd hd5 h0
+    cost_caseIII_subcase2_zW hO hn hr₀_le hKsp hCmu_def hCtW_def hVnode hch hnd hd5 h0
       (hH1_eq.le.trans inf_le_right) blockReps hb_pos hbd_eq_r hout0_spec hz0 wC hwC_8n hm_md
       (potLog (genGroup wG) T') hDW_ge tsVal hts1 hts2
   let s0 := blockProdAtSLP n tsVal cs[0].leaves
@@ -655,7 +662,7 @@ private theorem cost_caseIII_subcase2 (hO : Level0Spec O) (hPS : PraegerSaxl1980
   have houtW_spec := giantCoreRecP_spec hO hPS hg hn fuel wG T'
     (hW_le_A.trans hAG) hT'_valid hW_aut_T' hW_M hW_fuel
   have hcost_outW : (giantCoreRecP fuel f a M wG T').cost O ≤ 2 ^ (2 * r + potLog (genGroup wG) T') * C_step := by
-    have h1 := hih wG T' (hW_le_A.trans hAG) hT'_valid hW_aut_T' hW_len hW_M hW_fuel
+    have h1 := hih wG T' (hW_le_A.trans hAG) hT'_valid hW_aut_T' hW_len hW_M hW_fuel (hT'_len.le.trans hr_r0)
     rwa [hT'_len] at h1
   have hcostW_le : (giantCoreRecP fuel f a M wG T').cost O ≤
       2 ^ (2 * r + (potLog A (.node cs) - 5)) * C_step :=
@@ -670,7 +677,7 @@ private theorem cost_caseIII_subcase2 (hO : Level0Spec O) (hPS : PraegerSaxl1980
             treePotential (genGroup outW.uGens) outW.tree) := by rw [← hmul3]; ring
       _ ≤ (genGroup wG).relIndex A * treePotential (genGroup wG) T' := Nat.mul_le_mul_left _ houtW_spec.pot_conserve
       _ ≤ treePotential A (.node cs) := hpot_W_conserve
-  have hew_8n : ewCosets.tail.length ≤ 8 ^ n := by
+  have hew_8n : ewCosets.tail.length ≤ 8 ^ r₀ := by
     have htl : ewCosets.tail.length ≤ ewCosets.length := by cases ewCosets <;> simp
     refine htl.trans ?_
     have htr := isLeftTransversal_compose houtW_spec.u_le hW_le_E hW_tr houtW_spec.cosets_trans
@@ -679,8 +686,8 @@ private theorem cost_caseIII_subcase2 (hO : Level0Spec O) (hPS : PraegerSaxl1980
     have hleA : (genGroup outW.uGens).relIndex E ≤ (genGroup outW.uGens).relIndex A := by
       rw [← hmul2]; exact Nat.le_mul_of_pos_right _ hE_idx_pos
     exact (hleA.trans ((Nat.le_mul_of_pos_right _ (treePotential_pos_and_le _ houtW_spec.tree_valid).1).trans hpotU)).trans
-      ((treePotential_pos_and_le A hVnode).2.trans (Nat.pow_le_pow_right (by norm_num) (by dsimp only [r, n] at hr_le_n ⊢; omega)))
-  have hall_8n : (composeTransversals eCosets ewCosets).tail.length ≤ 8 ^ n := by
+      ((treePotential_pos_and_le A hVnode).2.trans (Nat.pow_le_pow_right (by norm_num) (by omega)))
+  have hall_8n : (composeTransversals eCosets ewCosets).tail.length ≤ 8 ^ r₀ := by
     have htl : (composeTransversals eCosets ewCosets).tail.length ≤
         (composeTransversals eCosets ewCosets).length := by
       cases composeTransversals eCosets ewCosets <;> simp
@@ -689,7 +696,7 @@ private theorem cost_caseIII_subcase2 (hO : Level0Spec O) (hPS : PraegerSaxl1980
     have htrA := isLeftTransversal_compose (houtW_spec.u_le.trans hW_le_E) hE_le_A hE_tr htrE
     rw [isLeftTransversal_length_eq_relIndex (houtW_spec.u_le.trans hW_le_A) htrA]
     exact ((Nat.le_mul_of_pos_right _ (treePotential_pos_and_le _ houtW_spec.tree_valid).1).trans hpotU).trans
-      ((treePotential_pos_and_le A hVnode).2.trans (Nat.pow_le_pow_right (by norm_num) (by dsimp only [r, n] at hr_le_n ⊢; omega)))
+      ((treePotential_pos_and_le A hVnode).2.trans (Nat.pow_le_pow_right (by norm_num) (by omega)))
   rw [Prog.cost_bind, hu0, Prog.cost_bind, Prog.cost_bind, Prog.cost_bind, Prog.cost_bind, Prog.cost_bind]
   dsimp only
   rw [hwG, hwC, hts, houtW]
@@ -733,8 +740,10 @@ private theorem cost_caseIII_subcase2 (hO : Level0Spec O) (hPS : PraegerSaxl1980
         sepFromOneP f a M (slpAddConstMul zW zSub μ) (composeTransversals wC outW.cosets).tail).run O
       have hμW_b := findSepIntP_run_bounds O 1 (composeTransversals wC outW.cosets).tail.length
         (fun μ => sepFromOneP f a M (slpAddConstMul zW zSub μ) (composeTransversals wC outW.cosets).tail)
-      have hμW_bits : bitLen μW ≤ 8 * f.natDegree + 6 :=
-        (giantCore_const_bitLen_le hn).2.1 μW (by omega) (hμW_b.2.trans (Int.ofNat_le.2 (by omega)))
+      have hμW_bits : bitLen μW ≤ 8 * f.natDegree + 6 := by
+        have hew_8n_n : (composeTransversals wC outW.cosets).tail.length ≤ 8 ^ f.natDegree :=
+          hew_8n.trans (Nat.pow_le_pow_right (by norm_num) hr₀_le)
+        exact (giantCore_const_bitLen_le hn).2.1 μW (by omega) (hμW_b.2.trans (Int.ofNat_le.2 (by omega)))
       have hspW := slpAddConstMul_spec.{0} hzW_W hWS μW
       have hdeg_ew : (slpAddConstMul zW zSub μW).deg ≤ 20 * f.natDegree ^ 2 := by
         have h1 : (slpAddConstMul zW zSub μW).deg ≤ max zW.deg zSub.deg + 2 := hspW.2.2.2.1
@@ -759,12 +768,12 @@ private theorem cost_caseIII_subcase2 (hO : Level0Spec O) (hPS : PraegerSaxl1980
 and the two `actionStabP` cost bounds `≤ C_a`. -/
 private theorem cost_caseIII_setup (O : GOracle)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hn : 0 < f.natDegree)
-    {M Ka C_a : ℕ}
+    {M r₀ Ka C_a : ℕ} (hr₀_pos : 1 ≤ r₀)
     (hKa : ∀ (n : ℕ) {α : Type} [DecidableEq α] (act : Perm (Fin n) → α → α)
       (gens : List (Perm (Fin n))) (x₀ : α) (cap : ℕ),
       (actionStabP act gens x₀ cap).cost O ≤ Ka * (cap + n + gens.length + 2) ^ Ka)
-    (hCa_def : Ka * (giantCoreScale f a M + giantCoreScale f a M +
-      giantCoreScale f a M * giantCoreScale f a M + 2) ^ Ka ≤ C_a)
+    (hCa_def : Ka * (giantCoreScaleOn f a M r₀ + giantCoreScaleOn f a M r₀ +
+      giantCoreScaleOn f a M r₀ * giantCoreScaleOn f a M r₀ + 2) ^ Ka ≤ C_a)
     {cs : List (RootTree f.natDegree)} (hVnode : (RootTree.node cs).Valid)
     (hch : ∀ c ∈ cs, c.Valid) (hnd : (RootTree.node cs).leaves.Nodup)
     (hd2 : 2 ≤ cs.length) (hd5 : 5 ≤ cs.length) (h0 : 0 < cs.length)
@@ -802,8 +811,8 @@ private theorem cost_caseIII_setup (O : GOracle)
     potLog H₁ cs[0] ≤ potLog A (.node cs) ∧
     5 ≤ potLog A (.node cs) := by
   intro E H₁ blockReps
-  let X := giantCoreScale f a M
-  obtain ⟨hnX, _, _, _, _, h64X⟩ := giantCoreScale_le_bounds f a M
+  let X := giantCoreScaleOn f a M r₀
+  obtain ⟨hnX, _, _, _, _, h64X⟩ := giantCoreScaleOn_le_bounds f a M r₀
   have hr_le_n : (RootTree.node cs).leaves.length ≤ f.natDegree := by
     have := hnd.length_le_card; simpa [Fintype.card_fin] using this
   have htop_gen := genGroup_topGens_eq hVnode hreds hAaut
@@ -813,7 +822,7 @@ private theorem cost_caseIII_setup (O : GOracle)
     refine (hKa f.natDegree _ reds false 2).trans ((Nat.mul_le_mul_left Ka (Nat.pow_le_pow_left ?_ Ka)).trans hCa_def)
     have := Nat.mul_le_mul hnX hnX
     have h2X : 2 ≤ X := by
-      have : 2 ≤ 64 ^ f.natDegree := (by norm_num : 2 ≤ 64 ^ 1).trans (Nat.pow_le_pow_right (by norm_num) hn)
+      have : 2 ≤ 64 ^ r₀ := (by norm_num : 2 ≤ 64 ^ 1).trans (Nat.pow_le_pow_right (by norm_num) hr₀_pos)
       dsimp only [X] at *; omega
     dsimp only [X] at *; omega
   have hact_s := isLeftAction_topSign hVnode hAaut
@@ -1096,7 +1105,8 @@ private theorem cost_caseIII_setup (O : GOracle)
 /-- Full Case III cost step (`d ≥ 5`, `d! ≤ 2 * |G_top|`) for `giantCoreRecP`. -/
 theorem cost_caseIII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ) (hn : 0 < f.natDegree)
-    {M fuel Ka Ksc Ksp C_a C_sc C_bp C_mu C_tW C_cb C_step : ℕ}
+    {M r₀ fuel Ka Ksc Ksp C_a C_sc C_bp C_mu C_tW C_cb C_step : ℕ}
+    (hr₀_pos : 1 ≤ r₀) (hr₀_le : r₀ ≤ f.natDegree)
     (hKa : ∀ (n : ℕ) {α : Type} [DecidableEq α] (act : Perm (Fin n) → α → α)
       (gens : List (Perm (Fin n))) (x₀ : α) (cap : ℕ),
       (actionStabP act gens x₀ cap).cost O ≤ Ka * (cap + n + gens.length + 2) ^ Ka)
@@ -1106,25 +1116,26 @@ theorem cost_caseIII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
       (pairs : List (Perm (Fin f.natDegree) × Perm (Fin f.natDegree))),
       (sepPairsRelabelP f a M E pairs).cost O ≤
         Ksp * (M + slpMeasure E + pairs.length + inSize f a + 2) ^ Ksp)
-    (hCa_def : Ka * (giantCoreScale f a M + giantCoreScale f a M +
-      giantCoreScale f a M * giantCoreScale f a M + 2) ^ Ka ≤ C_a)
-    (hCsc_def : Ksc * (giantCoreScale f a M + giantCoreScale f a M * giantCoreScale f a M + 2) ^ Ksc ≤ C_sc)
-    (hCmu_def : (giantCoreScale f a M ^ 3 + 1) * (Ksp * (giantCoreScale f a M +
-      (600 * giantCoreScale f a M ^ 4 + 20 * giantCoreScale f a M ^ 2 + 50) +
-      giantCoreScale f a M ^ 3 + giantCoreScale f a M + 2) ^ Ksp) ≤ C_mu)
-    (hCtW_def : (giantCoreScale f a M * giantCoreScale f a M + 1) * (Ksp * (giantCoreScale f a M +
-      (800 * giantCoreScale f a M ^ 5 + 30 * giantCoreScale f a M ^ 3 + 20) +
-      giantCoreScale f a M + giantCoreScale f a M + 2) ^ Ksp) ≤ C_tW)
+    (hCa_def : Ka * (giantCoreScaleOn f a M r₀ + giantCoreScaleOn f a M r₀ +
+      giantCoreScaleOn f a M r₀ * giantCoreScaleOn f a M r₀ + 2) ^ Ka ≤ C_a)
+    (hCsc_def : Ksc * (giantCoreScaleOn f a M r₀ + giantCoreScaleOn f a M r₀ * giantCoreScaleOn f a M r₀ + 2) ^ Ksc ≤ C_sc)
+    (hCmu_def : (giantCoreScaleOn f a M r₀ ^ 3 + 1) * (Ksp * (giantCoreScaleOn f a M r₀ +
+      (600 * giantCoreScaleOn f a M r₀ ^ 4 + 20 * giantCoreScaleOn f a M r₀ ^ 2 + 50) +
+      giantCoreScaleOn f a M r₀ ^ 3 + giantCoreScaleOn f a M r₀ + 2) ^ Ksp) ≤ C_mu)
+    (hCtW_def : (giantCoreScaleOn f a M r₀ * giantCoreScaleOn f a M r₀ + 1) * (Ksp * (giantCoreScaleOn f a M r₀ +
+      (800 * giantCoreScaleOn f a M r₀ ^ 5 + 30 * giantCoreScaleOn f a M r₀ ^ 3 + 20) +
+      giantCoreScaleOn f a M r₀ + giantCoreScaleOn f a M r₀ + 2) ^ Ksp) ≤ C_tW)
     (hih : ∀ (aGens : List (Perm (Fin f.natDegree))) (T : RootTree f.natDegree),
       genGroup aGens ≤ GalLab f ℓ → T.Valid → InAutTree (genGroup aGens) T →
       aGens.length ≤ f.natDegree * f.natDegree →
       (genGroup aGens).relIndex (GalLab f ℓ) * treePotential (genGroup aGens) T ≤ M →
-      fuelMeasure (genGroup aGens) T ≤ fuel →
+      fuelMeasure (genGroup aGens) T ≤ fuel → T.leaves.length ≤ r₀ →
       (giantCoreRecP fuel f a M aGens T).cost O ≤
         2 ^ (2 * T.leaves.length + potLog (genGroup aGens) T) * C_step)
     {cs : List (RootTree f.natDegree)} (hVnode : (RootTree.node cs).Valid)
     (hch : ∀ c ∈ cs, c.Valid) (hnd : (RootTree.node cs).leaves.Nodup)
     (hd2 : 2 ≤ cs.length) (hd5 : 5 ≤ cs.length) (h0 : 0 < cs.length)
+    (hr_r0 : (RootTree.node cs).leaves.length ≤ r₀)
     {A : Subgroup (Perm (Fin f.natDegree))} {reds : List (Perm (Fin f.natDegree))}
     (hreds : genGroup reds = A) (hreds_len : reds.length ≤ f.natDegree * f.natDegree)
     (hAG : A ≤ GalLab f ℓ) (hAaut : InAutTree A (.node cs))
@@ -1138,7 +1149,7 @@ theorem cost_caseIII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
       z₁.gates.length ≤ 40 * f.natDegree ^ 4 → z₂.gates.length ≤ 40 * f.natDegree ^ 4 →
       z₁.deg ≤ 20 * f.natDegree ^ 2 → z₂.deg ≤ 20 * f.natDegree ^ 2 →
       z₁.ConstBitsLe (8 * f.natDegree + 6) → z₂.ConstBitsLe (8 * f.natDegree + 6) →
-      ts.length ≤ 8 ^ f.natDegree → (combineSLPsP f a M z₁ z₂ ts).cost O ≤ C_cb)
+      ts.length ≤ 8 ^ r₀ → (combineSLPsP f a M z₁ z₂ ts).cost O ≤ C_cb)
     {preCost : ℕ}
     (hloc : preCost + 2 * C_a + (C_sc + C_a + 2 * C_bp + C_mu + C_tW + 2 * C_cb) ≤ C_step) :
     let n := f.natDegree
@@ -1202,7 +1213,7 @@ theorem cost_caseIII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
   obtain ⟨hcost_even, hcost_ch, heG_len, hh1_len, hE_le, hE_idx_pos, hE_iff, hE_tr, hH1_eq,
     hH1_le_A, hH1_aut0, hReps_spec, hReps_mt, hbr0, hb_pos, hcs_len_b, hbd_eq_r,
     hpot_E_node, hpot_E_le_A, hAd_M, hH1_M, hH1_log, hpot5⟩ :=
-    cost_caseIII_setup O hn hKa hCa_def hVnode hch hnd hd2 hd5 h0 hreds hreds_len hAG hAaut
+    cost_caseIII_setup O hn hr₀_pos hKa hCa_def hVnode hch hnd hd2 hd5 h0 hreds hreds_len hAG hAaut
       htrans hGiant hM eGens eOrb heRes h1Gens childOrb hchRes
   have h5b_le_r : 5 * cs[0].leaves.length ≤ (RootTree.node cs).leaves.length := by
     rw [← hbd_eq_r, mul_comm]; exact Nat.mul_le_mul_left _ hd5
@@ -1214,7 +1225,7 @@ theorem cost_caseIII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
     exact giantCoreRecP_spec hO hPS hg hn fuel h1Gens cs[0]
       (hH1_le_A.trans hAG) (hch cs[0] (List.getElem_mem _)) hH1_aut0 hH1_M hH1_fuel
   have hcost_out0 := hih h1Gens cs[0] (hH1_le_A.trans hAG) (hch cs[0] (List.getElem_mem _))
-    hH1_aut0 hh1_len hH1_M hH1_fuel
+    hH1_aut0 hh1_len hH1_M hH1_fuel (by omega)
   have hcost_out0' : (giantCoreRecP fuel f a M h1Gens cs[0]).cost O ≤
       2 ^ (2 * (RootTree.node cs).leaves.length - 3 + potLog A (.node cs)) * C_step :=
     hcost_out0.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) (by omega)))
@@ -1240,8 +1251,8 @@ theorem cost_caseIII_step (hO : Level0Spec O) (hPS : PraegerSaxl1980)
       _ ≤ 2 ^ (2 * (RootTree.node cs).leaves.length + potLog A (.node cs)) * C_step := Nat.mul_le_mul_right _ hcc
   | some z0 =>
     dsimp only
-    have hsub2 := cost_caseIII_subcase2 hO hPS hg hn hKa hKsc hKsp hCa_def hCsc_def hCmu_def hCtW_def
-      hih hVnode hch hnd hd2 hd5 h0 rfl heG_len hAG hAaut htrans hE_le hE_idx_pos hE_iff hE_tr
+    have hsub2 := cost_caseIII_subcase2 hO hPS hg hn hr₀_le hKa hKsc hKsp hCa_def hCsc_def hCmu_def hCtW_def
+      hih hVnode hch hnd hd2 hd5 h0 hr_r0 rfl heG_len hAG hAaut htrans hE_le hE_idx_pos hE_iff hE_tr
       hH1_eq (blockRepsFromOrb childOrb) hReps_spec hReps_mt hbr0 hb_pos hcs_len_b hbd_eq_r
       hpot_E_node hpot_E_le_A hAd_M hM hfuel hcost_bp hcomb_all hout0_spec hz0
     have hsub2_eq :

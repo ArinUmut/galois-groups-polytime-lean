@@ -1,5 +1,6 @@
 import GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.SetupCore
 import GaloisGroups.E2E.Primitive.WreathLift.AlgebraicLemmas
+import GaloisGroups.E2E.Primitive.WreathLift.SingleExp
 import GaloisGroups.E2E.Primitive.Spec
 
 /-!
@@ -486,5 +487,138 @@ theorem paQuotientLiftP_cost {O : GOracle} {stage : RootStageProg} {nf : NFSubPr
   · simp [Prog.cost_pure', G]
 
 end Proofs
+
+/-! ### 6. Concrete `PAWreathLiftOps` instance, unconditional bounds, and `PAWreathLiftSpec` -/
+
+/-- Concrete computable `PAWreathLiftOps` instance backed by `WreathLift.SingleExp`. -/
+def paWreathLiftOps : PAWreathLiftOps where
+  singleExpGalP := GaloisGroups.E2E.Primitive.singleExpGalP
+  case2WreathLiftP := GaloisGroups.E2E.Primitive.case2WreathLiftP
+  c2TopGalP := GaloisGroups.E2E.Primitive.c2TopGalP
+
+#assert_computable GaloisGroups.E2E.Primitive.PhaseB_PA_Classical.paWreathLiftOps
+
+noncomputable section ConcreteProofs
+
+/-- Explicit open obligation (`AGENTS.md §13`) for imprimitive inputs `(g, a_g, ℓ_g)` with
+`g.natDegree = r` and `4 ^ r < Nat.card (GalLab g ℓ_g)` in `singleExpGalP` (and `c2TopGalP`).
+Primitive inputs (`singleExpGalP_prim_spec`) and small groups `Nat.card (GalLab g ℓ_g) ≤ 4 ^ r`
+(`singleExpGalP_small_spec`) are proved unconditionally. -/
+def SingleExpImpLargeSpec (O : GOracle) (stage : RootStageProg) (nf : NFSubProg) : Prop :=
+  ∀ {g : ℤ[X]} {a_g : List (ℚ × ℚ)} {ℓ_g : Labelling g},
+    GoodInput g a_g ℓ_g → ¬ IsPrimitiveGal g → 4 ^ g.natDegree < Nat.card (GalLab g ℓ_g) →
+    (∀ gens, (singleExpGalP stage nf g a_g g.natDegree).run O = some gens →
+      genGroup gens = GalLab g ℓ_g) ∧
+    (∃ gens, (singleExpGalP stage nf g a_g g.natDegree).run O = some gens ∧
+      genGroup gens = GalLab g ℓ_g)
+
+/-- Explicit open obligation (`AGENTS.md §13`) for `case2WreathLiftP` soundness and completeness
+under `PACase2LiftHyp` (resolvent/Kummer Case-2 lifting in `Wr cand.m cand.l`). The runtime bound
+`case2_cost` is proved unconditionally. -/
+def Case2WreathLiftCorrect (O : GOracle) (stage : RootStageProg) (nf : NFSubProg) : Prop :=
+  ∀ {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
+    {cand : CartProdCand f.natDegree} {td : CoordTowerData f.natDegree cand}
+    (coordAlign : Fin cand.l → Perm (Fin cand.m))
+    (topGens : List (Perm (Fin cand.l))) (baseGens : List (Perm (Fin cand.m))) (baseCap : ℕ),
+    PACase2LiftHyp a ℓ td coordAlign topGens baseGens baseCap →
+    (∀ wrGens : List (Wr cand.m cand.l),
+      (case2WreathLiftP stage nf f a
+        (fun c => coordTopSLP cand td.c₀ td.c₁ c)
+        (fun c j => coordFiberSLP cand td.c₀ c ((coordAlign c).symm j))
+        td.baseNF topGens baseGens baseCap).run O = some wrGens →
+      Subgroup.closure {w | w ∈ wrGens} = (GalLab f ℓ).comap (paAlignedWrHom cand coordAlign)) ∧
+    (∃ wrGens : List (Wr cand.m cand.l),
+      (case2WreathLiftP stage nf f a
+        (fun c => coordTopSLP cand td.c₀ td.c₁ c)
+        (fun c j => coordFiberSLP cand td.c₀ c ((coordAlign c).symm j))
+        td.baseNF topGens baseGens baseCap).run O = some wrGens ∧
+      Subgroup.closure {w | w ∈ wrGens} = (GalLab f ℓ).comap (paAlignedWrHom cand coordAlign))
+
+/-- Unconditional generator-length bound `≤ g.natDegree ^ 2` for `paWreathLiftOps.singleExpGalP`. -/
+theorem paWreathLiftOps_singleExp_len_le (O : GOracle) (stage : RootStageProg) (nf : NFSubProg)
+    (g : ℤ[X]) (a_g : List (ℚ × ℚ)) (r : ℕ) {gens : List (Perm (Fin g.natDegree))}
+    (hrun : (paWreathLiftOps.singleExpGalP stage nf g a_g r).run O = some gens) :
+    gens.length ≤ g.natDegree ^ 2 :=
+  GaloisGroups.E2E.Primitive.singleExpGalP_len_le O stage nf g a_g r hrun
+
+/-- Unconditional generator-length bound `≤ f.natDegree ^ 2` for `paTopGalP paWreathLiftOps`,
+directly matching `PATopGalLenBound O stage nf paWreathLiftOps 2`. -/
+theorem paWreathLiftOps_paTopGalP_len_le (O : GOracle) (stage : RootStageProg) (nf : NFSubProg) :
+    ∀ f a (cand : CartProdCand f.natDegree) (td : CoordTowerData f.natDegree cand) topGens,
+      (paTopGalP paWreathLiftOps stage nf f a cand td).run O = some topGens →
+      topGens.length ≤ f.natDegree ^ 2 := by
+  intro f a cand td topGens hrun
+  unfold paTopGalP at hrun
+  split_ifs at hrun with hguard hdeg
+  · simp only [Prog.run_bind] at hrun
+    cases hsub : (paWreathLiftOps.singleExpGalP stage nf td.topPoly td.topApprox cand.l).run O with
+    | none => rw [hsub] at hrun; cases hrun
+    | some gens =>
+      rw [hsub] at hrun
+      have htg : gens.map (fun σ => Equiv.permCongr (finCongr hdeg) σ) = topGens :=
+        Option.some.inj (by simpa [Prog.run_pure'] using hrun)
+      subst htg
+      rw [List.length_map]
+      have hlen := paWreathLiftOps_singleExp_len_le O stage nf td.topPoly td.topApprox cand.l hsub
+      have hl_le : cand.l ≤ f.natDegree := Nat.lt_two_pow_self.le.trans hguard
+      calc gens.length ≤ td.topPoly.natDegree ^ 2 := hlen
+        _ = cand.l ^ 2 := by rw [hdeg]
+        _ ≤ f.natDegree ^ 2 := Nat.pow_le_pow_left hl_le 2
+  all_goals simp at hrun
+
+/-- Unconditional primitive soundness & completeness of `paWreathLiftOps.singleExpGalP`. -/
+theorem paWreathLiftOps_prim_spec {O : GOracle} (hO : Level0Spec O) (hlit : PrimitiveLiterature)
+    (stage : RootStageProg) (nf : NFSubProg) {g : ℤ[X]} {a_g : List (ℚ × ℚ)} {ℓ_g : Labelling g}
+    {r : ℕ} (hg : GoodInput g a_g ℓ_g) (hprim : IsPrimitiveGal g) (hdeg : g.natDegree = r) :
+    ∃ gens, (paWreathLiftOps.singleExpGalP stage nf g a_g r).run O = some gens ∧
+      genGroup gens = GalLab g ℓ_g :=
+  singleExpGalP_prim_spec hO stage hlit nf hg hprim (le_of_eq hdeg)
+
+/-- Unconditional small-group (`|Gal(g)| ≤ 4 ^ deg g`) soundness & completeness of
+`paWreathLiftOps.singleExpGalP` (both primitive and imprimitive inputs). -/
+theorem paWreathLiftOps_small_spec {O : GOracle} (hO : Level0Spec O)
+    (stage : RootStageProg) (nf : NFSubProg) {g : ℤ[X]} {a_g : List (ℚ × ℚ)} {ℓ_g : Labelling g}
+    {r : ℕ} (hg : GoodInput g a_g ℓ_g) (hdeg : g.natDegree = r)
+    (hcard : Nat.card (GalLab g ℓ_g) ≤ 4 ^ g.natDegree) :
+    ∃ gens, (paWreathLiftOps.singleExpGalP stage nf g a_g r).run O = some gens ∧
+      genGroup gens = GalLab g ℓ_g :=
+  singleExpGalP_small_spec hO stage nf hg (le_of_eq hdeg) hcard
+
+/-- Instantiation of `PAWreathLiftSpec` for `paWreathLiftOps`, discharging all runtime bounds,
+primitive inputs, and small-group (`|G| ≤ 4 ^ r`) inputs unconditionally, and recording
+`SingleExpImpLargeSpec` and `Case2WreathLiftCorrect` as explicit hypotheses. -/
+theorem paWreathLiftOps_spec {O : GOracle} (hO : Level0Spec O) (hA : AnsSizeBound O)
+    (hlit : PrimitiveLiterature) {stage : RootStageProg} {nf : NFSubProg} (hnf : CitedNFSubAlg nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf) :
+    PAWreathLiftSpec O stage nf paWreathLiftOps := by
+  have hsingle_all : ∀ {g : ℤ[X]} {a_g : List (ℚ × ℚ)} {ℓ_g : Labelling g} {r : ℕ},
+      GoodInput g a_g ℓ_g → g.natDegree = r →
+      (∀ gens, (singleExpGalP stage nf g a_g r).run O = some gens → genGroup gens = GalLab g ℓ_g) ∧
+      (∃ gens, (singleExpGalP stage nf g a_g r).run O = some gens ∧ genGroup gens = GalLab g ℓ_g) := by
+    intro g a_g ℓ_g r hg hdeg
+    by_cases hp : IsPrimitiveGal g
+    · obtain ⟨res, hres, hgal⟩ := singleExpGalP_prim_spec hO stage hlit nf hg hp (le_of_eq hdeg)
+      exact ⟨fun gens hrun => by rw [hres] at hrun; injection hrun with heq; exact heq ▸ hgal,
+        ⟨res, hres, hgal⟩⟩
+    · by_cases hcard : Nat.card (GalLab g ℓ_g) ≤ 4 ^ g.natDegree
+      · obtain ⟨res, hres, hgal⟩ := singleExpGalP_small_spec hO stage nf hg (le_of_eq hdeg) hcard
+        exact ⟨fun gens hrun => by rw [hres] at hrun; injection hrun with heq; exact heq ▸ hgal,
+          ⟨res, hres, hgal⟩⟩
+      · subst hdeg
+        exact himp hg hp (by omega)
+  exact
+    { singleExp_sound := fun hg hdeg => (hsingle_all hg hdeg).1
+      singleExp_complete := fun hg hdeg => (hsingle_all hg hdeg).2
+      singleExp_cost := singleExpGalP_cost_pa hO hA stage hnf
+      case2_sound := fun coordAlign topGens baseGens baseCap hhyp =>
+        (hcase2 coordAlign topGens baseGens baseCap hhyp).1
+      case2_complete := fun coordAlign topGens baseGens baseCap hhyp =>
+        (hcase2 coordAlign topGens baseGens baseCap hhyp).2
+      case2_cost := case2WreathLiftP_cost hO hA stage nf
+      c2Top_sound := fun hg hdeg => (hsingle_all hg hdeg).1
+      c2Top_complete := fun hg hdeg => (hsingle_all hg hdeg).2
+      c2Top_cost := c2TopGalP_cost_pa hO hA stage hnf }
+
+end ConcreteProofs
 
 end GaloisGroups.E2E.Primitive.PhaseB_PA_Classical
