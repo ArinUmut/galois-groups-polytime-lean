@@ -2446,4 +2446,28 @@ open GaloisGroups.E2E.Primitive
 #print axioms GaloisGroups.E2E.Primitive.giantLinkSocle_of_blockData
 #print axioms GaloisGroups.E2E.Primitive.final_bound
 
+-- Cameron branch, PA-F1 branch, G4 elliptic-plane cycles, Case 2 separation helpers, F3.cl b = 1 Dickson input
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.cameronBranchProgWith_isPABranchAlg
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.cameronBranchProg_isPABranchAlg
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.cameronPolyProgWith_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.cameronPolyProgWith_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.cameronPolyProgWith_cost
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.cameronPolyProgWith_isPABranchAlg
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.paF1BranchProgWith_isPABranchAlg
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.paF1BranchProg_isPABranchAlg
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.paF1BranchProg_sound
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.paF1BranchProg_complete
+#print axioms GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.paF1BranchProg_cost
+#print axioms GaloisGroups.E2E.Primitive.PhaseD_AS.G4Outer.g4EllProdSLP_eval
+#print axioms GaloisGroups.E2E.Primitive.PhaseD_AS.G4Outer.g4EllProdSLP_perm_sign
+#print axioms GaloisGroups.E2E.Primitive.findBetaSepParamsP_spec
+#print axioms GaloisGroups.E2E.Primitive.cost_findBetaSepParamsP
+#print axioms GaloisGroups.E2E.Primitive.findThetaSepP_spec
+#print axioms GaloisGroups.E2E.Primitive.cost_findThetaSepP
+#print axioms GaloisGroups.E2E.Primitive.findTransversalSepP_spec
+#print axioms GaloisGroups.E2E.Primitive.cost_findTransversalSepP
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.orthGeomBuild_wf
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.orthGeomOfModel?_isSome
+#print axioms GaloisGroups.E2E.Primitive.PhaseC_HA.f2qCheckB_of_valid
+
 end PrimitiveLayer2

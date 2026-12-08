@@ -521,3 +521,8 @@ import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClB1Outer
 import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClBGe2Outer
 import GaloisGroups.E2E.Primitive.WreathLift.SubgroupInvRec
 import GaloisGroups.E2E.Primitive.WreathLift.SubgroupInvSLP
+import GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.PhaseB_PA_Cameron_F1
+import GaloisGroups.E2E.Primitive.PhaseD_AS.G4Outer.SepOrthEllCycles
+import GaloisGroups.E2E.Primitive.WreathLift.Case2Sub2aHelpers
+import GaloisGroups.E2E.Primitive.WreathLift.Case2Sub2aHelpers2
+import GaloisGroups.E2E.Primitive.PhaseC_HA.F3ClB1Dickson

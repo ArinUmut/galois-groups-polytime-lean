@@ -549,4 +549,13 @@ open GaloisGroups.E2E.Primitive
   GaloisGroups.E2E.Primitive.Main.primitiveQRHFreeBranchP
   GaloisGroups.E2E.Primitive.Main.primitiveQRHFreeProg
 
+-- Cameron, PA-F1, G4 elliptic cycles, Case 2 separation, F3.cl b = 1 Dickson input
+#assert_computable GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.cameronBranchProg
+#assert_computable GaloisGroups.E2E.Primitive.PhaseB_PA_Cameron_F1.paF1BranchProg
+#assert_computable GaloisGroups.E2E.Primitive.PhaseD_AS.G4Outer.g4EllProdSLP
+#assert_computable GaloisGroups.E2E.Primitive.findBetaSepParamsP
+#assert_computable GaloisGroups.E2E.Primitive.findThetaSepP
+#assert_computable GaloisGroups.E2E.Primitive.findTransversalSepP
+#assert_computable GaloisGroups.E2E.Primitive.PhaseC_HA.orthGeomOfModel?
+
 end PrimitiveLayer2
