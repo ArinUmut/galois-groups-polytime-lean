@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import json
 import os
 import re
@@ -153,6 +154,58 @@ def locks_overlap(a: str, b: str) -> bool:
     return a == b or a.startswith(b + "/") or b.startswith(a + "/")
 
 
+def load_tasks(run_dir: Path) -> dict[str, Any]:
+    p = run_dir / "tasks.json"
+    if not p.exists():
+        return {"tasks": []}
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def save_tasks(run_dir: Path, data: dict[str, Any]) -> None:
+    atomic_write_json(run_dir / "tasks.json", data)
+
+
+def compute_ready_tasks(roster: dict[str, Any], task_data: dict[str, Any]) -> tuple[int, int, list[dict[str, Any]]]:
+    act = active_members(roster)
+    cap = roster["max_members"]
+    free_slots = max(0, cap - len(act))
+    active_locks = [lk for m in act for lk in m.get("locks", [])]
+    tasks = task_data.get("tasks", [])
+    done_ids = {t["id"] for t in tasks if t["status"] == "DONE"}
+    ready: list[dict[str, Any]] = []
+    for t in tasks:
+        if t["status"] != "QUEUED":
+            continue
+        if any(d not in done_ids for d in t.get("deps", [])):
+            continue
+        t_locks = t.get("locks", [])
+        if any(locks_overlap(ex, nl) for ex in active_locks for nl in t_locks):
+            continue
+        ready.append(t)
+    ready.sort(key=lambda t: (t.get("priority", 10), t["id"]))
+    return len(act), free_slots, ready
+
+
+def emit_steering_and_async_notices(run_dir: Path, roster: dict[str, Any]) -> None:
+    steering = run_dir / "USER_STEERING.md"
+    if steering.exists():
+        digest = hashlib.sha256(steering.read_bytes()).hexdigest()[:12]
+        print(
+            f"STEERING_NOTICE: USER_STEERING.md present (sha256={digest}) "
+            f"— read {steering} and apply immediately"
+        )
+    task_data = load_tasks(run_dir)
+    if task_data.get("tasks"):
+        act_count, free_slots, ready = compute_ready_tasks(roster, task_data)
+        if free_slots > 0 and ready:
+            picks = ",".join(f"{t['id']}({t['tier']})" for t in ready[:free_slots])
+            print(
+                f"ASYNC_IDLE_SLOTS: active={act_count}/{roster['max_members']} "
+                f"free_slots={free_slots} ready_now=[{picks}] "
+                "— dispatch immediately without waiting for stragglers"
+            )
+
+
 def emit_tier_balance_notice(roster: dict[str, Any]) -> None:
     workers = [m for m in active_members(roster) if m["role"] != "orchestrator"]
     if len(workers) < 3:
@@ -184,6 +237,7 @@ def cmd_init(args: argparse.Namespace) -> None:
         "lake_lock": None,
     }
     save_roster(run_dir, roster)
+    save_tasks(run_dir, {"tasks": []})
     (run_dir / "board.jsonl").write_text("", encoding="utf-8")
     print(f"SWARM_INIT: OK dir={run_dir} max_members={args.max_members} title={args.title}")
 
@@ -242,6 +296,7 @@ def cmd_add(args: argparse.Namespace) -> None:
         f"model={model_id} effort={effort} active={len(act) + 1}/{cap} seq={msg['seq']}"
     )
     emit_tier_balance_notice(roster)
+    emit_steering_and_async_notices(run_dir, roster)
 
 
 def cmd_post(args: argparse.Namespace) -> None:
@@ -253,10 +308,12 @@ def cmd_post(args: argparse.Namespace) -> None:
         roster["members"][args.sender]["last_post_utc"] = entry["ts"]
         save_roster(run_dir, roster)
     print(f"POSTED: seq={entry['seq']} from={args.sender} mentions={entry['mentions']}")
+    emit_steering_and_async_notices(run_dir, roster)
 
 
 def cmd_read(args: argparse.Namespace) -> None:
     run_dir = Path(args.run_dir)
+    roster = load_roster(run_dir)
     entries = read_board_entries(run_dir)
     if args.seqs:
         wanted = {int(x) for x in args.seqs.split(",") if x.strip()}
@@ -271,6 +328,7 @@ def cmd_read(args: argparse.Namespace) -> None:
         print(f"#{e['seq']} [{e['ts']}] {e['from']}: {e['text']}")
     head = entries[-1]["seq"] if entries else 0
     print(f"BOARD_HEAD: {head} shown={len(selected)}")
+    emit_steering_and_async_notices(run_dir, roster)
 
 
 def cmd_status(args: argparse.Namespace) -> None:
@@ -299,6 +357,7 @@ def cmd_status(args: argparse.Namespace) -> None:
             f"parked={m['parked_seq']} | last_post={m['last_post_seq']} | idle_min={idle:.1f}"
             f"{' | STALLED' if stalled else ''} | id={m['agent_id'] or '-'}"
         )
+    emit_steering_and_async_notices(run_dir, roster)
 
 
 def cmd_locks(args: argparse.Namespace) -> None:
@@ -402,6 +461,143 @@ def cmd_kill(args: argparse.Namespace) -> None:
     save_roster(run_dir, roster)
     append_board(run_dir, args.sender, f"@{args.name} [KILLED] retired and locks released.")
     print(f"KILLED: {args.name} active={len(active_members(roster))}/{roster['max_members']}")
+    emit_steering_and_async_notices(run_dir, roster)
+
+
+def cmd_task_add(args: argparse.Namespace) -> None:
+    run_dir = Path(args.run_dir)
+    roster = load_roster(run_dir)
+    if args.tier not in ALLOWED_TIERS:
+        sys.exit(f"ERROR: tier '{args.tier}' not allowed; choose from {list(ALLOWED_TIERS.keys())}")
+    data = load_tasks(run_dir)
+    tid = args.id.strip()
+    if any(t["id"] == tid for t in data["tasks"]):
+        sys.exit(f"ERROR: task '{tid}' already exists")
+    deps = [x.strip() for x in args.deps.split(",") if x.strip()] if args.deps else []
+    locks = [normalize_lock(x) for x in args.locks.split(",") if x.strip()] if args.locks else []
+    data["tasks"].append(
+        {
+            "id": tid,
+            "tier": args.tier,
+            "locks": locks,
+            "deps": deps,
+            "priority": args.priority,
+            "brief": args.brief,
+            "status": "QUEUED",
+            "worker": "",
+            "created_utc": utc_now(),
+        }
+    )
+    save_tasks(run_dir, data)
+    print(f"TASK_ADDED: id={tid} tier={args.tier} pri={args.priority} deps={','.join(deps) or 'none'}")
+    emit_steering_and_async_notices(run_dir, roster)
+
+
+def cmd_task_start(args: argparse.Namespace) -> None:
+    run_dir = Path(args.run_dir)
+    roster = load_roster(run_dir)
+    data = load_tasks(run_dir)
+    t = next((x for x in data["tasks"] if x["id"] == args.id), None)
+    if not t:
+        sys.exit(f"ERROR: unknown task '{args.id}'")
+    if t["status"] != "QUEUED":
+        sys.exit(f"ERROR: task '{args.id}' is {t['status']}, not QUEUED")
+    done_ids = {x["id"] for x in data["tasks"] if x["status"] == "DONE"}
+    missing = [d for d in t.get("deps", []) if d not in done_ids]
+    if missing:
+        sys.exit(f"ERROR: task '{args.id}' blocked on unfinished deps: {missing}")
+
+    add_ns = argparse.Namespace(
+        run_dir=str(run_dir),
+        name=args.name,
+        tier=t["tier"],
+        role="worker",
+        brief=f"[TASK {t['id']}] {t['brief']}",
+        locks=",".join(t.get("locks", [])),
+        workspace=args.workspace,
+        sender=args.sender,
+        agent_id=args.agent_id,
+    )
+    cmd_add(add_ns)
+    t["status"] = "RUNNING"
+    t["worker"] = args.name
+    t["started_utc"] = utc_now()
+    save_tasks(run_dir, data)
+    print(f"TASK_STARTED: id={t['id']} worker={args.name} tier={t['tier']}")
+
+
+def cmd_task_done(args: argparse.Namespace) -> None:
+    run_dir = Path(args.run_dir)
+    roster = load_roster(run_dir)
+    data = load_tasks(run_dir)
+    t = next((x for x in data["tasks"] if x["id"] == args.id), None)
+    if not t:
+        sys.exit(f"ERROR: unknown task '{args.id}'")
+    t["status"] = args.status
+    t["finished_utc"] = utc_now()
+    if args.summary:
+        t["summary"] = args.summary
+    worker = t.get("worker", "")
+    if worker and worker in roster["members"] and roster["members"][worker]["state"] != "killed":
+        roster["members"][worker]["state"] = "killed"
+        roster["members"][worker]["locks"] = []
+        if roster.get("lake_lock") == worker:
+            roster["lake_lock"] = None
+        save_roster(run_dir, roster)
+        append_board(
+            run_dir,
+            args.sender,
+            f"@{worker} [TASK_{args.status} {t['id']}] retired and locks released. {args.summary}".strip(),
+        )
+    save_tasks(run_dir, data)
+    print(f"TASK_DONE: id={t['id']} status={args.status} worker={worker or '-'}")
+    act_count, free_slots, ready = compute_ready_tasks(roster, data)
+    if free_slots > 0 and ready:
+        picks = ",".join(f"{x['id']}({x['tier']})" for x in ready[:free_slots])
+        print(f"ASYNC_DISPATCH_AVAILABLE: free_slots={free_slots} dispatch_now=[{picks}]")
+    emit_steering_and_async_notices(run_dir, roster)
+
+
+def cmd_ready(args: argparse.Namespace) -> None:
+    run_dir = Path(args.run_dir)
+    roster = load_roster(run_dir)
+    data = load_tasks(run_dir)
+    act_count, free_slots, ready = compute_ready_tasks(roster, data)
+    print(f"READY: active={act_count}/{roster['max_members']} free_slots={free_slots} count={len(ready)}")
+    for t in ready:
+        locks_str = ",".join(t["locks"]) if t["locks"] else "-"
+        deps_str = ",".join(t["deps"]) if t["deps"] else "none"
+        print(f"  - {t['id']} | tier={t['tier']} | pri={t['priority']} | deps={deps_str} | locks={locks_str} | {t['brief']}")
+    if free_slots > 0 and ready:
+        picks = ",".join(f"{x['id']}({x['tier']})" for x in ready[:free_slots])
+        print(f"ASYNC_DISPATCH_AVAILABLE: free_slots={free_slots} dispatch_now=[{picks}]")
+    emit_steering_and_async_notices(run_dir, roster)
+
+
+def cmd_wait_next(args: argparse.Namespace) -> None:
+    """Wait without shell polling until any new board message matching target/keywords arrives."""
+    run_dir = Path(args.run_dir)
+    deadline = time.monotonic() + args.timeout
+    since = args.since
+    while True:
+        with run_mutex(run_dir):
+            entries = read_board_entries(run_dir)
+            roster = load_roster(run_dir)
+        newer = [e for e in entries if e["seq"] > since]
+        if args.target:
+            newer = [e for e in newer if args.target in e["mentions"] or "all" in e["mentions"]]
+        if newer:
+            for e in newer:
+                print(f"#{e['seq']} [{e['ts']}] {e['from']}: {e['text']}")
+            print(f"WAIT_WAKE: head={entries[-1]['seq']} new={len(newer)}")
+            emit_steering_and_async_notices(run_dir, roster)
+            return
+        if time.monotonic() >= deadline:
+            head = entries[-1]["seq"] if entries else 0
+            print(f"WAIT_TIMEOUT: head={head} waited={args.timeout}s")
+            emit_steering_and_async_notices(run_dir, roster)
+            return
+        time.sleep(0.25)
 
 
 def cmd_lake_lock(args: argparse.Namespace) -> None:
@@ -505,12 +701,53 @@ def main() -> None:
     sp.add_argument("--owner", required=True)
     sp.set_defaults(func=cmd_lake_lock)
 
+    sp = sub.add_parser("task-add")
+    sp.add_argument("run_dir")
+    sp.add_argument("--id", required=True)
+    sp.add_argument("--tier", required=True)
+    sp.add_argument("--locks", default="")
+    sp.add_argument("--deps", default="")
+    sp.add_argument("--priority", type=int, default=10)
+    sp.add_argument("--brief", required=True)
+    sp.set_defaults(func=cmd_task_add)
+
+    sp = sub.add_parser("task-start")
+    sp.add_argument("run_dir")
+    sp.add_argument("--id", required=True)
+    sp.add_argument("--name", required=True)
+    sp.add_argument("--workspace", default="inherit")
+    sp.add_argument("--sender", default="orch")
+    sp.add_argument("--agent-id", default="")
+    sp.set_defaults(func=cmd_task_start)
+
+    sp = sub.add_parser("task-done")
+    sp.add_argument("run_dir")
+    sp.add_argument("--id", required=True)
+    sp.add_argument("--status", choices=["DONE", "FAILED"], default="DONE")
+    sp.add_argument("--summary", default="")
+    sp.add_argument("--sender", default="orch")
+    sp.set_defaults(func=cmd_task_done)
+
+    sp = sub.add_parser("ready")
+    sp.add_argument("run_dir")
+    sp.set_defaults(func=cmd_ready)
+
+    sp = sub.add_parser("wait-next")
+    sp.add_argument("run_dir")
+    sp.add_argument("--since", type=int, required=True)
+    sp.add_argument("--for", dest="target", default="")
+    sp.add_argument("--timeout", type=float, default=300.0)
+    sp.set_defaults(func=cmd_wait_next)
+
     args = p.parse_args()
     run_dir = Path(args.run_dir)
     if args.cmd != "init" and not (run_dir / "roster.json").exists():
         sys.exit(f"ERROR: no swarm run at {run_dir} (roster.json missing); check the run directory path")
-    with run_mutex(run_dir):
+    if args.cmd == "wait-next":
         args.func(args)
+    else:
+        with run_mutex(run_dir):
+            args.func(args)
 
 
 if __name__ == "__main__":

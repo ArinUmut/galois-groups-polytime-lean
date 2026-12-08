@@ -135,6 +135,48 @@ class TestSwarmCtl(unittest.TestCase):
             r = run_ctl("status", td, "--stale-minutes", "0.0001")
             self.assertIn("STALLED", r.stdout)
 
+    def test_04_async_rolling_slot_dag_steering_and_wait_next(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            self.assertEqual(run_ctl("init", td, "--title", "async", "--max-members", "3").returncode, 0)
+            self.assertEqual(
+                run_ctl("add", td, "--name", "orch", "--role", "orchestrator", "--tier", "sonnet-high", "--brief", "coord").returncode, 0
+            )
+            (Path(td) / "USER_STEERING.md").write_text("Async rolling-slot required\n", encoding="utf-8")
+
+            self.assertEqual(run_ctl("task-add", td, "--id", "t1", "--tier", "haiku-high", "--locks", "G/A.lean", "--priority", "1", "--brief", "Mod A").returncode, 0)
+            self.assertEqual(run_ctl("task-add", td, "--id", "t2", "--tier", "haiku-xhigh", "--locks", "G/B.lean", "--priority", "2", "--brief", "Mod B").returncode, 0)
+            self.assertEqual(run_ctl("task-add", td, "--id", "t3", "--tier", "haiku-high", "--locks", "G/A.lean", "--deps", "t1", "--priority", "3", "--brief", "After A").returncode, 0)
+            self.assertEqual(run_ctl("task-add", td, "--id", "t4", "--tier", "haiku-xhigh", "--locks", "G/C.lean", "--priority", "4", "--brief", "Mod C").returncode, 0)
+
+            r = run_ctl("ready", td)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("STEERING_NOTICE:", r.stdout)
+            self.assertIn("free_slots=2", r.stdout)
+            self.assertIn("dispatch_now=[t1(haiku-high),t2(haiku-xhigh)]", r.stdout)
+            self.assertNotIn("t3(", r.stdout)
+
+            # Start t1 and t2 (fills 3/3 active cap)
+            self.assertEqual(run_ctl("task-start", td, "--id", "t1", "--name", "w1").returncode, 0)
+            self.assertEqual(run_ctl("task-start", td, "--id", "t2", "--name", "w2").returncode, 0)
+            self.assertNotEqual(run_ctl("task-start", td, "--id", "t4", "--name", "w4").returncode, 0)
+
+            # Finish t1 while t2 is still running -> t3 and t4 immediately eligible in freed slot!
+            r = run_ctl("task-done", td, "--id", "t1", "--summary", "EXIT=0")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("ASYNC_DISPATCH_AVAILABLE: free_slots=1 dispatch_now=[t3(haiku-high)]", r.stdout)
+            self.assertEqual(run_ctl("task-start", td, "--id", "t3", "--name", "w3").returncode, 0)
+
+            # wait-next wakes cleanly on new @orch post
+            p_wait = subprocess.Popen(
+                [sys.executable, str(CTL), "wait-next", td, "--since", "5", "--for", "orch", "--timeout", "5"],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            )
+            self.assertEqual(run_ctl("post", td, "--from", "w3", "--text", "@orch DONE t3").returncode, 0)
+            out, err = p_wait.communicate(timeout=10)
+            self.assertEqual(p_wait.returncode, 0, err)
+            self.assertIn("WAIT_WAKE:", out)
+            self.assertIn("@orch DONE t3", out)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

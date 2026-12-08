@@ -50,8 +50,12 @@ results, and commits verified batches. Command syntax: `.claude/agents/swarm-orc
 
 - At most 12 active (non-killed) members; `init --max-members` above 12 is refused.
 - Tiers restricted to the four above; the orchestrator must be `sonnet-high`.
-- File and directory locks of live members never overlap; `kill` releases them; `locks` moves them
-  between live members.
+- File and directory locks of live members never overlap; `kill` / `task-done` releases them; `locks`
+  moves them between live members.
+- Async rolling-slot DAG (`tasks.json`, `task-add`, `task-start`, `task-done`, `ready`, `wait-next`):
+  workers run with `run_in_background: true` while the orchestrator stays alive in a `wait-next` event
+  loop, immediately retiring each finished worker and backfilling its freed slot without waiting for
+  stragglers. `STEERING_NOTICE` and `ASYNC_IDLE_SLOTS` surface automatically on ledger/board commands.
 - All commands on a run hold an OS byte-range lock on `.swarm.lock`, so board sequence numbers stay
   unique under concurrent posts.
 - `init` refuses to reset an existing run without `--force`.

@@ -29,6 +29,11 @@ match it.
 
 ```powershell
 python .claude/swarm/swarm_ctl.py add <run> --name orch --role orchestrator --tier sonnet-high --brief "<plan summary>"
+python .claude/swarm/swarm_ctl.py task-add <run> --id <tid> --tier <tier> --locks "<path1>,<dir2>" [--deps d1,d2] [--priority 10] --brief "<one-line task>"
+python .claude/swarm/swarm_ctl.py ready <run>
+python .claude/swarm/swarm_ctl.py task-start <run> --id <tid> --name <w> --sender orch
+python .claude/swarm/swarm_ctl.py task-done <run> --id <tid> --status DONE --summary "<EXIT=0 ...>" --sender orch
+python .claude/swarm/swarm_ctl.py wait-next <run> --since <seq> --for orch --timeout 300
 python .claude/swarm/swarm_ctl.py add <run> --name <w> --tier <tier> --locks "<path1>,<dir2>" --brief "<one-line task>" --sender orch
 python .claude/swarm/swarm_ctl.py locks <run> --name <w> --add "<path>" --release "<path>" --sender orch
 python .claude/swarm/swarm_ctl.py locks <run> --name <w> --release-all --sender orch
@@ -43,37 +48,36 @@ python .claude/swarm/swarm_ctl.py kill <run> --name <w> --sender orch
 Locks may name a file or a directory; overlapping locks are refused. Lock every file a worker will
 create, not only the ones it edits.
 
-## Running waves
+## Running Async Rolling-Slot DAG (NO Synchronous Wave Barriers!)
 
-1. Plan a wave of independent tasks with disjoint file sets. Register each worker with `add` before
-   launching it.
-2. Launch the whole wave in one message: one Agent call per worker, `subagent_type` from the tier
-   table, and the parameter `run_in_background: false` written explicitly in every call (the Agent
-   tool defaults to background). Calls in the same message run in parallel and the message
-   returns when all workers finish. Each brief states: member name, `<run>`, the locked files, the
-   exact goal (Lean statement or signature when known), the files and notes to read, and the
-   verification command. Member names are never reused once killed; use a fresh name (`w2-cam`).
-3. Lean checks share two OS-lock slots (`galois_lean_locked.ps1`). Workers beyond two queue while
-   checking; their output shows `LOCK_WAITED=`. Size waves by measured lock waits.
-4. After the wave, read the board and every final reply. Do not accept a reported result unverified:
-   re-run the check of each changed file yourself through `galois_lean_locked.ps1` and grep for
-   `sorry|admit|^axiom |native_decide`.
-5. `kill` each worker once its result is verified, to free the slot; a follow-up task goes to a fresh
-   foreground worker (see Liveness).
-6. On `BLOCKED`: split the task, give it to a fresh worker of the next tier (`haiku-high` ->
-   `haiku-xhigh` -> `haiku-max` -> `sonnet-high`), and include the blocker text in the brief.
-
-## Liveness (headless `claude -p` runs)
-
-The session runs headless. When you return, every worker you started in the background is cut off,
-and the root process exits once it has no running task. Therefore:
-
-- Never launch a worker with `run_in_background: true` and never omit the parameter.
-- Never end your turn or return while a worker you launched is still running. Your final reply is
-  written only after the last wave's Agent calls have all returned and every member is killed.
-- Do not use `SendMessage` to resume a worker (a resumed worker runs in the background). For a
-  follow-up, `kill` the finished worker and launch a fresh foreground worker whose brief carries the
-  previous result.
+1. Queue all independent and dependency-ordered work into the DAG with `task-add` (`--deps`, `--locks`,
+   `--tier`, `--priority`). Check `ready <run>` to see all free slots and immediately dispatchable tasks.
+2. **Rolling-slot async dispatch (NEVER wait for a full wave straggler!):**
+   - Launch ready workers with `run_in_background: true` (after `task-start <run> --id <tid> --name <w>`)
+     to saturate available slots (up to `max_members = 12`, sizing active Lean writers around `6–10`
+     concurrent workers since `galois_lean_locked.ps1` runs 2 shared direct `lean.exe -j 8` check slots
+     while the rest are editing/writing proofs).
+   - Never pass `model` or `effort` to the Agent tool (frontmatter sets them). Each brief states: member
+     name, `<run>`, the locked files, exact Lean goal, files/notes to read, verification command, and to
+     post `@orch DONE <tid> ...` or `@orch BLOCKED <tid>: ...` to `swarm_ctl.py post` immediately upon completion.
+3. **Liveness-safe async event loop (CRITICAL in headless `claude -p` runs):**
+   - **NEVER end your turn or return your final summary while ANY background worker is still active!**
+     Returning cuts off child background workers.
+   - Instead, stay inside your active turn loop: after dispatching ready background workers, call
+     `python .claude/swarm/swarm_ctl.py wait-next <run> --since <last_seq> --for orch --timeout 300`.
+   - `wait-next` wakes the instant **ANY SINGLE** worker posts `DONE` or `BLOCKED` (while all other
+     workers keep running uninterrupted in parallel!).
+   - Immediately verify THAT single finished worker's files (`galois_lean_locked.ps1` + grep for
+     `sorry|admit|^axiom |native_decide`), commit if it forms a clean verified unit (or batch quick
+     verified commits), call `task-done <run> --id <tid> --summary "..."` (which retires the worker,
+     frees its slot & locks, and prints `ASYNC_DISPATCH_AVAILABLE`), and IMMEDIATELY `task-start` +
+     launch (`run_in_background: true`) the next ready task(s) into the freed slot(s) — then loop back
+     to `wait-next`!
+   - On `BLOCKED`: call `task-done --status FAILED`, split or escalate (`haiku-high` -> `haiku-xhigh` ->
+     `haiku-max` -> `sonnet-high`), queue via `task-add`, and dispatch immediately into the freed slot.
+   - Only write your final reply and return once `tasks.json` has zero `RUNNING` / `QUEUED` work and
+     every worker is `killed`.
+4. Always read `<run>/USER_STEERING.md` whenever `STEERING_NOTICE` appears and apply it immediately.
 
 ## Verification gate and commits
 
