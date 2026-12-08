@@ -297,7 +297,7 @@ theorem paPolyOrderProgWith_isPABranchAlg (ops : PAWreathLiftOps)
 
 theorem paPolyOrderProg_sound {O : GOracle} (hO : Level0Spec O) (hPrimLit : PrimitiveLiterature)
     {stage : RootStageProg} {nf : NFSubProg}
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)
     (hprim : IsPrimitiveGal f) {gens : List (Perm (Fin f.natDegree))}
     (hrun : (paPolyOrderProg stage nf f a).run O = some gens) :
@@ -307,7 +307,7 @@ theorem paPolyOrderProg_sound {O : GOracle} (hO : Level0Spec O) (hPrimLit : Prim
 theorem paPolyOrderProg_complete {O : GOracle} (hO : Level0Spec O)
     (hLit : Literature) (hPrimLit : PrimitiveLiterature)
     {stage : RootStageProg} {nf : NFSubProg}
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)
     (hprim : IsPrimitiveGal f) (hpo : IsPAPolyOrder f ℓ) :
     ∃ gens, (paPolyOrderProg stage nf f a).run O = some gens ∧
@@ -322,11 +322,11 @@ theorem paPolyOrderProg_cost {O : GOracle} (hO : Level0Spec O) (hA : AnsSizeBoun
   paPolyOrderProgWith_cost_of hO hA (paWreathLiftOps_costSpec hO hA hnf)
 
 /-- Concrete `IsPABranchAlg IsPAPolyOrder` contract for `paPolyOrderProg stage nf`
-(open upstream obligations for correctness: `SingleExpImpLargeSpec`, `Case2WreathLiftCorrect`). -/
+(open upstream obligations for correctness: `SingleExpImpLargeSpec`, `Case2WreathLiftCorrectFull`). -/
 theorem paPolyOrderProg_isPABranchAlg (stage : RootStageProg) (nf : NFSubProg)
     (hnf : CitedNFSubAlg nf)
     (himp : ∀ O, Level0Spec O → SingleExpImpLargeSpec O stage nf)
-    (hcase2 : ∀ O, Level0Spec O → Case2WreathLiftCorrect O stage nf) :
+    (hcase2 : ∀ O, Level0Spec O → Case2WreathLiftCorrectFull O stage nf) :
     IsPABranchAlg IsPAPolyOrder (paPolyOrderProg stage nf) :=
   paPolyOrderProgWith_isPABranchAlg_of paWreathLiftOps stage nf
     (fun O hO hPrimLit => paWreathLiftOps_correctSpec hO hPrimLit (himp O hO) (hcase2 O hO))

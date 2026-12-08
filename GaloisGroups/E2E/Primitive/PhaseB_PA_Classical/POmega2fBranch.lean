@@ -688,7 +688,7 @@ variable {O : GOracle} {stage : RootStageProg} {nf : NFSubProg}
 
 theorem paPOmega2fSmallCompProg_sound (hO : Level0Spec O) (hA : AnsSizeBound O)
     (hlit : PrimitiveLiterature) (hnf : CitedNFSubAlg nf)
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
     (hg : GoodInput f a ℓ) (hprim : IsPrimitiveGal f)
     {gens : List (Perm (Fin f.natDegree))}
@@ -699,7 +699,7 @@ theorem paPOmega2fSmallCompProg_sound (hO : Level0Spec O) (hA : AnsSizeBound O)
 
 theorem paPOmega2fSmallCompProg_complete (hO : Level0Spec O) (hA : AnsSizeBound O)
     (hSab : SabidussiUnique) (hlit : PrimitiveLiterature) (hnf : CitedNFSubAlg nf)
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
     (hg : GoodInput f a ℓ) (hprim : IsPrimitiveGal f)
     (hsmall : IsPAPOmega2fSmallComp f ℓ) :
@@ -714,7 +714,7 @@ theorem paPOmega2fSmallCompProg_complete (hO : Level0Spec O) (hA : AnsSizeBound 
 
 theorem paPOmega2fSmallCompProg_complete_m0_le_four (hO : Level0Spec O) (hA : AnsSizeBound O)
     (hSab : SabidussiUnique) (hlit : PrimitiveLiterature) (hnf : CitedNFSubAlg nf)
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
     (hg : GoodInput f a ℓ) (hprim : IsPrimitiveGal f)
     {m₀ : ℕ} (hm4 : m₀ ≤ 4) (hgeom : IsPAPOmega2fGeometric f ℓ m₀) :
@@ -725,7 +725,7 @@ theorem paPOmega2fSmallCompProg_complete_m0_le_four (hO : Level0Spec O) (hA : An
 
 theorem paPOmega2fSmallCompProg_cost (hO : Level0Spec O) (hA : AnsSizeBound O)
     (hlit : PrimitiveLiterature) (hnf : CitedNFSubAlg nf)
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf) :
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf) :
     ∃ K : ℕ, ∀ f a, (paPOmega2fSmallCompProg stage nf f a).cost O ≤ K * (inSize f a + 2) ^ K :=
   paPOmega2fSmallCompOpsP_cost hO hA (paWreathLiftOps_spec hO hA hlit hnf himp hcase2)
 

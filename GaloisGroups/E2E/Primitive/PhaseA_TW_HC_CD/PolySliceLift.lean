@@ -136,6 +136,81 @@ structure PAWreathLiftCostSpec (O : GOracle) (stage : RootStageProg) (nf : NFSub
     ∃ K : ℕ, ∀ (U : ℤ[X]) (a_U : List (ℚ × ℚ)) (r : ℕ), r ≤ U.natDegree →
       (ops.c2TopGalP stage nf U a_U r).cost O ≤ K * (2 ^ r + inSize U a_U + 2) ^ K
 
+/-- Restriction predicate `Q` on the Case-2 soundness and completeness fields of
+`PAWreathLiftCorrectSpec` (decision D2). -/
+structure PAWreathLiftCorrectSpecOn
+    (Q : (f : ℤ[X]) → (l m : ℕ) → List (Perm (Fin m)) → ℕ → Prop)
+    (O : GOracle) (stage : RootStageProg) (nf : NFSubProg)
+    (ops : PAWreathLiftOps) : Prop where
+  singleExp_sound :
+    ∀ {g : ℤ[X]} {a_g : List (ℚ × ℚ)} {ℓ_g : Labelling g} {r : ℕ},
+      GoodInput g a_g ℓ_g → g.natDegree = r →
+      ∀ gens, (ops.singleExpGalP stage nf g a_g r).run O = some gens → genGroup gens = GalLab g ℓ_g
+  singleExp_complete :
+    ∀ {g : ℤ[X]} {a_g : List (ℚ × ℚ)} {ℓ_g : Labelling g} {r : ℕ},
+      GoodInput g a_g ℓ_g → g.natDegree = r →
+      ∃ gens, (ops.singleExpGalP stage nf g a_g r).run O = some gens ∧ genGroup gens = GalLab g ℓ_g
+  case2_sound :
+    ∀ {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
+      {cand : CartProdCand f.natDegree} {td : CoordTowerData f.natDegree cand}
+      (coordAlign : Fin cand.l → Perm (Fin cand.m))
+      (topGens : List (Perm (Fin cand.l))) (baseGens : List (Perm (Fin cand.m))) (baseCap : ℕ),
+      PACase2LiftHyp a ℓ td coordAlign topGens baseGens baseCap →
+      Q f cand.l cand.m baseGens baseCap →
+      ∀ wrGens : List (Wr cand.m cand.l),
+        (ops.case2WreathLiftP stage nf f a
+          (fun c => coordTopSLP cand td.c₀ td.c₁ c)
+          (fun c j => coordFiberSLP cand td.c₀ c ((coordAlign c).symm j))
+          td.baseNF topGens baseGens baseCap).run O = some wrGens →
+        Subgroup.closure {w | w ∈ wrGens} = (GalLab f ℓ).comap (paAlignedWrHom cand coordAlign)
+  case2_complete :
+    ∀ {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
+      {cand : CartProdCand f.natDegree} {td : CoordTowerData f.natDegree cand}
+      (coordAlign : Fin cand.l → Perm (Fin cand.m))
+      (topGens : List (Perm (Fin cand.l))) (baseGens : List (Perm (Fin cand.m))) (baseCap : ℕ),
+      PACase2LiftHyp a ℓ td coordAlign topGens baseGens baseCap →
+      Q f cand.l cand.m baseGens baseCap →
+      ∃ wrGens : List (Wr cand.m cand.l),
+        (ops.case2WreathLiftP stage nf f a
+          (fun c => coordTopSLP cand td.c₀ td.c₁ c)
+          (fun c j => coordFiberSLP cand td.c₀ c ((coordAlign c).symm j))
+          td.baseNF topGens baseGens baseCap).run O = some wrGens ∧
+        Subgroup.closure {w | w ∈ wrGens} = (GalLab f ℓ).comap (paAlignedWrHom cand coordAlign)
+  c2Top_sound :
+    ∀ {U : ℤ[X]} {a_U : List (ℚ × ℚ)} {ℓ_U : Labelling U} {r : ℕ},
+      GoodInput U a_U ℓ_U → U.natDegree = r →
+      ∀ gens, (ops.c2TopGalP stage nf U a_U r).run O = some gens → genGroup gens = GalLab U ℓ_U
+  c2Top_complete :
+    ∀ {U : ℤ[X]} {a_U : List (ℚ × ℚ)} {ℓ_U : Labelling U} {r : ℕ},
+      GoodInput U a_U ℓ_U → U.natDegree = r →
+      ∃ gens, (ops.c2TopGalP stage nf U a_U r).run O = some gens ∧ genGroup gens = GalLab U ℓ_U
+
+/-- An unrestricted `PAWreathLiftCorrectSpec` restricts to any predicate `Q`. -/
+theorem PAWreathLiftCorrectSpec.toOn {Q : (f : ℤ[X]) → (l m : ℕ) → List (Perm (Fin m)) → ℕ → Prop}
+    {O : GOracle} {stage : RootStageProg} {nf : NFSubProg} {ops : PAWreathLiftOps}
+    (h : PAWreathLiftCorrectSpec O stage nf ops) :
+    PAWreathLiftCorrectSpecOn Q O stage nf ops where
+  singleExp_sound := h.singleExp_sound
+  singleExp_complete := h.singleExp_complete
+  case2_sound := fun coordAlign topGens baseGens baseCap hhyp _ =>
+    h.case2_sound coordAlign topGens baseGens baseCap hhyp
+  case2_complete := fun coordAlign topGens baseGens baseCap hhyp _ =>
+    h.case2_complete coordAlign topGens baseGens baseCap hhyp
+  c2Top_sound := h.c2Top_sound
+  c2Top_complete := h.c2Top_complete
+
+/-- The budget-restricted `PAWreathLiftSpecOn` yields the budget-restricted correctness spec. -/
+theorem paWreathLiftSpecOn_toCorrect {Q : (f : ℤ[X]) → (l m : ℕ) → List (Perm (Fin m)) → ℕ → Prop}
+    {O : GOracle} {stage : RootStageProg} {nf : NFSubProg} {ops : PAWreathLiftOps}
+    (h : PAWreathLiftSpecOn Q O stage nf ops) :
+    PAWreathLiftCorrectSpecOn Q O stage nf ops where
+  singleExp_sound := h.singleExp_sound
+  singleExp_complete := h.singleExp_complete
+  case2_sound := h.case2_sound
+  case2_complete := h.case2_complete
+  c2Top_sound := h.c2Top_sound
+  c2Top_complete := h.c2Top_complete
+
 theorem paWreathLiftSpec_toCorrect {O : GOracle} {stage : RootStageProg} {nf : NFSubProg}
     {ops : PAWreathLiftOps} (h : PAWreathLiftSpec O stage nf ops) :
     PAWreathLiftCorrectSpec O stage nf ops where
@@ -155,10 +230,10 @@ theorem paWreathLiftSpec_toCost {O : GOracle} {stage : RootStageProg} {nf : NFSu
 
 /-- Concrete `PAWreathLiftCorrectSpec` for `paWreathLiftOps`, discharging primitive and small
 (`|Gal| ≤ 4 ^ r`) single-exponent inputs unconditionally and taking `SingleExpImpLargeSpec` and
-`Case2WreathLiftCorrect` explicitly. -/
+`Case2WreathLiftCorrectFull` explicitly. -/
 theorem paWreathLiftOps_correctSpec {O : GOracle} (hO : Level0Spec O) (hlit : PrimitiveLiterature)
     {stage : RootStageProg} {nf : NFSubProg}
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf) :
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf) :
     PAWreathLiftCorrectSpec O stage nf paWreathLiftOps := by
   have hsingle_all : ∀ {g : ℤ[X]} {a_g : List (ℚ × ℚ)} {ℓ_g : Labelling g} {r : ℕ},
       GoodInput g a_g ℓ_g → g.natDegree = r →
@@ -182,6 +257,39 @@ theorem paWreathLiftOps_correctSpec {O : GOracle} (hO : Level0Spec O) (hlit : Pr
         (hcase2 coordAlign topGens baseGens baseCap hhyp).1
       case2_complete := fun coordAlign topGens baseGens baseCap hhyp =>
         (hcase2 coordAlign topGens baseGens baseCap hhyp).2
+      c2Top_sound := fun hg hdeg => (hsingle_all hg hdeg).1
+      c2Top_complete := fun hg hdeg => (hsingle_all hg hdeg).2 }
+
+/-- Concrete `PAWreathLiftCorrectSpecOn Case2Budget` for `paWreathLiftOps` from the D2 statement. -/
+theorem paWreathLiftOps_correctSpecOn {O : GOracle} (hO : Level0Spec O)
+    (hlit : PrimitiveLiterature) {stage : RootStageProg} {nf : NFSubProg}
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf) :
+    PAWreathLiftCorrectSpecOn
+      (fun (f : ℤ[X]) (l m : ℕ) (baseGens : List (Perm (Fin m))) (baseCap : ℕ) =>
+        Case2Budget (f := f) (l := l) baseGens baseCap)
+      O stage nf paWreathLiftOps := by
+  have hsingle_all : ∀ {g : ℤ[X]} {a_g : List (ℚ × ℚ)} {ℓ_g : Labelling g} {r : ℕ},
+      GoodInput g a_g ℓ_g → g.natDegree = r →
+      (∀ gens, (singleExpGalP stage nf g a_g r).run O = some gens → genGroup gens = GalLab g ℓ_g) ∧
+      (∃ gens, (singleExpGalP stage nf g a_g r).run O = some gens ∧ genGroup gens = GalLab g ℓ_g) := by
+    intro g a_g ℓ_g r hg hdeg
+    by_cases hp : IsPrimitiveGal g
+    · obtain ⟨res, hres, hgal⟩ := singleExpGalP_prim_spec hO stage hlit nf hg hp (le_of_eq hdeg)
+      exact ⟨fun gens hrun => by rw [hres] at hrun; injection hrun with heq; exact heq ▸ hgal,
+        ⟨res, hres, hgal⟩⟩
+    · by_cases hcard : Nat.card (GalLab g ℓ_g) ≤ 4 ^ g.natDegree
+      · obtain ⟨res, hres, hgal⟩ := singleExpGalP_small_spec hO stage nf hg (le_of_eq hdeg) hcard
+        exact ⟨fun gens hrun => by rw [hres] at hrun; injection hrun with heq; exact heq ▸ hgal,
+          ⟨res, hres, hgal⟩⟩
+      · subst hdeg
+        exact himp hg hp (by omega)
+  exact
+    { singleExp_sound := fun hg hdeg => (hsingle_all hg hdeg).1
+      singleExp_complete := fun hg hdeg => (hsingle_all hg hdeg).2
+      case2_sound := fun coordAlign topGens baseGens baseCap hhyp hQ =>
+        (hcase2 coordAlign topGens baseGens baseCap hhyp hQ).1
+      case2_complete := fun coordAlign topGens baseGens baseCap hhyp hQ =>
+        (hcase2 coordAlign topGens baseGens baseCap hhyp hQ).2
       c2Top_sound := fun hg hdeg => (hsingle_all hg hdeg).1
       c2Top_complete := fun hg hdeg => (hsingle_all hg hdeg).2 }
 
@@ -259,6 +367,60 @@ theorem paTopGalP_complete_cor {O : GOracle} {stage : RootStageProg} {nf : NFSub
   exact ⟨_, by unfold paTopGalP; simp only [hguard, htd.topPoly_deg, ↓reduceDIte, ↓reduceIte, Prog.run_bind, hsub]; rfl,
     by rw [hmap, hgal, show htd.topPoly_deg = natDegree_of_prod htd.topPoly_prod from Subsingleton.elim _ _]; exact htd.topGal⟩
 
+/-- Soundness of `paTopGalP` from a restricted correctness spec; only the single-exponent field
+is used. -/
+theorem paTopGalP_sound_corOn {Q : (f : ℤ[X]) → (l m : ℕ) → List (Perm (Fin m)) → ℕ → Prop}
+    {O : GOracle} {stage : RootStageProg} {nf : NFSubProg}
+    {ops : PAWreathLiftOps} (hops : PAWreathLiftCorrectSpecOn Q O stage nf ops)
+    {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
+    {cand : CartProdCand f.natDegree} {td : CoordTowerData f.natDegree cand}
+    (htd : CoordTowerSpec ℓ td) (hm : f.Monic) (hprim : MulAction.IsPreprimitive (GalLab f ℓ) (Fin f.natDegree))
+    (hle : GalLab f ℓ ≤ cand.wrToPerm.range) {topGens : List (Perm (Fin cand.l))}
+    (hrun : (paTopGalP ops stage nf f a cand td).run O = some topGens) :
+    2 ^ cand.l ≤ f.natDegree ∧
+    genGroup topGens = ((GalLab f ℓ).comap cand.wrToPerm).map SemidirectProduct.rightHom := by
+  unfold paTopGalP at hrun; split_ifs at hrun with hguard hdeg
+  · simp only [Prog.run_bind] at hrun
+    cases hsub : (ops.singleExpGalP stage nf td.topPoly td.topApprox cand.l).run O with
+    | none => rw [hsub] at hrun; cases hrun
+    | some gens =>
+      rw [hsub] at hrun
+      have htg : gens.map (fun σ => Equiv.permCongr (finCongr hdeg) σ) = topGens :=
+        Option.some.inj (by simpa [Prog.run_pure'] using hrun)
+      subst htg
+      have hgU : GoodInput td.topPoly td.topApprox (labelOfProd htd.eta_inj htd.topPoly_prod) :=
+        ⟨htd.topPoly_monic, irreducible_topPoly_of_prim hm hprim hle htd, htd.topLabelled⟩
+      have hmap : genGroup (gens.map fun σ => Equiv.permCongr (finCongr hdeg) σ) =
+          (genGroup gens).map (Equiv.permCongrHom (finCongr hdeg)).toMonoidHom := by
+        unfold genGroup; rw [MonoidHom.map_closure]; congr 1; ext g
+        simp only [Set.mem_setOf_eq, Set.mem_image, List.mem_map]
+        exact ⟨fun ⟨a, ha, h⟩ => ⟨a, ha, h⟩, fun ⟨a, ha, h⟩ => ⟨a, ha, h⟩⟩
+      refine ⟨hguard, ?_⟩
+      rw [hmap, hops.singleExp_sound hgU hdeg gens hsub,
+        show hdeg = natDegree_of_prod htd.topPoly_prod from Subsingleton.elim _ _]; exact htd.topGal
+  all_goals simp at hrun
+
+/-- Completeness of `paTopGalP` from a restricted correctness spec. -/
+theorem paTopGalP_complete_corOn {Q : (f : ℤ[X]) → (l m : ℕ) → List (Perm (Fin m)) → ℕ → Prop}
+    {O : GOracle} {stage : RootStageProg} {nf : NFSubProg}
+    {ops : PAWreathLiftOps} (hops : PAWreathLiftCorrectSpecOn Q O stage nf ops)
+    {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
+    {cand : CartProdCand f.natDegree} {td : CoordTowerData f.natDegree cand}
+    (hg : GoodInput f a ℓ) (hprim : IsPrimitiveGal f) (hle : GalLab f ℓ ≤ cand.wrToPerm.range)
+    (htd : CoordTowerSpec ℓ td) (hguard : 2 ^ cand.l ≤ f.natDegree) :
+    ∃ topGens, (paTopGalP ops stage nf f a cand td).run O = some topGens ∧
+      genGroup topGens = ((GalLab f ℓ).comap cand.wrToPerm).map SemidirectProduct.rightHom := by
+  have hgU : GoodInput td.topPoly td.topApprox (labelOfProd htd.eta_inj htd.topPoly_prod) :=
+    ⟨htd.topPoly_monic, irreducible_topPoly_of_prim hg.1 ((isPrimitiveGal_iff ℓ).1 hprim) hle htd, htd.topLabelled⟩
+  obtain ⟨gens, hsub, hgal⟩ := hops.singleExp_complete hgU htd.topPoly_deg
+  have hmap : genGroup (gens.map fun σ => Equiv.permCongr (finCongr htd.topPoly_deg) σ) =
+      (genGroup gens).map (Equiv.permCongrHom (finCongr htd.topPoly_deg)).toMonoidHom := by
+    unfold genGroup; rw [MonoidHom.map_closure]; congr 1; ext g
+    simp only [Set.mem_setOf_eq, Set.mem_image, List.mem_map]
+    exact ⟨fun ⟨a, ha, h⟩ => ⟨a, ha, h⟩, fun ⟨a, ha, h⟩ => ⟨a, ha, h⟩⟩
+  exact ⟨_, by unfold paTopGalP; simp only [hguard, htd.topPoly_deg, ↓reduceDIte, ↓reduceIte, Prog.run_bind, hsub]; rfl,
+    by rw [hmap, hgal, show htd.topPoly_deg = natDegree_of_prod htd.topPoly_prod from Subsingleton.elim _ _]; exact htd.topGal⟩
+
 theorem paTopGalP_cost_of {O : GOracle} {stage : RootStageProg} {nf : NFSubProg}
     {ops : PAWreathLiftOps} (hops : PAWreathLiftCostSpec O stage nf ops) {B_td : ℕ → ℕ} (hB_td : PolyB B_td) :
     ∃ K : ℕ, ∀ f a (cand : CartProdCand f.natDegree) (td : CoordTowerData f.natDegree cand),
@@ -318,6 +480,69 @@ theorem paQuotientLiftP_complete_cor {O : GOracle} {stage : RootStageProg} {nf :
     ∃ outGens, (paQuotientLiftP ops stage nf f a cand td coordAlign
       topGens baseGens baseCap capExp).run O = some outGens ∧ genGroup outGens = GalLab f ℓ := by
   obtain ⟨wrGens, hsub, hwr⟩ := hops.case2_complete coordAlign topGens baseGens baseCap hhyp
+  have hg_bool : (2 ^ cand.l ≤ f.natDegree && baseCap ≤ f.natDegree ^ capExp &&
+      topGens.length ≤ f.natDegree ^ capExp && baseGens.length ≤ f.natDegree ^ capExp) = true := by
+    simp [hguard.1, hguard.2.1, hguard.2.2.1, hguard.2.2.2]
+  refine ⟨_, by unfold paQuotientLiftP; dsimp only; simp only [hg_bool, ↓reduceIte, Prog.run_bind, hsub]; rfl,
+    paAlignedWrHom_lift_genGroup' hhyp.2.2.1 coordAlign wrGens hwr⟩
+
+/-- `Case2Budget` at the small-component call sites (`baseGens = []`, `baseCap = m ^ expC`,
+`expC ≤ 12`). -/
+theorem polySlice_case2Budget {f : ℤ[X]} (cand : CartProdCand f.natDegree) {expC : ℕ}
+    (hexpC : expC ≤ 12) :
+    Case2Budget (f := f) (l := cand.l) (m := cand.m) [] (cand.m ^ expC) := by
+  refine ⟨rfl, Nat.one_le_pow expC cand.m (by have := cand.hm; omega), ?_⟩
+  calc (cand.m ^ expC) ^ cand.l = cand.m ^ (expC * cand.l) := (pow_mul _ _ _).symm
+    _ ≤ cand.m ^ (12 * cand.l) :=
+      Nat.pow_le_pow_right (by have := cand.hm; omega) (Nat.mul_le_mul_right _ hexpC)
+    _ = (cand.m ^ cand.l) ^ 12 := by rw [mul_comm 12 cand.l, pow_mul]
+    _ ≤ (cand.m ^ cand.l + 2) ^ 12 := Nat.pow_le_pow_left (Nat.le_add_right _ 2) 12
+    _ = (f.natDegree + 2) ^ 12 := congrArg (fun x => (x + 2) ^ 12) cand.hpow.symm
+
+/-- Budget-guarded soundness of `paQuotientLiftP` (D2): the `case2` fields of the restricted
+correctness spec are used only under `Q f cand.l cand.m baseGens baseCap`. -/
+theorem paQuotientLiftP_sound_corOn {Q : (f : ℤ[X]) → (l m : ℕ) → List (Perm (Fin m)) → ℕ → Prop}
+    {O : GOracle} {stage : RootStageProg} {nf : NFSubProg}
+    {ops : PAWreathLiftOps} (hops : PAWreathLiftCorrectSpecOn Q O stage nf ops)
+    {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
+    {cand : CartProdCand f.natDegree} {td : CoordTowerData f.natDegree cand}
+    (coordAlign : Fin cand.l → Perm (Fin cand.m))
+    (topGens : List (Perm (Fin cand.l))) (baseGens : List (Perm (Fin cand.m))) (baseCap capExp : ℕ)
+    (hhyp : PACase2LiftHyp a ℓ td coordAlign topGens baseGens baseCap)
+    (hQ : Q f cand.l cand.m baseGens baseCap)
+    {outGens : List (Perm (Fin f.natDegree))}
+    (hrun : (paQuotientLiftP ops stage nf f a cand td coordAlign topGens baseGens baseCap capExp).run O = some outGens) :
+    2 ^ cand.l ≤ f.natDegree ∧ baseCap ≤ f.natDegree ^ capExp ∧ genGroup outGens = GalLab f ℓ := by
+  unfold paQuotientLiftP at hrun; dsimp only at hrun; split_ifs at hrun with hguard
+  · simp only [Prog.run_bind] at hrun
+    cases hsub : (ops.case2WreathLiftP stage nf f a (fun c => coordTopSLP cand td.c₀ td.c₁ c)
+      (fun c j => coordFiberSLP cand td.c₀ c ((coordAlign c).symm j)) td.baseNF topGens baseGens baseCap).run O with
+    | none => rw [hsub] at hrun; cases hrun
+    | some wrGens =>
+      rw [hsub] at hrun
+      have hout : wrGens.map (fun w => paAlignedWrHom cand coordAlign w) = outGens :=
+        Option.some.inj (by simpa [Prog.run_pure'] using hrun)
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at hguard
+      refine ⟨hguard.1.1.1, hguard.1.1.2, ?_⟩
+      rw [← hout]; exact paAlignedWrHom_lift_genGroup' hhyp.2.2.1 coordAlign wrGens
+        (hops.case2_sound coordAlign topGens baseGens baseCap hhyp hQ wrGens hsub)
+  · simp at hrun
+
+/-- Budget-guarded completeness of `paQuotientLiftP` (D2). -/
+theorem paQuotientLiftP_complete_corOn {Q : (f : ℤ[X]) → (l m : ℕ) → List (Perm (Fin m)) → ℕ → Prop}
+    {O : GOracle} {stage : RootStageProg} {nf : NFSubProg}
+    {ops : PAWreathLiftOps} (hops : PAWreathLiftCorrectSpecOn Q O stage nf ops)
+    {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
+    {cand : CartProdCand f.natDegree} {td : CoordTowerData f.natDegree cand}
+    (coordAlign : Fin cand.l → Perm (Fin cand.m))
+    (topGens : List (Perm (Fin cand.l))) (baseGens : List (Perm (Fin cand.m))) (baseCap capExp : ℕ)
+    (hhyp : PACase2LiftHyp a ℓ td coordAlign topGens baseGens baseCap)
+    (hQ : Q f cand.l cand.m baseGens baseCap)
+    (hguard : 2 ^ cand.l ≤ f.natDegree ∧ baseCap ≤ f.natDegree ^ capExp ∧
+      topGens.length ≤ f.natDegree ^ capExp ∧ baseGens.length ≤ f.natDegree ^ capExp) :
+    ∃ outGens, (paQuotientLiftP ops stage nf f a cand td coordAlign
+      topGens baseGens baseCap capExp).run O = some outGens ∧ genGroup outGens = GalLab f ℓ := by
+  obtain ⟨wrGens, hsub, hwr⟩ := hops.case2_complete coordAlign topGens baseGens baseCap hhyp hQ
   have hg_bool : (2 ^ cand.l ≤ f.natDegree && baseCap ≤ f.natDegree ^ capExp &&
       topGens.length ≤ f.natDegree ^ capExp && baseGens.length ≤ f.natDegree ^ capExp) = true := by
     simp [hguard.1, hguard.2.1, hguard.2.2.1, hguard.2.2.2]
@@ -708,6 +933,134 @@ theorem polySliceLiftP_complete {O : GOracle} (hO : Level0Spec O) (hFHS : FHSSpe
     ∃ gens, (polySliceLiftP ops stage nf expC mMin f a).run O = some gens ∧
       genGroup gens = GalLab f ℓ :=
   polySliceLiftP_complete_cor hO hFHS (paWreathLiftSpec_toCorrect hops) hlen hg hprim expC mMin hcand
+
+/-- Budget-guarded soundness of `polySliceCandLiftP` (D2). -/
+theorem polySliceCandLiftP_sound_corOn {O : GOracle} (hO : Level0Spec O)
+    {stage : RootStageProg} {nf : NFSubProg} {ops : PAWreathLiftOps}
+    (hops : PAWreathLiftCorrectSpecOn
+      (fun (f : ℤ[X]) (l m : ℕ) (baseGens : List (Perm (Fin m))) (baseCap : ℕ) =>
+        Case2Budget (f := f) (l := l) baseGens baseCap) O stage nf ops)
+    {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)
+    (hprim : IsPrimitiveGal f) {cand : CartProdCand f.natDegree}
+    (hle : GalLab f ℓ ≤ cand.wrToPerm.range) (expC mMin : ℕ) (hexpC : expC ≤ 12)
+    {gens : List (Perm (Fin f.natDegree))}
+    (hrun : (polySliceCandLiftP ops stage nf expC mMin f a cand).run O = some gens) :
+    genGroup gens = GalLab f ℓ := by
+  unfold polySliceCandLiftP at hrun
+  split_ifs at hrun with hm
+  · rw [Prog.run_bind] at hrun
+    cases hst : (buildSliceTowerP f a cand).run O with
+    | none => rw [hst] at hrun; simp at hrun
+    | some st =>
+      rw [hst] at hrun; dsimp only at hrun
+      have hsp := buildSliceTowerP_sound hO hg hle hst
+      let c₀ : Fin cand.l := ⟨0, by have := cand.hl; omega⟩
+      rw [Prog.run_bind] at hrun
+      cases hcut : (sliceLandauCompP f a cand st c₀ (cand.m ^ expC)).run O with
+      | none => rw [hcut] at hrun; simp at hrun
+      | some compGens =>
+        rw [hcut] at hrun; dsimp only at hrun
+        have hcard := (sliceLandauCompP_sound hO hsp c₀
+          (Nat.one_le_pow expC _ (by have := cand.hm; omega))).1 compGens hcut
+        rw [Prog.run_bind] at hrun
+        cases htop : (paTopGalP ops stage nf f a cand st.tower).run O with
+        | none => rw [htop] at hrun; simp at hrun
+        | some topGens =>
+          rw [htop] at hrun; dsimp only at hrun
+          have htop_sp := paTopGalP_sound_corOn hops hsp.tower_spec hg.1 ((isPrimitiveGal_iff ℓ).1 hprim) hle htop
+          have hhyp := polySlice_case2_hyp hg hprim hle hsp.tower_spec htop_sp.2 hcard.1
+          exact (paQuotientLiftP_sound_corOn hops (fun _ => 1) topGens [] (cand.m ^ expC) (max expC 2)
+            hhyp (polySlice_case2Budget cand hexpC) hrun).2.2
+  · simp at hrun
+
+/-- Budget-guarded soundness of `polySliceLiftP` (D2). -/
+theorem polySliceLiftP_sound_corOn {O : GOracle} (hO : Level0Spec O) (hFHS : FHSSpec O)
+    {stage : RootStageProg} {nf : NFSubProg} {ops : PAWreathLiftOps}
+    (hops : PAWreathLiftCorrectSpecOn
+      (fun (f : ℤ[X]) (l m : ℕ) (baseGens : List (Perm (Fin m))) (baseCap : ℕ) =>
+        Case2Budget (f := f) (l := l) baseGens baseCap) O stage nf ops)
+    {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)
+    (hprim : IsPrimitiveGal f) (expC mMin : ℕ) (hexpC : expC ≤ 12)
+    {gens : List (Perm (Fin f.natDegree))}
+    (hrun : (polySliceLiftP ops stage nf expC mMin f a).run O = some gens) :
+    genGroup gens = GalLab f ℓ := by
+  unfold polySliceLiftP at hrun
+  split_ifs at hrun with hdeg
+  · rw [Prog.run_bind] at hrun
+    obtain ⟨cand, hcand_mem, hcand_run⟩ := firstSomeM_eq_some hrun
+    have hsound := coarsenCartCandsP_sound hO hFHS hg mMin hcand_mem
+    exact polySliceCandLiftP_sound_corOn hO hops hg hprim hsound.2.2.2.2 expC mMin hexpC hcand_run
+  · simp at hrun
+
+/-- Budget-guarded completeness of `polySliceCandLiftP` (D2). -/
+theorem polySliceCandLiftP_complete_corOn {O : GOracle} (hO : Level0Spec O)
+    {stage : RootStageProg} {nf : NFSubProg} {ops : PAWreathLiftOps}
+    (hops : PAWreathLiftCorrectSpecOn
+      (fun (f : ℤ[X]) (l m : ℕ) (baseGens : List (Perm (Fin m))) (baseCap : ℕ) =>
+        Case2Budget (f := f) (l := l) baseGens baseCap) O stage nf ops)
+    (hlen : PATopGalLenBound O stage nf ops 2)
+    {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)
+    (hprim : IsPrimitiveGal f) {cand : CartProdCand f.natDegree}
+    (hle : GalLab f ℓ ≤ cand.wrToPerm.range) (expC mMin : ℕ) (hexpC : expC ≤ 12)
+    (hmMin : mMin ≤ cand.m)
+    (hcard : Nat.card (CartProdCore.coordCompGroup cand (GalLab f ℓ) ⟨0, by have := cand.hl; omega⟩) ≤ cand.m ^ expC) :
+    ∃ gens, (polySliceCandLiftP ops stage nf expC mMin f a cand).run O = some gens ∧
+      genGroup gens = GalLab f ℓ := by
+  have hdeg : 0 < f.natDegree := by
+    have := (irreducible_map_rat hg.1.isPrimitive hg.2.1).natDegree_pos
+    rwa [hg.1.natDegree_map (Int.castRingHom ℚ)] at this
+  obtain ⟨st, hst⟩ := buildSliceTowerP_complete_of_prim hO hg hprim cand hle
+  have hsp := buildSliceTowerP_sound hO hg hle hst
+  let c₀ : Fin cand.l := ⟨0, by have := cand.hl; omega⟩
+  have h1 : 1 ≤ cand.m ^ expC := Nat.one_le_pow expC _ (by have := cand.hm; omega)
+  obtain ⟨compGens, hcut, -⟩ := (sliceLandauCompP_complete hO (a := a) hsp c₀ h1).1 hcard
+  have h2l : 2 ^ cand.l ≤ f.natDegree := cand_two_pow_l_le cand
+  obtain ⟨topGens, htop, htop_eq⟩ := paTopGalP_complete_corOn hops hg hprim hle hsp.tower_spec h2l
+  have htop_len : topGens.length ≤ f.natDegree ^ max expC 2 :=
+    (hlen f a cand st.tower topGens htop).trans
+      (Nat.pow_le_pow_right hdeg (le_max_right expC 2))
+  have hcap : cand.m ^ expC ≤ f.natDegree ^ max expC 2 :=
+    (Nat.pow_le_pow_left (cand_m_le_deg cand) expC).trans
+      (Nat.pow_le_pow_right hdeg (le_max_left expC 2))
+  have hhyp := polySlice_case2_hyp hg hprim hle hsp.tower_spec htop_eq hcard
+  obtain ⟨outGens, hquot, hquot_eq⟩ := paQuotientLiftP_complete_corOn hops (fun _ => 1) topGens []
+    (cand.m ^ expC) (max expC 2) hhyp (polySlice_case2Budget cand hexpC) ⟨h2l, hcap, htop_len, Nat.zero_le _⟩
+  refine ⟨outGens, ?_, hquot_eq⟩
+  unfold polySliceCandLiftP
+  rw [dite_eq_left (by simp [hmMin]), Prog.run_bind, hst]
+  dsimp only
+  rw [Prog.run_bind, hcut]
+  dsimp only
+  rw [Prog.run_bind, htop]
+  exact hquot
+
+/-- Budget-guarded completeness of `polySliceLiftP` (D2). -/
+theorem polySliceLiftP_complete_corOn {O : GOracle} (hO : Level0Spec O) (hFHS : FHSSpec O)
+    {stage : RootStageProg} {nf : NFSubProg} {ops : PAWreathLiftOps}
+    (hops : PAWreathLiftCorrectSpecOn
+      (fun (f : ℤ[X]) (l m : ℕ) (baseGens : List (Perm (Fin m))) (baseCap : ℕ) =>
+        Case2Budget (f := f) (l := l) baseGens baseCap) O stage nf ops)
+    (hlen : PATopGalLenBound O stage nf ops 2)
+    {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)
+    (hprim : IsPrimitiveGal f) (expC mMin : ℕ) (hexpC : expC ≤ 12)
+    (hcand : ∃ cand ∈ (coarsenCartCandsP f a mMin).run O,
+      mMin ≤ cand.m ∧
+      Nat.card (CartProdCore.coordCompGroup cand (GalLab f ℓ) ⟨0, by have := cand.hl; omega⟩) ≤ cand.m ^ expC) :
+    ∃ gens, (polySliceLiftP ops stage nf expC mMin f a).run O = some gens ∧
+      genGroup gens = GalLab f ℓ := by
+  have hdeg : 0 < f.natDegree := by
+    have := (irreducible_map_rat hg.1.isPrimitive hg.2.1).natDegree_pos
+    rwa [hg.1.natDegree_map (Int.castRingHom ℚ)] at this
+  obtain ⟨cand, hcand_mem, hmMin, hcard⟩ := hcand
+  have hle := (coarsenCartCandsP_sound hO hFHS hg mMin hcand_mem).2.2.2.2
+  obtain ⟨gens, hcand_run, -⟩ :=
+    polySliceCandLiftP_complete_corOn hO hops hlen hg hprim hle expC mMin hexpC hmMin hcard
+  obtain ⟨outGens, hout⟩ := firstSomeM_isSome hcand_mem hcand_run
+  have hfull : (polySliceLiftP ops stage nf expC mMin f a).run O = some outGens := by
+    unfold polySliceLiftP
+    rw [dite_eq_left hdeg, Prog.run_bind]
+    exact hout
+  exact ⟨outGens, hfull, polySliceLiftP_sound_corOn hO hFHS hops hg hprim expC mMin hexpC hfull⟩
 
 theorem size_le_slpMeasure {n : ℕ} (Q : SLP n) : Q.size ≤ slpMeasure Q := by
   unfold slpMeasure; omega

@@ -125,7 +125,7 @@ theorem cdBranchProgWith_isCDBranchOn_polyOrder (ops : PAWreathLiftOps)
 /-- Soundness of the concrete `cdBranchProg` for every primitive `f : ℤ[X]`. -/
 theorem cdBranchProg_sound {O : GOracle} (hO : Level0Spec O) (hPrimLit : PrimitiveLiterature)
     {stage : RootStageProg} {nf : NFSubProg}
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)
     (hprim : IsPrimitiveGal f) {gens : List (Perm (Fin f.natDegree))}
     (hrun : (cdBranchProg stage nf f a).run O = some gens) :
@@ -136,7 +136,7 @@ theorem cdBranchProg_sound {O : GOracle} (hO : Level0Spec O) (hPrimLit : Primiti
 theorem cdBranchProg_complete_polyOrder {O : GOracle} (hO : Level0Spec O)
     (hLit : Literature) (hPrimLit : PrimitiveLiterature)
     {stage : RootStageProg} {nf : NFSubProg}
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)
     (hprim : IsPrimitiveGal f) (hpo : IsCDPolyOrder f ℓ) :
     ∃ gens, (cdBranchProg stage nf f a).run O = some gens ∧
@@ -153,13 +153,13 @@ theorem cdBranchProg_cost {O : GOracle} (hO : Level0Spec O) (hA : AnsSizeBound O
   cdBranchProgWith_cost_of hO hA (paWreathLiftOps_costSpec hO hA hnf)
 
 /-- Concrete `IsCDBranchOn IsCDPolyOrder` contract for `cdBranchProg stage nf`.
-(Open upstream obligations for correctness: `SingleExpImpLargeSpec`, `Case2WreathLiftCorrect`;
+(Open upstream obligations for correctness: `SingleExpImpLargeSpec`, `Case2WreathLiftCorrectFull`;
 open `CD-2` obligation beyond `IsCDPolyOrder`: `(Out(T) × S_k) ≀ S_l` top lift above
 `cdSocleGens` when `m ^ 8 < |H₀|`.) -/
 theorem cdBranchProg_isCDBranchOn_polyOrder (stage : RootStageProg) (nf : NFSubProg)
     (hnf : CitedNFSubAlg nf)
     (himp : ∀ O, Level0Spec O → SingleExpImpLargeSpec O stage nf)
-    (hcase2 : ∀ O, Level0Spec O → Case2WreathLiftCorrect O stage nf) :
+    (hcase2 : ∀ O, Level0Spec O → Case2WreathLiftCorrectFull O stage nf) :
     IsCDBranchOn IsCDPolyOrder (cdBranchProg stage nf) :=
   cdBranchProgWith_isCDBranchOn_polyOrder paWreathLiftOps stage nf
     (fun O hO hPrimLit => paWreathLiftOps_correctSpec hO hPrimLit (himp O hO) (hcase2 O hO))

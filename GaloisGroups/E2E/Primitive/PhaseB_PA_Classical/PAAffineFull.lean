@@ -491,7 +491,7 @@ variable {O : GOracle} {stage : RootStageProg} {nf : NFSubProg}
 
 theorem paAffineC2BranchProg_sound (hO : Level0Spec O) (hA : AnsSizeBound O)
     (hLit : Literature) (hlit : PrimitiveLiterature) (hnf : CitedNFSubAlg nf)
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
     (hg : GoodInput f a ℓ) (hprim : IsPrimitiveGal f)
     {outGens : List (Perm (Fin f.natDegree))}
@@ -503,7 +503,7 @@ theorem paAffineC2BranchProg_sound (hO : Level0Spec O) (hA : AnsSizeBound O)
 theorem paAffineC2BranchProg_complete (hO : Level0Spec O) (hA : AnsSizeBound O)
     (hSab : SabidussiUnique) (hLit : Literature) (hlit : PrimitiveLiterature)
     (hnf : CitedNFSubAlg nf)
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
     (hg : GoodInput f a ℓ) (hprim : IsPrimitiveGal f)
     (hcov : IsAffinePolyOrder9 f ℓ ∨ IsPAAffineC2SmallComp f ℓ) :
@@ -518,14 +518,14 @@ theorem paAffineC2BranchProg_complete (hO : Level0Spec O) (hA : AnsSizeBound O)
 
 theorem paAffineC2BranchProg_cost (hO : Level0Spec O) (hA : AnsSizeBound O)
     (hlit : PrimitiveLiterature) (hnf : CitedNFSubAlg nf)
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf) :
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf) :
     ∃ K : ℕ, ∀ f a, (paAffineC2BranchProg stage nf f a).cost O ≤ K * (inSize f a + 2) ^ K :=
   paAffineC2BranchOpsP_cost hO hA (paWreathLiftOps_spec hO hA hlit hnf himp hcase2)
 
 theorem agl1_5_wreath_concrete_covered (hO : Level0Spec O) (hA : AnsSizeBound O)
     (hSab : SabidussiUnique) (hLit : Literature) (hlit : PrimitiveLiterature)
     (hnf : CitedNFSubAlg nf)
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
     (hg : GoodInput f a ℓ) (hprim : IsPrimitiveGal f) (hAff : IsAffineType (GalLab f ℓ))
     {p : ℕ} [Fact p.Prime] {m : ℕ} (κ : Fin f.natDegree ≃ (Fin m → ZMod p))

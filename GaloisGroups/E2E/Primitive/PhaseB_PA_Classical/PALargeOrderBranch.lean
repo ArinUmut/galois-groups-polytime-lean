@@ -431,7 +431,7 @@ variable {O : GOracle} {stage : RootStageProg} {nf : NFSubProg}
 
 theorem paResidualPASmallProg_sound (hO : Level0Spec O) (hA : AnsSizeBound O)
     (hlit : PrimitiveLiterature) (hnf : CitedNFSubAlg nf)
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
     (hg : GoodInput f a ℓ) (hprim : IsPrimitiveGal f)
     {outGens : List (Perm (Fin f.natDegree))}
@@ -442,7 +442,7 @@ theorem paResidualPASmallProg_sound (hO : Level0Spec O) (hA : AnsSizeBound O)
 
 theorem paResidualPASmallProg_complete (hO : Level0Spec O) (hA : AnsSizeBound O)
     (hSab : SabidussiUnique) (hlit : PrimitiveLiterature) (hnf : CitedNFSubAlg nf)
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
     (hg : GoodInput f a ℓ) (hprim : IsPrimitiveGal f)
     (hres : IsResidualPASmallComp f ℓ) :
@@ -457,7 +457,7 @@ theorem paResidualPASmallProg_complete (hO : Level0Spec O) (hA : AnsSizeBound O)
 
 theorem paResidualPASmallProg_cost (hO : Level0Spec O) (hA : AnsSizeBound O)
     (hlit : PrimitiveLiterature) (hnf : CitedNFSubAlg nf)
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf) :
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf) :
     ∃ K : ℕ, ∀ f a, (paResidualPASmallProg stage nf f a).cost O ≤ K * (inSize f a + 2) ^ K :=
   paResidualPASmallOpsP_cost hO hA (paWreathLiftOps_spec hO hA hlit hnf himp hcase2)
 

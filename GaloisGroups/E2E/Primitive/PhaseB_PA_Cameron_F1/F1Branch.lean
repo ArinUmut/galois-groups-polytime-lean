@@ -1469,14 +1469,14 @@ theorem paF1BranchProgWith_isPABranchAlg (ops : PAWreathLiftOps) (stage : RootSt
 
 theorem paF1BranchProg_sound {O : GOracle} (hO : Level0Spec O) (hAut : AutAlternating)
     (hPrimLit : PrimitiveLiterature) {stage : RootStageProg} {nf : NFSubProg}
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)
     (hprim : IsPrimitiveGal f) {gens : List (Perm (Fin f.natDegree))}
     (hrun : (paF1BranchProg stage nf f a).run O = some gens) : genGroup gens = GalLab f ℓ :=
   paF1BranchProgWith_sound hO hAut hPrimLit (paWreathLiftOps_correctSpec hO hPrimLit himp hcase2) hg hprim hrun
 theorem paF1BranchProg_complete {O : GOracle} (hO : Level0Spec O) (hAut : AutAlternating)
     (hLit : Literature) (hPrimLit : PrimitiveLiterature) {stage : RootStageProg} {nf : NFSubProg}
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)
     (hprim : IsPrimitiveGal f) (hF1 : IsPAF1Comp f ℓ) :
     ∃ gens, (paF1BranchProg stage nf f a).run O = some gens ∧ genGroup gens = GalLab f ℓ :=
@@ -1487,10 +1487,10 @@ theorem paF1BranchProg_cost {O : GOracle} (hO : Level0Spec O) (hA : AnsSizeBound
     ∃ K : ℕ, ∀ f a, (paF1BranchProg stage nf f a).cost O ≤ K * (inSize f a + 2) ^ K :=
   paF1BranchProgWith_cost hO hA (paWreathLiftOps_costSpec hO hA hnf)
 /-- Concrete `IsPABranchAlg IsPAF1Comp` contract for `paF1BranchProg stage nf`
-(open upstream obligations for correctness: `SingleExpImpLargeSpec`, `Case2WreathLiftCorrect`). -/
+(open upstream obligations for correctness: `SingleExpImpLargeSpec`, `Case2WreathLiftCorrectFull`). -/
 theorem paF1BranchProg_isPABranchAlg (stage : RootStageProg) (nf : NFSubProg) (hnf : CitedNFSubAlg nf)
     (himp : ∀ O, Level0Spec O → SingleExpImpLargeSpec O stage nf)
-    (hcase2 : ∀ O, Level0Spec O → Case2WreathLiftCorrect O stage nf) :
+    (hcase2 : ∀ O, Level0Spec O → Case2WreathLiftCorrectFull O stage nf) :
     IsPABranchAlg IsPAF1Comp (paF1BranchProg stage nf) :=
   paF1BranchProgWith_isPABranchAlg paWreathLiftOps stage nf
     (fun O hO hPrimLit => paWreathLiftOps_correctSpec hO hPrimLit (himp O hO) (hcase2 O hO))

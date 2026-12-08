@@ -105,6 +105,11 @@ def paAlignedCompGroup {n : ℕ} (cand : CartProdCand n) (G : Subgroup (Perm (Fi
     Subgroup (Perm (Fin cand.m)) :=
   (coordCompGroup cand G c).map (Equiv.permCongrHom (coordAlign c)).toMonoidHom
 
+/-- Program-checkable budget of the Case-2 engine (decision D2): trivial base generators, a
+nonempty cap, and the cap-lift product bounded by the twelfth power of the input degree. -/
+def Case2Budget {f : ℤ[X]} {l m : ℕ} (baseGens : List (Perm (Fin m))) (baseCap : ℕ) : Prop :=
+  baseGens = [] ∧ 1 ≤ baseCap ∧ baseCap ^ l ≤ (f.natDegree + 2) ^ 12
+
 /-- Shared Case-2 lifting preconditions for `PAWreathLiftSpec`. -/
 def PACase2LiftHyp {f : ℤ[X]} (a : List (ℚ × ℚ)) (ℓ : Labelling f)
     {cand : CartProdCand f.natDegree} (td : CoordTowerData f.natDegree cand)
@@ -180,6 +185,92 @@ structure PAWreathLiftSpec (O : GOracle) (stage : RootStageProg) (nf : NFSubProg
   c2Top_cost :
     ∃ K : ℕ, ∀ (U : ℤ[X]) (a_U : List (ℚ × ℚ)) (r : ℕ), r ≤ U.natDegree →
       (ops.c2TopGalP stage nf U a_U r).cost O ≤ K * (2 ^ r + inSize U a_U + 2) ^ K
+
+/-- Restriction predicate `Q` on the Case-2 fields of `PAWreathLiftSpec` (decision D2). For
+`Q = Case2Budget` the structure is proved from the budget-restricted `Case2WreathLiftCorrect`;
+for `Q = fun _ _ _ _ _ => True` it is the unrestricted `PAWreathLiftSpec`. The `case2_cost`
+field is guarded only here, matching the cost contract of `paQuotientLiftP`. -/
+structure PAWreathLiftSpecOn
+    (Q : (f : ℤ[X]) → (l m : ℕ) → List (Perm (Fin m)) → ℕ → Prop)
+    (O : GOracle) (stage : RootStageProg) (nf : NFSubProg)
+    (ops : PAWreathLiftOps) : Prop where
+  singleExp_sound :
+    ∀ {g : ℤ[X]} {a_g : List (ℚ × ℚ)} {ℓ_g : Labelling g} {r : ℕ},
+      GoodInput g a_g ℓ_g → g.natDegree = r →
+      ∀ gens, (ops.singleExpGalP stage nf g a_g r).run O = some gens → genGroup gens = GalLab g ℓ_g
+  singleExp_complete :
+    ∀ {g : ℤ[X]} {a_g : List (ℚ × ℚ)} {ℓ_g : Labelling g} {r : ℕ},
+      GoodInput g a_g ℓ_g → g.natDegree = r →
+      ∃ gens, (ops.singleExpGalP stage nf g a_g r).run O = some gens ∧ genGroup gens = GalLab g ℓ_g
+  singleExp_cost :
+    ∃ K : ℕ, ∀ (g : ℤ[X]) (a_g : List (ℚ × ℚ)) (r : ℕ), r ≤ g.natDegree →
+      (ops.singleExpGalP stage nf g a_g r).cost O ≤ K * (2 ^ r + inSize g a_g + 2) ^ K
+  case2_sound :
+    ∀ {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
+      {cand : CartProdCand f.natDegree} {td : CoordTowerData f.natDegree cand}
+      (coordAlign : Fin cand.l → Perm (Fin cand.m))
+      (topGens : List (Perm (Fin cand.l))) (baseGens : List (Perm (Fin cand.m))) (baseCap : ℕ),
+      PACase2LiftHyp a ℓ td coordAlign topGens baseGens baseCap →
+      Q f cand.l cand.m baseGens baseCap →
+      ∀ wrGens : List (Wr cand.m cand.l),
+        (ops.case2WreathLiftP stage nf f a
+          (fun c => coordTopSLP cand td.c₀ td.c₁ c)
+          (fun c j => coordFiberSLP cand td.c₀ c ((coordAlign c).symm j))
+          td.baseNF topGens baseGens baseCap).run O = some wrGens →
+        Subgroup.closure {w | w ∈ wrGens} = (GalLab f ℓ).comap (paAlignedWrHom cand coordAlign)
+  case2_complete :
+    ∀ {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
+      {cand : CartProdCand f.natDegree} {td : CoordTowerData f.natDegree cand}
+      (coordAlign : Fin cand.l → Perm (Fin cand.m))
+      (topGens : List (Perm (Fin cand.l))) (baseGens : List (Perm (Fin cand.m))) (baseCap : ℕ),
+      PACase2LiftHyp a ℓ td coordAlign topGens baseGens baseCap →
+      Q f cand.l cand.m baseGens baseCap →
+      ∃ wrGens : List (Wr cand.m cand.l),
+        (ops.case2WreathLiftP stage nf f a
+          (fun c => coordTopSLP cand td.c₀ td.c₁ c)
+          (fun c j => coordFiberSLP cand td.c₀ c ((coordAlign c).symm j))
+          td.baseNF topGens baseGens baseCap).run O = some wrGens ∧
+        Subgroup.closure {w | w ∈ wrGens} = (GalLab f ℓ).comap (paAlignedWrHom cand coordAlign)
+  case2_cost :
+    ∃ K : ℕ, ∀ (f : ℤ[X]) (a : List (ℚ × ℚ)) (l m : ℕ)
+      (topSLP : Fin l → SLP f.natDegree) (coordSLP : Fin l → Fin m → SLP f.natDegree)
+      (baseNF : Fin l → NFData) (topGens : List (Perm (Fin l)))
+      (baseGens : List (Perm (Fin m))) (baseCap : ℕ),
+      Q f l m baseGens baseCap →
+      (ops.case2WreathLiftP stage nf f a topSLP coordSLP baseNF topGens baseGens baseCap).cost O ≤
+        K * (2 ^ l + baseCap + topGens.length + baseGens.length +
+          (∑ c, (topSLP c).size) + (∑ c, ∑ j, (coordSLP c j).size) +
+          (∑ c, (baseNF c).size) + inSize f a + 2) ^ K
+  c2Top_sound :
+    ∀ {U : ℤ[X]} {a_U : List (ℚ × ℚ)} {ℓ_U : Labelling U} {r : ℕ},
+      GoodInput U a_U ℓ_U → U.natDegree = r →
+      ∀ gens, (ops.c2TopGalP stage nf U a_U r).run O = some gens → genGroup gens = GalLab U ℓ_U
+  c2Top_complete :
+    ∀ {U : ℤ[X]} {a_U : List (ℚ × ℚ)} {ℓ_U : Labelling U} {r : ℕ},
+      GoodInput U a_U ℓ_U → U.natDegree = r →
+      ∃ gens, (ops.c2TopGalP stage nf U a_U r).run O = some gens ∧ genGroup gens = GalLab U ℓ_U
+  c2Top_cost :
+    ∃ K : ℕ, ∀ (U : ℤ[X]) (a_U : List (ℚ × ℚ)) (r : ℕ), r ≤ U.natDegree →
+      (ops.c2TopGalP stage nf U a_U r).cost O ≤ K * (2 ^ r + inSize U a_U + 2) ^ K
+
+/-- An unrestricted `PAWreathLiftSpec` restricts to any predicate `Q`. -/
+theorem PAWreathLiftSpec.toOn {Q : (f : ℤ[X]) → (l m : ℕ) → List (Perm (Fin m)) → ℕ → Prop}
+    {O : GOracle} {stage : RootStageProg} {nf : NFSubProg} {ops : PAWreathLiftOps}
+    (h : PAWreathLiftSpec O stage nf ops) : PAWreathLiftSpecOn Q O stage nf ops where
+  singleExp_sound := h.singleExp_sound
+  singleExp_complete := h.singleExp_complete
+  singleExp_cost := h.singleExp_cost
+  case2_sound := fun coordAlign topGens baseGens baseCap hhyp _ =>
+    h.case2_sound coordAlign topGens baseGens baseCap hhyp
+  case2_complete := fun coordAlign topGens baseGens baseCap hhyp _ =>
+    h.case2_complete coordAlign topGens baseGens baseCap hhyp
+  case2_cost := by
+    obtain ⟨K, hK⟩ := h.case2_cost
+    exact ⟨K, fun f a l m topSLP coordSLP baseNF topGens baseGens baseCap _ =>
+      hK f a l m topSLP coordSLP baseNF topGens baseGens baseCap⟩
+  c2Top_sound := h.c2Top_sound
+  c2Top_complete := h.c2Top_complete
+  c2Top_cost := h.c2Top_cost
 
 /-! ### 4. Algebraic bridge lemmas for `paAlignedWrHom` and `td.topPoly` -/
 
@@ -486,6 +577,44 @@ theorem paQuotientLiftP_cost {O : GOracle} {stage : RootStageProg} {nf : NFSubPr
     exact (Nat.add_le_add (hc.trans (Nat.mul_le_mul_left Kw (Nat.pow_le_pow_left hbase Kw))) (htail _)).trans (by dsimp only [G]; omega)
   · simp [Prog.cost_pure', G]
 
+/-- Cost contract of the guarded wrapper `paQuotientLiftP` under the D2 budget. This is the only
+place where the budget guard enters a cost statement; the wrapper program itself is unchanged. -/
+theorem paQuotientLiftP_costOn {O : GOracle} {stage : RootStageProg} {nf : NFSubProg}
+    {ops : PAWreathLiftOps} (hops : PAWreathLiftSpecOn
+      (fun (f : ℤ[X]) (l m : ℕ) (baseGens : List (Perm (Fin m))) (baseCap : ℕ) =>
+        Case2Budget (f := f) (l := l) baseGens baseCap) O stage nf ops)
+    {B_td : ℕ → ℕ} (hB_td : PolyB B_td) (capExp : ℕ) :
+    ∃ K : ℕ, ∀ f a (cand : CartProdCand f.natDegree) (td : CoordTowerData f.natDegree cand)
+      (coordAlign : Fin cand.l → Perm (Fin cand.m)) (topGens : List (Perm (Fin cand.l)))
+      (baseGens : List (Perm (Fin cand.m))) (baseCap : ℕ),
+      Case2Budget (f := f) (l := cand.l) baseGens baseCap →
+      (∑ c : Fin cand.l, (coordTopSLP cand td.c₀ td.c₁ c).size) +
+      (∑ c : Fin cand.l, ∑ j : Fin cand.m, (coordFiberSLP cand td.c₀ c ((coordAlign c).symm j)).size) +
+      (∑ c : Fin cand.l, (td.baseNF c).size) ≤ B_td (inSize f a) →
+      (paQuotientLiftP ops stage nf f a cand td coordAlign topGens baseGens baseCap capExp).cost O ≤
+        K * (inSize f a + 2) ^ K := by
+  obtain ⟨Kw, hKw⟩ := hops.case2_cost; obtain ⟨Kb, hKb⟩ := hB_td
+  let G : ℕ → ℕ := fun X => Kw * (X + 3 * X ^ capExp + Kb * (X + 2) ^ Kb + X + 2) ^ Kw + 1
+  obtain ⟨K, hK⟩ : PolyB G := by dsimp only [G]; polyB_auto
+  refine ⟨K, fun f a cand td coordAlign topGens baseGens baseCap hbudget htd_sz =>
+    le_trans ?_ (hK (inSize f a))⟩
+  unfold paQuotientLiftP; dsimp only; split_ifs with hguard
+  · rw [Prog.cost_bind]; simp only [Bool.and_eq_true, decide_eq_true_eq] at hguard
+    have hdeg_le : f.natDegree ≤ inSize f a := by have := natDegree_le_polySize f; unfold inSize; omega
+    have hlim_le := Nat.pow_le_pow_left hdeg_le capExp; have hsz := htd_sz.trans (hKb (inSize f a))
+    have hc := hKw f a cand.l cand.m (fun c => coordTopSLP cand td.c₀ td.c₁ c)
+      (fun c j => coordFiberSLP cand td.c₀ c ((coordAlign c).symm j)) td.baseNF topGens baseGens baseCap
+      hbudget
+    have hbase : 2 ^ cand.l + baseCap + topGens.length + baseGens.length +
+        (∑ c, (coordTopSLP cand td.c₀ td.c₁ c).size) + (∑ c, ∑ j, (coordFiberSLP cand td.c₀ c ((coordAlign c).symm j)).size) +
+        (∑ c, (td.baseNF c).size) + inSize f a + 2 ≤ inSize f a + 3 * (inSize f a) ^ capExp + Kb * (inSize f a + 2) ^ Kb + inSize f a + 2 := by
+      have := hguard.1.1.1.trans hdeg_le; have := hguard.1.1.2.trans hlim_le; have := hguard.1.2.trans hlim_le; have := hguard.2.trans hlim_le; omega
+    have htail : ∀ opt : Option (List (Wr cand.m cand.l)), Prog.cost O (match opt with
+        | none => (pure none : GProg (Option (List (Perm (Fin f.natDegree)))))
+        | some wrGens => pure (some (wrGens.map fun w => paAlignedWrHom cand coordAlign w))) ≤ 1 := fun opt => by cases opt <;> simp [Prog.cost_pure']
+    exact (Nat.add_le_add (hc.trans (Nat.mul_le_mul_left Kw (Nat.pow_le_pow_left hbase Kw))) (htail _)).trans (by dsimp only [G]; omega)
+  · simp [Prog.cost_pure', G]
+
 end Proofs
 
 /-! ### 6. Concrete `PAWreathLiftOps` instance, unconditional bounds, and `PAWreathLiftSpec` -/
@@ -512,15 +641,38 @@ def SingleExpImpLargeSpec (O : GOracle) (stage : RootStageProg) (nf : NFSubProg)
     (∃ gens, (singleExpGalP stage nf g a_g g.natDegree).run O = some gens ∧
       genGroup gens = GalLab g ℓ_g)
 
-/-- Explicit open obligation (`AGENTS.md §13`) for `case2WreathLiftP` soundness and completeness
-under `PACase2LiftHyp` (resolvent/Kummer Case-2 lifting in `Wr cand.m cand.l`). The runtime bound
-`case2_cost` is proved unconditionally. -/
+/-- Unrestricted open obligation for `case2WreathLiftP`: soundness and completeness under
+`PACase2LiftHyp` for arbitrary base generators. It is the historical statement and is retained for
+the callers whose `baseGens` may be nonempty (milestone M1b). -/
+def Case2WreathLiftCorrectFull (O : GOracle) (stage : RootStageProg) (nf : NFSubProg) : Prop :=
+  ∀ {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
+    {cand : CartProdCand f.natDegree} {td : CoordTowerData f.natDegree cand}
+    (coordAlign : Fin cand.l → Perm (Fin cand.m))
+    (topGens : List (Perm (Fin cand.l))) (baseGens : List (Perm (Fin cand.m))) (baseCap : ℕ),
+    PACase2LiftHyp a ℓ td coordAlign topGens baseGens baseCap →
+    (∀ wrGens : List (Wr cand.m cand.l),
+      (case2WreathLiftP stage nf f a
+        (fun c => coordTopSLP cand td.c₀ td.c₁ c)
+        (fun c j => coordFiberSLP cand td.c₀ c ((coordAlign c).symm j))
+        td.baseNF topGens baseGens baseCap).run O = some wrGens →
+      Subgroup.closure {w | w ∈ wrGens} = (GalLab f ℓ).comap (paAlignedWrHom cand coordAlign)) ∧
+    (∃ wrGens : List (Wr cand.m cand.l),
+      (case2WreathLiftP stage nf f a
+        (fun c => coordTopSLP cand td.c₀ td.c₁ c)
+        (fun c j => coordFiberSLP cand td.c₀ c ((coordAlign c).symm j))
+        td.baseNF topGens baseGens baseCap).run O = some wrGens ∧
+      Subgroup.closure {w | w ∈ wrGens} = (GalLab f ℓ).comap (paAlignedWrHom cand coordAlign))
+
+/-- Budget-restricted open obligation for `case2WreathLiftP` (decision D2): soundness and
+completeness under `PACase2LiftHyp` hold only when `Case2Budget baseGens baseCap` holds. The
+conclusions are unchanged; the prices are bounded in the twelfth power of the input degree. -/
 def Case2WreathLiftCorrect (O : GOracle) (stage : RootStageProg) (nf : NFSubProg) : Prop :=
   ∀ {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f}
     {cand : CartProdCand f.natDegree} {td : CoordTowerData f.natDegree cand}
     (coordAlign : Fin cand.l → Perm (Fin cand.m))
     (topGens : List (Perm (Fin cand.l))) (baseGens : List (Perm (Fin cand.m))) (baseCap : ℕ),
     PACase2LiftHyp a ℓ td coordAlign topGens baseGens baseCap →
+    Case2Budget (f := f) (l := cand.l) baseGens baseCap →
     (∀ wrGens : List (Wr cand.m cand.l),
       (case2WreathLiftP stage nf f a
         (fun c => coordTopSLP cand td.c₀ td.c₁ c)
@@ -584,12 +736,12 @@ theorem paWreathLiftOps_small_spec {O : GOracle} (hO : Level0Spec O)
       genGroup gens = GalLab g ℓ_g :=
   singleExpGalP_small_spec hO stage nf hg (le_of_eq hdeg) hcard
 
-/-- Instantiation of `PAWreathLiftSpec` for `paWreathLiftOps`, discharging all runtime bounds,
-primitive inputs, and small-group (`|G| ≤ 4 ^ r`) inputs unconditionally, and recording
-`SingleExpImpLargeSpec` and `Case2WreathLiftCorrect` as explicit hypotheses. -/
+/-- Instantiation of the unrestricted `PAWreathLiftSpec` for `paWreathLiftOps`, discharging all
+runtime bounds, primitive inputs, and small-group (`|G| ≤ 4 ^ r`) inputs unconditionally, and
+recording `SingleExpImpLargeSpec` and `Case2WreathLiftCorrectFull` as explicit hypotheses. -/
 theorem paWreathLiftOps_spec {O : GOracle} (hO : Level0Spec O) (hA : AnsSizeBound O)
     (hlit : PrimitiveLiterature) {stage : RootStageProg} {nf : NFSubProg} (hnf : CitedNFSubAlg nf)
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf) :
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf) :
     PAWreathLiftSpec O stage nf paWreathLiftOps := by
   have hsingle_all : ∀ {g : ℤ[X]} {a_g : List (ℚ × ℚ)} {ℓ_g : Labelling g} {r : ℕ},
       GoodInput g a_g ℓ_g → g.natDegree = r →
@@ -618,6 +770,45 @@ theorem paWreathLiftOps_spec {O : GOracle} (hO : Level0Spec O) (hA : AnsSizeBoun
       c2Top_sound := fun hg hdeg => (hsingle_all hg hdeg).1
       c2Top_complete := fun hg hdeg => (hsingle_all hg hdeg).2
       c2Top_cost := c2TopGalP_cost_pa hO hA stage hnf }
+
+/-- Instantiation of the budget-restricted spec `PAWreathLiftSpecOn Case2Budget` for
+`paWreathLiftOps` from the D2 statement `Case2WreathLiftCorrect`. The cost field is guarded by the
+budget and is discharged from the unconditional `case2WreathLiftP_cost`. -/
+theorem paWreathLiftOps_specOn {O : GOracle} (hO : Level0Spec O) (hA : AnsSizeBound O)
+    (hlit : PrimitiveLiterature) {stage : RootStageProg} {nf : NFSubProg} (hnf : CitedNFSubAlg nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf) :
+    PAWreathLiftSpecOn (fun (f : ℤ[X]) (l m : ℕ) (baseGens : List (Perm (Fin m))) (baseCap : ℕ) =>
+      Case2Budget (f := f) (l := l) baseGens baseCap) O stage nf paWreathLiftOps := by
+  have hsingle_all : ∀ {g : ℤ[X]} {a_g : List (ℚ × ℚ)} {ℓ_g : Labelling g} {r : ℕ},
+      GoodInput g a_g ℓ_g → g.natDegree = r →
+      (∀ gens, (singleExpGalP stage nf g a_g r).run O = some gens → genGroup gens = GalLab g ℓ_g) ∧
+      (∃ gens, (singleExpGalP stage nf g a_g r).run O = some gens ∧ genGroup gens = GalLab g ℓ_g) := by
+    intro g a_g ℓ_g r hg hdeg
+    by_cases hp : IsPrimitiveGal g
+    · obtain ⟨res, hres, hgal⟩ := singleExpGalP_prim_spec hO stage hlit nf hg hp (le_of_eq hdeg)
+      exact ⟨fun gens hrun => by rw [hres] at hrun; injection hrun with heq; exact heq ▸ hgal,
+        ⟨res, hres, hgal⟩⟩
+    · by_cases hcard : Nat.card (GalLab g ℓ_g) ≤ 4 ^ g.natDegree
+      · obtain ⟨res, hres, hgal⟩ := singleExpGalP_small_spec hO stage nf hg (le_of_eq hdeg) hcard
+        exact ⟨fun gens hrun => by rw [hres] at hrun; injection hrun with heq; exact heq ▸ hgal,
+          ⟨res, hres, hgal⟩⟩
+      · subst hdeg
+        exact himp hg hp (by omega)
+  refine
+    { singleExp_sound := fun hg hdeg => (hsingle_all hg hdeg).1
+      singleExp_complete := fun hg hdeg => (hsingle_all hg hdeg).2
+      singleExp_cost := singleExpGalP_cost_pa hO hA stage hnf
+      case2_sound := fun coordAlign topGens baseGens baseCap hhyp hQ =>
+        (hcase2 coordAlign topGens baseGens baseCap hhyp hQ).1
+      case2_complete := fun coordAlign topGens baseGens baseCap hhyp hQ =>
+        (hcase2 coordAlign topGens baseGens baseCap hhyp hQ).2
+      case2_cost := ?_
+      c2Top_sound := fun hg hdeg => (hsingle_all hg hdeg).1
+      c2Top_complete := fun hg hdeg => (hsingle_all hg hdeg).2
+      c2Top_cost := c2TopGalP_cost_pa hO hA stage hnf }
+  obtain ⟨K, hK⟩ := case2WreathLiftP_cost hO hA stage nf
+  exact ⟨K, fun f a l m topSLP coordSLP baseNF topGens baseGens baseCap _ =>
+    hK f a l m topSLP coordSLP baseNF topGens baseGens baseCap⟩
 
 end ConcreteProofs
 

@@ -99,7 +99,7 @@ theorem hcBranchProgWith_isHCBranchAlg (ops : PAWreathLiftOps)
 
 theorem hcBranchProg_sound {O : GOracle} (hO : Level0Spec O) (hPrimLit : PrimitiveLiterature)
     {stage : RootStageProg} {nf : NFSubProg}
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)
     (hprim : IsPrimitiveGal f) {gens : List (Equiv.Perm (Fin f.natDegree))}
     (hrun : (hcBranchProg stage nf f a).run O = some gens) :
@@ -109,7 +109,7 @@ theorem hcBranchProg_sound {O : GOracle} (hO : Level0Spec O) (hPrimLit : Primiti
 theorem hcBranchProg_complete {O : GOracle} (hO : Level0Spec O)
     (hLit : Literature) (hPrimLit : PrimitiveLiterature)
     {stage : RootStageProg} {nf : NFSubProg}
-    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrect O stage nf)
+    (himp : SingleExpImpLargeSpec O stage nf) (hcase2 : Case2WreathLiftCorrectFull O stage nf)
     {f : ℤ[X]} {a : List (ℚ × ℚ)} {ℓ : Labelling f} (hg : GoodInput f a ℓ)
     (hprim : IsPrimitiveGal f) (hhc : IsHCType (GalLab f ℓ)) :
     ∃ gens : List (Equiv.Perm (Fin f.natDegree)),
@@ -125,11 +125,11 @@ theorem hcBranchProg_cost {O : GOracle} (hO : Level0Spec O) (hA : AnsSizeBound O
   hcBranchProgWith_cost_of hO hA (paWreathLiftOps_costSpec hO hA hnf)
 
 /-- Concrete QRH-free `IsHCBranchAlg` contract for `hcBranchProg stage nf` (open upstream
-obligations for correctness: `SingleExpImpLargeSpec`, `Case2WreathLiftCorrect`). -/
+obligations for correctness: `SingleExpImpLargeSpec`, `Case2WreathLiftCorrectFull`). -/
 theorem hcBranchProg_isHCBranchAlg (stage : RootStageProg) (nf : NFSubProg)
     (hnf : CitedNFSubAlg nf)
     (himp : ∀ O, Level0Spec O → SingleExpImpLargeSpec O stage nf)
-    (hcase2 : ∀ O, Level0Spec O → Case2WreathLiftCorrect O stage nf) :
+    (hcase2 : ∀ O, Level0Spec O → Case2WreathLiftCorrectFull O stage nf) :
     IsHCBranchAlg (hcBranchProg stage nf) :=
   hcBranchProgWith_isHCBranchAlg_of paWreathLiftOps stage nf
     (fun O hO hPrimLit => paWreathLiftOps_correctSpec hO hPrimLit (himp O hO) (hcase2 O hO))
