@@ -34,6 +34,7 @@ namespace GaloisGroups.E2E.Primitive.PaperCore
 #print axioms Dispatch.orientationSumTwist_eq_of_mem
 #print axioms Dispatch.orientationSumTwist_eq_neg_of_not_mem
 #print axioms Dispatch.orientationSumTwist_sq
+#print axioms Dispatch.exists_power_sum_ne
 #print axioms Dispatch.map_orbitProduct
 #print axioms Dispatch.map_partProduct
 #print axioms Dispatch.coeff_partProduct_mem_fixedField

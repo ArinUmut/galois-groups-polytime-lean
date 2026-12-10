@@ -2,6 +2,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.FieldTheory.Galois.Basic
 import Mathlib.GroupTheory.Index
+import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.Tactic
 
 /-!
@@ -47,10 +48,15 @@ invariant under `G⁺`, hence defined over the fixed field `K⁺`.
   `R^±` lie in `L^G` and those of `R_P` in `L^{G⁺} = K⁺` (via
   `IntermediateField.mem_fixedField_iff`).  This is the resolution of the `γ ∈ G` rationality
   blocker.
+* `exists_power_sum_ne`: for a partition `X = P ⊔ H` with `P` nonempty and an injective `z : X → K`
+  with nonzero values, some exponent `1 ≤ e ≤ |X|` separates the two parts,
+  `∑_{P} z^e ≠ ∑_{H} z^e`; `exists_orientationSum_pow_ne` states it for the orientation sums.
+  This is the existence of the separating exponent `e_pow` used by Step 4.
 
-The existence of an exponent `r` with `Θ_ori ≠ 0` (invertibility of the Vandermonde matrix on
-`{y_P} ⊔ {y^*_H}`) is outside this module; the invariance, negation and rationality properties
-that Step 4 uses are formalized below.
+The separating exponent `e_pow` is formalized as well: `exists_power_sum_ne` exhibits an exponent
+`1 ≤ e ≤ |X|` at which the two parts of `Π^±` differ, from the invertibility of the Vandermonde
+matrix `(z x ^ e)` on the distinct nonzero values; `exists_orientationSum_pow_ne` restates it for
+the orientation sums `Θ`.
 
 ## References
 
@@ -373,5 +379,89 @@ theorem coeff_partProduct_mem_fixedField {ρ : G →* (L ≃ₐ[K] L)} {P : Fins
   exact h
 
 end Polynomial
+
+/-! ## 5. The separating exponent
+
+The paper picks `e_pow` as the least `e ∈ [1, 2M]` with `∑_P y_P^e ≠ ∑_H y_H^{*e}`.  It exists
+because the `2M × 2M` Vandermonde matrix `(z_i^e)` on the distinct nonzero `z_i ∈ {y_P} ⊔ {y_H^*}`
+is invertible, so the signed indicator vector `(1, …, 1, -1, …, -1)` is not in its kernel. -/
+
+section SeparatingExponent
+
+variable {X K : Type*} [Fintype X] [DecidableEq X] [Field K]
+
+/-- **Separating exponent.**  Let `P ⊔ H` be a partition of a finite set `X` with `P` nonempty,
+and let `z : X → K` be injective with nonzero values.  Then some exponent `e` with
+`1 ≤ e ≤ |X|` separates the two parts:
+`∑_{x ∈ P} z x ^ e ≠ ∑_{x ∈ H} z x ^ e`.
+
+The signed indicator `δ = 1` on `P` and `-1` on `H` is nonzero, while a vanishing of all the
+differences would put it in the kernel of the Vandermonde matrix `(z x ^ e)_{x, 1 ≤ e ≤ |X|}`,
+whose columns are linearly independent. -/
+theorem exists_power_sum_ne (P H : Finset X) (hdisj : Disjoint P H)
+    (hunion : P ∪ H = Finset.univ) (hP : P.Nonempty)
+    (z : X → K) (hinj : Function.Injective z) (hne : ∀ x, z x ≠ 0) :
+    ∃ e : ℕ, 1 ≤ e ∧ e ≤ Fintype.card X ∧
+      ∑ x ∈ P, z x ^ e ≠ ∑ x ∈ H, z x ^ e := by
+  classical
+  by_contra h
+  simp only [not_exists, not_and, ne_eq, not_not] at h
+  -- The signed indicator `δ` and the identity `∑ δ · z^e = ∑_P z^e - ∑_H z^e`.
+  let δ : X → K := fun x => if x ∈ P then 1 else -1
+  have hdelta : ∀ e : ℕ, ∑ x, δ x * z x ^ e = (∑ x ∈ P, z x ^ e) - ∑ x ∈ H, z x ^ e := by
+    intro e
+    have hsplit : ∑ x, δ x * z x ^ e
+        = (∑ x ∈ P, δ x * z x ^ e) + ∑ x ∈ H, δ x * z x ^ e := by
+      rw [← hunion, Finset.sum_union hdisj]
+    rw [hsplit]
+    have hP' : ∑ x ∈ P, δ x * z x ^ e = ∑ x ∈ P, z x ^ e :=
+      Finset.sum_congr rfl fun x hx => by simp [δ, hx]
+    have hH' : ∑ x ∈ H, δ x * z x ^ e = -∑ x ∈ H, z x ^ e := by
+      rw [← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl fun x hx => by
+        have hxP : x ∉ P := Finset.disjoint_right.mp hdisj hx
+        simp [δ, hxP]
+    rw [hP', hH', sub_eq_add_neg]
+  -- Reindex `X` along `e₀ : X ≃ Fin |X|`: the exponents `1, …, |X|` give a Vandermonde kernel vector.
+  let e₀ : X ≃ Fin (Fintype.card X) := Fintype.equivFin X
+  have hrow : ∀ i : Fin (Fintype.card X),
+      ∑ j : Fin (Fintype.card X), (δ (e₀.symm j) * z (e₀.symm j)) * z (e₀.symm j) ^ (i : ℕ)
+        = 0 := by
+    intro i
+    have hsum : (∑ x ∈ P, z x ^ ((i : ℕ) + 1)) = ∑ x ∈ H, z x ^ ((i : ℕ) + 1) :=
+      h ((i : ℕ) + 1) (Nat.succ_le_succ (Nat.zero_le _)) (Nat.succ_le_of_lt i.isLt)
+    have hreindex :
+        ∑ j : Fin (Fintype.card X), (δ (e₀.symm j) * z (e₀.symm j)) * z (e₀.symm j) ^ (i : ℕ)
+          = ∑ x, δ x * z x ^ ((i : ℕ) + 1) :=
+      Fintype.sum_equiv e₀.symm _ _ fun j => by
+        show δ (e₀.symm j) * z (e₀.symm j) * z (e₀.symm j) ^ (i : ℕ)
+            = δ (e₀.symm j) * z (e₀.symm j) ^ ((i : ℕ) + 1)
+        rw [pow_succ]
+        ring
+    rw [hreindex, hdelta ((i : ℕ) + 1), hsum, sub_self]
+  -- Vandermonde invertibility forces the reindexed indicator to vanish.
+  have hv : (fun j : Fin (Fintype.card X) => δ (e₀.symm j) * z (e₀.symm j)) = 0 :=
+    Matrix.eq_zero_of_forall_pow_sum_mul_pow_eq_zero
+      (f := fun j : Fin (Fintype.card X) => z (e₀.symm j))
+      (v := fun j : Fin (Fintype.card X) => δ (e₀.symm j) * z (e₀.symm j))
+      (fun _ _ hab => e₀.symm.injective (hinj hab)) hrow
+  obtain ⟨x₀, hx₀⟩ := hP
+  have hzero : δ x₀ * z x₀ = 0 := by
+    have h1 := congrFun hv (e₀ x₀)
+    simpa using h1
+  have hδ : δ x₀ = 1 := by simp [δ, hx₀]
+  rw [hδ, one_mul] at hzero
+  exact hne x₀ hzero
+
+/-- The separating exponent in the orientation notation: some `e ∈ [1, |X|]` makes the
+orientation sums of the power values `z ^ e` differ on the two parts. -/
+theorem exists_orientationSum_pow_ne (P H : Finset X) (hdisj : Disjoint P H)
+    (hunion : P ∪ H = Finset.univ) (hP : P.Nonempty)
+    (z : X → K) (hinj : Function.Injective z) (hne : ∀ x, z x ≠ 0) :
+    ∃ e : ℕ, 1 ≤ e ∧ e ≤ Fintype.card X ∧
+      orientationSum P (fun x => z x ^ e) ≠ orientationSum H (fun x => z x ^ e) := by
+  simpa [orientationSum] using exists_power_sum_ne P H hdisj hunion hP z hinj hne
+
+end SeparatingExponent
 
 end GaloisGroups.E2E.Primitive.PaperCore.Dispatch
