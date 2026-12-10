@@ -85,6 +85,7 @@ namespace GaloisGroups.E2E.Primitive.PaperCore
 
 #print axioms AffineKernels.E4_image_of_additive
 #print axioms AffineKernels.E4_eq_insert_neg_sum
+#print axioms AffineKernels.E4_of_affine_invariant
 #print axioms AffineKernels.card_orbit_eq_index
 #print axioms AffineKernels.natDegree_orbitPolynomial
 #print axioms AffineKernels.finrank_tensorProduct_eq

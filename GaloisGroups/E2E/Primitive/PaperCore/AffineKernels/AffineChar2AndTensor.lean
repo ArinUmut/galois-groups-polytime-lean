@@ -26,10 +26,11 @@ that any injective additive self-map sends `E₄` into itself, hence so do trans
 one member of `E₄`, and the unique candidate is `insert (-∑ T) T`
 (`E4_eq_insert_neg_sum`).
 
-The converse direction (a translation-invariant family of 4-sets with the 3-subset
-uniqueness lies in `E₄`) is not formalized here: the argument pairs a point `x` with its
-image under an involution and needs invariance under the linear part of the affine
-action, not only under translations.
+The converse is `E4_of_affine_invariant`: a family of 4-subsets that is invariant under
+translations and linear equivalences, and has at most one member through every 3-subset,
+consists of zero-sum quadruples. Its proof translates a member to contain `0`, writes it
+as `{0, a, b, c}`, and uses a linear equivalence fixing `0`, `a`, `b` while moving `c`
+along `a`; the 3-subset uniqueness forces this moved point back into the member.
 
 ## 2. Orbit degree of an orbit polynomial (`Prop D.11`, `Lem G.15`)
 
@@ -152,6 +153,167 @@ theorem E4_eq_insert_neg_sum (n : ℕ) {B : Finset (V2 n)} (hB : B ∈ E4 n)
 theorem E4_eq_of_subset (n : ℕ) {B B' : Finset (V2 n)} (hB : B ∈ E4 n) (hB' : B' ∈ E4 n)
     {T : Finset (V2 n)} (hT : T.card = 3) (hTB : T ⊆ B) (hTB' : T ⊆ B') : B = B' := by
   rw [E4_eq_insert_neg_sum n hB hT hTB, E4_eq_insert_neg_sum n hB' hT hTB']
+
+/-- Converse of `E4_eq_of_subset`: an affine-invariant family of 4-subsets of `F₂^n` with at
+most one member through every 3-subset is contained in `E₄`. -/
+theorem E4_of_affine_invariant (n : ℕ) {O : Set (Finset (V2 n))}
+    (hcard : ∀ S ∈ O, S.card = 4)
+    (htrans : ∀ (t : V2 n) {S}, S ∈ O → S.image (fun x => x + t) ∈ O)
+    (hlin : ∀ (e : V2 n ≃ₗ[ZMod 2] V2 n) {S}, S ∈ O → S.image e ∈ O)
+    (huniq : ∀ (T : Finset (V2 n)), T.card = 3 → ∀ S1 ∈ O, T ⊆ S1 → ∀ S2 ∈ O, T ⊆ S2 →
+      S1 = S2)
+    {S : Finset (V2 n)} (hS : S ∈ O) : S ∈ E4 n := by
+  have hcardS : S.card = 4 := hcard S hS
+  refine ⟨hcardS, ?_⟩
+  by_contra hsum
+  -- Translate `S` so that the result `T` contains `0`.
+  obtain ⟨x, hxS⟩ := Finset.card_pos.mp (by rw [hcardS]; norm_num)
+  let T : Finset (V2 n) := S.image (fun y => y + x)
+  have hTO : T ∈ O := htrans x hS
+  have hinj : Function.Injective fun y : V2 n => y + x := fun y z h => add_right_cancel h
+  have hcardT : T.card = 4 := by
+    change (S.image (fun y => y + x)).card = 4
+    rw [Finset.card_image_of_injective _ hinj, hcardS]
+  have h0T : 0 ∈ T := by
+    change 0 ∈ S.image (fun y => y + x)
+    exact Finset.mem_image.mpr ⟨x, hxS, V2_add_self n x⟩
+  have hsumT : ∑ y ∈ T, y ≠ 0 := by
+    have h1 : ∑ y ∈ T, y = ∑ y ∈ S, (y + x) := by
+      change ∑ y ∈ S.image (fun y => y + x), y = ∑ y ∈ S, (y + x)
+      rw [Finset.sum_image]
+      intro y _ z _ h
+      exact hinj h
+    have h2 : ∑ y ∈ S, (y + x) = ∑ y ∈ S, y := by
+      rw [Finset.sum_add_distrib, Finset.sum_const, hcardS, four_nsmul, add_zero]
+    rw [h1, h2]
+    exact hsum
+  -- Write `T = {0, a, b, c}` with `a`, `b`, `c` distinct and nonzero.
+  let U : Finset (V2 n) := T.erase 0
+  have h0U : 0 ∉ U := Finset.notMem_erase 0 T
+  have hcardU : U.card = 3 := by
+    change (T.erase 0).card = 3
+    rw [Finset.card_erase_of_mem h0T, hcardT]
+  have hsumU : ∑ y ∈ U, y ≠ 0 := by
+    have h : ∑ y ∈ T, y = ∑ y ∈ U, y := by
+      rw [← Finset.insert_erase h0T, Finset.sum_insert h0U, zero_add]
+    rwa [h] at hsumT
+  obtain ⟨a, b, c, hab, hac, hbc, hU⟩ := Finset.card_eq_three.mp hcardU
+  have haU : a ∈ U := by rw [hU]; simp
+  have hbU : b ∈ U := by rw [hU]; simp
+  have hcU : c ∈ U := by rw [hU]; simp
+  have haT : a ∈ T := (Finset.mem_erase.mp haU).2
+  have hbT : b ∈ T := (Finset.mem_erase.mp hbU).2
+  have hcT : c ∈ T := (Finset.mem_erase.mp hcU).2
+  have ha0 : a ≠ 0 := fun h => h0U (h ▸ haU)
+  have hb0 : b ≠ 0 := fun h => h0U (h ▸ hbU)
+  have hc0 : c ≠ 0 := fun h => h0U (h ▸ hcU)
+  have hT_eq : T = {0, a, b, c} := by
+    rw [← Finset.insert_erase h0T, show T.erase 0 = U from rfl, hU]
+  have hsum_abc : ∑ y ∈ U, y = a + b + c := by
+    rw [hU, Finset.sum_insert (by simp [hab, hac]), Finset.sum_insert (by simp [hbc]),
+      Finset.sum_singleton, add_assoc]
+  have hsum_abc_ne : a + b + c ≠ 0 := by
+    rw [← hsum_abc]
+    exact hsumU
+  -- `c` is not in the span of `a` and `b`.
+  have hc_not_span : c ∉ Submodule.span (ZMod 2) ({a, b} : Set (V2 n)) := by
+    intro hmem
+    rw [Submodule.mem_span_pair] at hmem
+    obtain ⟨r, s, hrs⟩ := hmem
+    have h2 : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
+    rcases h2 r with rfl | rfl <;> rcases h2 s with rfl | rfl <;>
+      simp only [zero_smul, one_smul, zero_add, add_zero] at hrs
+    · exact hc0 hrs.symm
+    · exact hbc hrs
+    · exact hac hrs
+    · exact hsum_abc_ne (by rw [← hrs]; exact V2_add_self n (a + b))
+  -- A linear functional vanishing on `a`, `b` and taking the value `1` on `c`.
+  obtain ⟨φ, hφa, hφb, hφc⟩ :
+      ∃ φ : V2 n →ₗ[ZMod 2] ZMod 2, φ a = 0 ∧ φ b = 0 ∧ φ c = 1 := by
+    obtain ⟨g, hg, hgc⟩ := LinearMap.exists_extend_of_notMem (K := ZMod 2) (V := V2 n)
+      (V' := ZMod 2) (p := Submodule.span (ZMod 2) ({a, b} : Set (V2 n))) (v := c) (f := 0)
+      hc_not_span (1 : ZMod 2)
+    refine ⟨g, ?_, ?_, hgc⟩
+    · have ha : a ∈ Submodule.span (ZMod 2) ({a, b} : Set (V2 n)) :=
+        Submodule.subset_span (by simp)
+      have h := congr($hg ⟨a, ha⟩)
+      simpa using h
+    · have hb : b ∈ Submodule.span (ZMod 2) ({a, b} : Set (V2 n)) :=
+        Submodule.subset_span (by simp)
+      have h := congr($hg ⟨b, hb⟩)
+      simpa using h
+  -- The linear map `L v = v + φ v • a`.
+  let L : V2 n →ₗ[ZMod 2] V2 n := LinearMap.id + φ.smulRight a
+  have hL_apply : ∀ v, L v = v + φ v • a := by
+    intro v
+    simp [L, LinearMap.smulRight_apply]
+  have hφL : ∀ v, φ (L v) = φ v := by
+    intro v
+    rw [hL_apply, map_add, map_smul, hφa, smul_zero, add_zero]
+  have hLL : ∀ v, L (L v) = v := by
+    intro v
+    rw [hL_apply, hφL, hL_apply, add_assoc, V2_add_self, add_zero]
+  have hcomp : L.comp L = LinearMap.id := by
+    apply LinearMap.ext
+    intro v
+    exact hLL v
+  let L' : V2 n ≃ₗ[ZMod 2] V2 n := LinearEquiv.ofLinearMap L L hcomp hcomp
+  have hL'0 : L' 0 = 0 := by
+    change L 0 = 0
+    rw [hL_apply]
+    simp
+  have hL'a : L' a = a := by
+    change L a = a
+    rw [hL_apply, hφa, zero_smul, add_zero]
+  have hL'b : L' b = b := by
+    change L b = b
+    rw [hL_apply, hφb, zero_smul, add_zero]
+  have hL'c : L' c = c + a := by
+    change L c = c + a
+    rw [hL_apply, hφc, one_smul]
+  -- `{0, a, b}` is a 3-subset of both `T` and `L' '' T`, so these coincide.
+  have hcard3 : ({0, a, b} : Finset (V2 n)).card = 3 :=
+    Finset.card_eq_three.mpr
+      ⟨0, a, b, fun h => ha0 h.symm, fun h => hb0 h.symm, hab, rfl⟩
+  have hsub1 : ({0, a, b} : Finset (V2 n)) ⊆ T := by
+    intro y hy
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
+    rcases hy with rfl | rfl | rfl
+    · exact h0T
+    · exact haT
+    · exact hbT
+  have hLTO : T.image L' ∈ O := hlin L' hTO
+  have hsub2 : ({0, a, b} : Finset (V2 n)) ⊆ T.image L' := by
+    simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff]
+    exact ⟨Finset.mem_image.mpr ⟨0, h0T, hL'0⟩,
+      Finset.mem_image.mpr ⟨a, haT, hL'a⟩,
+      Finset.mem_image.mpr ⟨b, hbT, hL'b⟩⟩
+  have hEq : T = T.image L' :=
+    huniq {0, a, b} hcard3 T hTO hsub1 (T.image L') hLTO hsub2
+  have hLcT : L' c ∈ T := by
+    have h : L' c ∈ T.image L' := Finset.mem_image.mpr ⟨c, hcT, rfl⟩
+    rwa [← hEq] at h
+  -- But `L c = c + a` is a new element of `T = {0, a, b, c}`.
+  have hca0 : c + a ≠ 0 := fun h => hac (add_right_cancel (by rw [h, V2_add_self n a]))
+  have hcaa : c + a ≠ a := fun h => hc0 (add_right_cancel (by rw [h, zero_add]))
+  have hcab : c + a ≠ b := by
+    intro h
+    have h1 : c = a + b := by
+      have := congrArg (· + a) h
+      rwa [add_assoc, V2_add_self, add_zero, add_comm b a] at this
+    exact hsum_abc_ne (by rw [h1]; exact V2_add_self n (a + b))
+  have hcac : c + a ≠ c := fun h => ha0 (add_left_cancel (by rw [h, add_zero]))
+  have hLc_not : L' c ∉ T := by
+    intro hmem
+    rw [hT_eq] at hmem
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+    rw [hL'c] at hmem
+    rcases hmem with h | h | h | h
+    · exact hca0 h
+    · exact hcaa h
+    · exact hcab h
+    · exact hcac h
+  exact hLc_not hLcT
 
 end CharTwo
 
