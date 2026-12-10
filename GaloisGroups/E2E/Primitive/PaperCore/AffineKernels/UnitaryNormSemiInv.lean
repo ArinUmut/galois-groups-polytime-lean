@@ -17,14 +17,14 @@ conjugation `σ : F ≃+* F` of order two and a sesquilinear, conjugate-symmetri
 
 The separator runs on the *normalized sphere* `S_norm = {v : h v v = 1}` rather than on
 isotropic points.  A vector of norm `1` can only be scaled by `c` with `c * σ c = 1`, i.e. by
-`c ∈ C = μ_{q₀+1}` when `σ` is the `q₀`-Frobenius; isotropic vectors, by contrast, admit every
+`c ∈ C = μ_{q₀+1}` when `σ` is the `q₀`-Frobenius; isotropic vectors, by contrast, allow every
 scalar.  This is the isotropic-vector correction of `V5 C-03`: the transport scalar `c_v` of a
 normalized representative is guaranteed to lie in `C`.
 
 ## Main results
 
 * `HermitianSpace.norm_smul`: `h (c • v) (c • v) = c * σ c * h v v`.
-* `mul_eq_one_of_smul_eq_self`: a nonzero vector is scaled only by `1`.
+* `smul_eq_one_of_smul_eq_self`: a nonzero vector is scaled only by `1`.
 * `HermitianSpace.normOne`: the scalars `C = {c : Fˣ | c * σ c = 1}` form a subgroup.
 * `HermitianSpace.normOne_smul_mem`: `C` preserves the normalized sphere `S_norm`.
 * `HermitianSpace.normOne_of_norm_smul_eq`: **`V5 C-03`**.  If `h (c • v) (c • v) = h v v` and
