@@ -12,6 +12,18 @@ import GaloisGroups.E2E.Primitive.PaperCore.Census.MasterCensus
 import GaloisGroups.E2E.Primitive.PaperCore.PadicTransfer.PrimeSelect
 import GaloisGroups.E2E.Primitive.PaperCore.PadicTransfer.LabelTransfer
 import GaloisGroups.E2E.Primitive.PaperCore.PadicTransfer.TransferBridge
+import GaloisGroups.E2E.Primitive.PaperCore.Dispatch.SoundDispatch
+import GaloisGroups.E2E.Primitive.PaperCore.Dispatch.GraphOrientation
+import GaloisGroups.E2E.Primitive.PaperCore.Dispatch.SocleCert
+import GaloisGroups.E2E.Primitive.PaperCore.SingleExp.EquivariantLayer
+import GaloisGroups.E2E.Primitive.PaperCore.SingleExp.GiantCoreTree
+import GaloisGroups.E2E.Primitive.PaperCore.SingleExp.SingleExpBounds
+import GaloisGroups.E2E.Primitive.PaperCore.AffineKernels.UnitaryNormSemiInv
+import GaloisGroups.E2E.Primitive.PaperCore.AffineKernels.VectorSeparators
+import GaloisGroups.E2E.Primitive.PaperCore.AffineKernels.OrthogonalSigns
+import GaloisGroups.E2E.Primitive.PaperCore.AffineKernels.AffineChar2AndTensor
+import GaloisGroups.E2E.Primitive.PaperCore.CombinatorialRec.PolarAndKneserRec
+import GaloisGroups.E2E.Primitive.PaperCore.CombinatorialRec.PitAndGreedySep
 
 /-!
 # `PaperCore`: the three core pillars of the primitive Galois paper
