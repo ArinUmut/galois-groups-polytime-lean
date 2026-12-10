@@ -26,6 +26,11 @@ that any injective additive self-map sends `E₄` into itself, hence so do trans
 one member of `E₄`, and the unique candidate is `insert (-∑ T) T`
 (`E4_eq_insert_neg_sum`).
 
+The converse direction (a translation-invariant family of 4-sets with the 3-subset
+uniqueness lies in `E₄`) is not formalized here: the argument pairs a point `x` with its
+image under an involution and needs invariance under the linear part of the affine
+action, not only under translations.
+
 ## 2. Orbit degree of an orbit polynomial (`Prop D.11`, `Lem G.15`)
 
 For a finite group `H` acting on a finite set `Δ`, the orbit of `δ` has cardinal
