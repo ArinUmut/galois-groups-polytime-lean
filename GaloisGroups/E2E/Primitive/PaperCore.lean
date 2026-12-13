@@ -24,6 +24,9 @@ import GaloisGroups.E2E.Primitive.PaperCore.AffineKernels.OrthogonalSigns
 import GaloisGroups.E2E.Primitive.PaperCore.AffineKernels.AffineChar2AndTensor
 import GaloisGroups.E2E.Primitive.PaperCore.CombinatorialRec.PolarAndKneserRec
 import GaloisGroups.E2E.Primitive.PaperCore.CombinatorialRec.PitAndGreedySep
+import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.DicksonMultiTrace
+import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.OrbitalClosureAndPeeling
+import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.CosetTransportAndBounds
 
 /-!
 # `PaperCore`: the three core pillars of the primitive Galois paper
@@ -83,6 +86,27 @@ under `GaloisGroups.E2E.Primitive.PaperCore`:
 * `TransferBridge` (`pt03`) -- the combined algebraic transfer theorem for
   Levi--Mellin separation on the literal `ℓ_{p_0}` labels.
 
-The separate `CheckPaperCoreAxioms.lean` audits the headline theorems of this
-module with `#print axioms`.
+The separate `CheckPaperCoreAxioms.lean`, `CheckV2Axioms.lean`, and
+`CheckV3Axioms.lean` audit the headline theorems of these pillars with
+`#print axioms`.
+
+## DeepProofs (`DeepProofs/`, V3)
+
+* `DicksonMultiTrace` -- `app_classical.tex` `lem:cl-mproj`, `thm:dickson`:
+  linear involution eigenspace splitting/trace/determinant, even-characteristic
+  transvection parity on `S` and `W_θ`, block-split matrix covariance and the
+  Dickson character law, trace nondegeneracy on `L ⊗_ℚ K_eig`, polynomial
+  `r`-scan nonvanishing over `0 ≤ r ≤ f d_eig`, and exact `Ω`-stabilizer.
+* `OrbitalClosureAndPeeling` -- `app_classical.tex` `lem:cl-polar-pairs` and
+  `lem:cl-polar-stars`: symmetrized orbital-graph union, `G`-block closure
+  `C(ω) = ω^{⟨G_ω, g_1, …, g_e⟩}`, candidate enumeration bound
+  `∑_{j ≤ e} binom(N, j) ≤ (N + 1)^e` (`≤ D_ω^6 ≤ n^{12}`), well-founded
+  polar-star peeling termination, biregular double-counting drop, and rank-gap
+  concavity.
+* `CosetTransportAndBounds` -- `app_transfer.tex` `lem:tr-eval`, `lem:tr-cert`,
+  `lem:tr-relation`, `lem:tr-match`, `lem:tr-invariance`, `thm:tr-case3`,
+  `lem:tr-align` and `app_frontend.tex` `thm:fe-constructinv`, `prop:fe-engine`:
+  rational/relation transport without assuming `ρ` is a field automorphism,
+  modulo-`p₀` certificate lifting, minimal-polynomial coset recovery
+  `C c₀⁻¹ = ρ G ρ⁻¹`, and R3–R5 numerical exponent inequalities.
 -/
