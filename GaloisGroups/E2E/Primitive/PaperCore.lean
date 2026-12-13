@@ -27,6 +27,7 @@ import GaloisGroups.E2E.Primitive.PaperCore.CombinatorialRec.PitAndGreedySep
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.DicksonMultiTrace
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.OrbitalClosureAndPeeling
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.CosetTransportAndBounds
+import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.LiftAlignmentAndCycleDisc
 
 /-!
 # `PaperCore`: the three core pillars of the primitive Galois paper
@@ -109,4 +110,10 @@ The separate `CheckPaperCoreAxioms.lean`, `CheckV2Axioms.lean`, and
   rational/relation transport without assuming `ρ` is a field automorphism,
   modulo-`p₀` certificate lifting, minimal-polynomial coset recovery
   `C c₀⁻¹ = ρ G ρ⁻¹`, and R3–R5 numerical exponent inequalities.
+* `LiftAlignmentAndCycleDisc` -- `app_transfer.tex` `lem:tr-lift`,
+  `alg:tr-case3` Step 7, `thm:tr-case3`: elementary abelian Kummer `𝔽_p`
+  linear-shift alignment, giant `S_m ≀ P` block-constant `𝔽_2` parity
+  alignment and `A_m^ρ`-invariance, cycle-discriminant / resultant Vandermonde
+  factorization, and Frobenius sign identity `σ(Δ_u) = (-1)^{k_u - 1} Δ_u`
+  yielding `σ^2(Δ_u) = Δ_u` (`Δ_u ∈ E_{2d_c}`).
 -/

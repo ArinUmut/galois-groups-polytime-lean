@@ -1,16 +1,17 @@
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.DicksonMultiTrace
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.OrbitalClosureAndPeeling
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.CosetTransportAndBounds
+import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.LiftAlignmentAndCycleDisc
 
 /-!
 # Axiom audit for the V3 PaperCore pillar (`DeepProofs`)
 
 `GaloisGroups.E2E.Primitive.PaperCore.CheckV3Axioms`
 
-Prints the axiom dependencies of every headline theorem of the three V3 modules
-(`DicksonMultiTrace`, `OrbitalClosureAndPeeling`, `CosetTransportAndBounds`) with
-`#print axioms`. Every audited theorem must depend only on
-`propext`, `Classical.choice`, and `Quot.sound`.
+Prints the axiom dependencies of every headline theorem of the four V3 modules
+(`DicksonMultiTrace`, `OrbitalClosureAndPeeling`, `CosetTransportAndBounds`,
+`LiftAlignmentAndCycleDisc`) with `#print axioms`. Every audited theorem must
+depend only on `propext`, `Classical.choice`, and `Quot.sound`.
 -/
 
 namespace GaloisGroups.E2E.Primitive.PaperCore
@@ -96,5 +97,34 @@ namespace GaloisGroups.E2E.Primitive.PaperCore
 #print axioms DeepProofs.six_mul_le_four_pow
 #print axioms DeepProofs.fe_constructinv_circuit_bound
 #print axioms DeepProofs.fe_linking_degree_exponent
+
+/-! ## LiftAlignmentAndCycleDisc -/
+
+#print axioms DeepProofs.conjShift_mul
+#print axioms DeepProofs.conjShift_inv
+#print axioms DeepProofs.kummer_relabel_conjShift
+#print axioms DeepProofs.lagrangeResolvent_shift
+#print axioms DeepProofs.kummer_monomial_shift
+#print axioms DeepProofs.kummer_linear_shift_alignment
+#print axioms DeepProofs.kummer_quotient_absorb
+#print axioms DeepProofs.permSignZMod2_mul
+#print axioms DeepProofs.permSignZMod2_eq_zero_iff
+#print axioms DeepProofs.permSignZMod2_swap
+#print axioms DeepProofs.neg_one_pow_permSignZMod2
+#print axioms DeepProofs.giant_vandermonde_sign_ratio
+#print axioms DeepProofs.giant_block_parity_alignment
+#print axioms DeepProofs.giant_parity_invariant_under_alt
+#print axioms DeepProofs.vandermondeDiff_comp
+#print axioms DeepProofs.vandermondeDiffOn_orderIso
+#print axioms DeepProofs.splitResultant_eq_prod_eval
+#print axioms DeepProofs.splitResultant_map_eq
+#print axioms DeepProofs.vandermondeDiffOn_cycleIdx
+#print axioms DeepProofs.vandermondeDiff_cycle_resultant_factorization
+#print axioms DeepProofs.sign_permCastSucc
+#print axioms DeepProofs.sign_cycleShift
+#print axioms DeepProofs.map_vandermondeDiff_cycle
+#print axioms DeepProofs.map_map_vandermondeDiff_cycle
+#print axioms DeepProofs.frobenius_pow_vandermondeDiff_cycle
+#print axioms DeepProofs.case3_vandermonde_frobenius_sq
 
 end GaloisGroups.E2E.Primitive.PaperCore
