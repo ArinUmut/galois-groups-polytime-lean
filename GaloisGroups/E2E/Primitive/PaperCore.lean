@@ -28,6 +28,7 @@ import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.DicksonMultiTrace
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.OrbitalClosureAndPeeling
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.CosetTransportAndBounds
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.LiftAlignmentAndCycleDisc
+import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.AffineSocleSoundness
 
 /-!
 # `PaperCore`: the three core pillars of the primitive Galois paper
@@ -116,4 +117,13 @@ The separate `CheckPaperCoreAxioms.lean`, `CheckV2Axioms.lean`, and
   alignment and `A_m^ρ`-invariance, cycle-discriminant / resultant Vandermonde
   factorization, and Frobenius sign identity `σ(Δ_u) = (-1)^{k_u - 1} Δ_u`
   yielding `σ^2(Δ_u) = Δ_u` (`Δ_u ∈ E_{2d_c}`).
+* `AffineSocleSoundness` -- `app_affine.tex` `af:cert-affine`,
+  `af:cert-normalizer`, `af:cert-lift`, `app_wreath.tex` `thm:flag-reduce`(3),
+  `sec_reduction.tex` `lem:rd-socle-cert`, `Lem 4.12`: unconditional affine
+  containment (`E_4` over `𝔽_2` and parallelograms over `𝔽_p` → `AGL(V)`),
+  tensor slice geometry & normalizer `G_0 ≤ N_{ΓL}(X ⊗ 1)` (including proper
+  orbits `W_B ⊊ B \ {0}`), Goursat/perfectness tensor lifting `X ⊗ 1 ≤ G_0`,
+  flag/antiflag semilinear socle certification directly on `H^+ ≤ PΓL`
+  (`[H : H^+] ≤ 2`, `R_P`-irreducibility over `K^+`), and end-to-end
+  composition into `Dispatch.BranchProcedure` and `Dispatch.firstAccept_dispatch`.
 -/

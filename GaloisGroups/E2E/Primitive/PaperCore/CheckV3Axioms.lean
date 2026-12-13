@@ -2,16 +2,17 @@ import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.DicksonMultiTrace
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.OrbitalClosureAndPeeling
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.CosetTransportAndBounds
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.LiftAlignmentAndCycleDisc
+import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.AffineSocleSoundness
 
 /-!
 # Axiom audit for the V3 PaperCore pillar (`DeepProofs`)
 
 `GaloisGroups.E2E.Primitive.PaperCore.CheckV3Axioms`
 
-Prints the axiom dependencies of every headline theorem of the four V3 modules
+Prints the axiom dependencies of every headline theorem of the five V3 modules
 (`DicksonMultiTrace`, `OrbitalClosureAndPeeling`, `CosetTransportAndBounds`,
-`LiftAlignmentAndCycleDisc`) with `#print axioms`. Every audited theorem must
-depend only on `propext`, `Classical.choice`, and `Quot.sound`.
+`LiftAlignmentAndCycleDisc`, `AffineSocleSoundness`) with `#print axioms`. Every
+audited theorem must depend only on `propext`, `Classical.choice`, and `Quot.sound`.
 -/
 
 namespace GaloisGroups.E2E.Primitive.PaperCore
@@ -126,5 +127,52 @@ namespace GaloisGroups.E2E.Primitive.PaperCore
 #print axioms DeepProofs.map_map_vandermondeDiff_cycle
 #print axioms DeepProofs.frobenius_pow_vandermondeDiff_cycle
 #print axioms DeepProofs.case3_vandermonde_frobenius_sq
+
+/-! ## AffineSocleSoundness -/
+
+#print axioms DeepProofs.GLPerm_eq_AGL_inf_stabilizer
+#print axioms DeepProofs.TranslationSubgroup_le_AGL
+#print axioms DeepProofs.affine_sandwich_of_pointStabilizer_sandwich
+#print axioms DeepProofs.mem_AGL_of_shifted_additive
+#print axioms DeepProofs.mem_AGL_of_preservesE4
+#print axioms DeepProofs.affine_containment_of_E4
+#print axioms DeepProofs.affine_containment_of_E4_V2
+#print axioms DeepProofs.exists_ne_zero_ne_of_three_le_card
+#print axioms DeepProofs.mem_AGL_of_preservesParallelograms
+#print axioms DeepProofs.affine_containment_of_parallelograms
+#print axioms DeepProofs.exists_linearFunctional_eq_one
+#print axioms DeepProofs.tmul_ne_zero_of_ne_zero
+#print axioms DeepProofs.tmul_left_injective
+#print axioms DeepProofs.tmul_right_injective
+#print axioms DeepProofs.exists_unit_smul_eq_of_tmul_eq
+#print axioms DeepProofs.GammaLPerm_le_GLPerm
+#print axioms DeepProofs.exists_not_smul_of_two_le_finrank
+#print axioms DeepProofs.tensorDecomp_of_preservesSlices
+#print axioms DeepProofs.leftFactor_preserves_SA_of_preserves_orbitalRankOne
+#print axioms DeepProofs.leftTensorPerm_injective
+#print axioms DeepProofs.leftTensorSubgroup_le_GammaLPerm
+#print axioms DeepProofs.tensorDecomp_conj_leftTensor
+#print axioms DeepProofs.semilinearConj_mem_stabilizerSA
+#print axioms DeepProofs.semilinearConj_mem_commutator_stabilizerSA
+#print axioms DeepProofs.tensor_normalizer_containment
+#print axioms DeepProofs.commutator_mul_central_eq
+#print axioms DeepProofs.goursat_perfect_tensor_lifting
+#print axioms DeepProofs.goursat_perfect_tensor_lifting_of_no_nontrivial_hom
+#print axioms DeepProofs.no_surjection_of_card_lt
+#print axioms DeepProofs.goursat_perfect_tensor_lifting_of_card_lt
+#print axioms DeepProofs.card_le_two_mul_card_orientationPlus
+#print axioms DeepProofs.lt_card_orientationPlus_of_two_mul_lt
+#print axioms DeepProofs.orientationPlus_isPretransitive_of_isPretransitive
+#print axioms DeepProofs.orientationPlus_isPretransitive_of_partProduct_irreducible
+#print axioms DeepProofs.flag_antiflag_semilinear_socle_cert
+#print axioms DeepProofs.CertifyingBranchSpec.sound
+#print axioms DeepProofs.cosetRootSet_eq_galois_of_sandwich
+#print axioms DeepProofs.affineTensor_certifies_sandwich
+#print axioms DeepProofs.affineTensor_certifies_sandwich_of_E4
+#print axioms DeepProofs.affineTensor_certifies_sandwich_of_parallelograms
+#print axioms DeepProofs.affineTensorBranch_sound
+#print axioms DeepProofs.flagAntiflagBranch_sound
+#print axioms DeepProofs.flagAntiflagBranch_sound_of_partProduct_irreducible
+#print axioms DeepProofs.certifying_firstAccept_dispatch
 
 end GaloisGroups.E2E.Primitive.PaperCore
