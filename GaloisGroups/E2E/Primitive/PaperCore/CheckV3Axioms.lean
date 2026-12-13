@@ -3,6 +3,7 @@ import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.OrbitalClosureAndPeeling
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.CosetTransportAndBounds
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.LiftAlignmentAndCycleDisc
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.AffineSocleSoundness
+import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.ExponentOptimization
 
 /-!
 # Axiom audit for the V3 PaperCore pillar (`DeepProofs`)
@@ -174,5 +175,39 @@ namespace GaloisGroups.E2E.Primitive.PaperCore
 #print axioms DeepProofs.flagAntiflagBranch_sound
 #print axioms DeepProofs.flagAntiflagBranch_sound_of_partProduct_irreducible
 #print axioms DeepProofs.certifying_firstAccept_dispatch
+
+/-! ## ExponentOptimization -/
+
+#print axioms DeepProofs.hybrid_factoring_low_height_dominance
+#print axioms DeepProofs.hybrid_factoring_high_height_dominance
+#print axioms DeepProofs.eq_absorb_sqrt_discrete
+#print axioms DeepProofs.eq_absorb_linear_discrete
+#print axioms DeepProofs.orbit_sum_pow_le_sum_pow
+#print axioms DeepProofs.orbit_sum_rpow_le_sum_rpow
+#print axioms DeepProofs.hom_fp_legendre_contradiction
+#print axioms DeepProofs.floor_div_superadd
+#print axioms DeepProofs.gct_potential_c165_base_and_asymptotic
+#print axioms DeepProofs.gct_potential_c4_half_drop
+#print axioms DeepProofs.census_c5_sporadic_sole_exceptions
+#print axioms DeepProofs.census_c5_exceptional_margins
+#print axioms DeepProofs.census_wr_arith_strict_gap
+#print axioms DeepProofs.census_trapA_psl6_2_exceeds_60
+#print axioms DeepProofs.landau_horner_6b_margin_b51
+#print axioms DeepProofs.landau_f3_nsv11_eps_dominance
+#print axioms DeepProofs.table4_uniform_dominance_le_31
+#print axioms DeepProofs.thm12_cfsg_and_cfsgfree_margins
+#print axioms DeepProofs.cor_subdirect_cost_margins
+#print axioms DeepProofs.exists_strip_X_pow
+#print axioms DeepProofs.methodB_disc_const_bitlen_bound
+#print axioms DeepProofs.methodB_crt_primes_gt_deg
+#print axioms DeepProofs.rel_disc_dvd_shifted_norm_disc
+#print axioms DeepProofs.way1_direct_trager_shift_unique
+#print axioms DeepProofs.derivative_eq_mul_of_dvd
+#print axioms DeepProofs.tower_denom_unit_mod_p0
+#print axioms DeepProofs.halving_sum_le_two_mul
+#print axioms DeepProofs.exists_not_mem_proper_subspace_of_span
+#print axioms DeepProofs.pgl_max_order_prime_power_step
+#print axioms DeepProofs.order_bounds_classical_c6_c5
+#print axioms DeepProofs.exponent_optimization_transfer_dominance
 
 end GaloisGroups.E2E.Primitive.PaperCore

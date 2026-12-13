@@ -29,6 +29,7 @@ import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.OrbitalClosureAndPeeling
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.CosetTransportAndBounds
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.LiftAlignmentAndCycleDisc
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.AffineSocleSoundness
+import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.ExponentOptimization
 
 /-!
 # `PaperCore`: the three core pillars of the primitive Galois paper
