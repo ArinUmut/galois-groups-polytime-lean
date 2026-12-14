@@ -168,7 +168,7 @@ all 32 modules across the eight pillars under
   composition into `Dispatch.BranchProcedure` and `Dispatch.firstAccept_dispatch`.
 * `ExponentOptimization` -- 32 theorems supporting `O(n^31 s^2)` (Theorem 1.1),
   `O(2^{4.6 r} s_V^2)` (Theorem 1.2(a)), `O(2^{10.6 r} s_V^2)` (Theorem 1.2(b),
-  CFSG-free), the `(b, c) = (5.1, 5)` cutoff lock, and linear-in-`s` `p₀`-adic
+  CFSG-free), the `(b, c) = (5.1, 5)` cutoff lock, and quasilinear-in-`s` `p₀`-adic
   transfer: hybrid factoring dominance, sharp discrete log-absorption, orbit-sum
   convexity, `|Hom(H, 𝔽_p)| ≤ p^{⌊ρ/p⌋}` Legendre core, `C = 16/5` and `C = 4`
   `GiantCoreTree` potentials, `(5.1, 5)` census exceptions and strict gap,
