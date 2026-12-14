@@ -17,17 +17,20 @@ import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.LiftAlignmentAndCycleDisc
 
 `GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.ExponentOptimization`
 
-This module formalizes the 32 algebraic, combinatorial, analytic, and exact-arithmetic theorems
+This module formalizes the 36 algebraic, combinatorial, analytic, and exact-arithmetic theorems
 supporting the optimized deterministic complexity bounds `O(n^31 s^2)` (Theorem 1.1 under CFSG),
 `O(2^{4.6 r} s_V^2)` (Theorem 1.2(a) under CFSG), `O(2^{10.6 r} s_V^2)` (Theorem 1.2(b),
-CFSG-free), the global cutoff lock `(b, c) = (5.1, 5)`, and the linear-in-`s` `p₀`-adic transfer
+CFSG-free), the global cutoff lock `(b, c) = (5.1, 5)`, and the quasilinear-in-`s` `p₀`-adic transfer
 pipeline across eight groups:
 
-1. Hybrid univariate factoring dominance and sharp discrete log-absorption bounds (`eq:absorb`).
+1. Hybrid univariate factoring dominance, Fujiwara root bound and switch (`lem:lll-cost`, with
+   Case 2 Vieta lower bound as hypothesis), and discrete log-absorption on powers of `2` (`eq:absorb`).
 2. Orbit-sum convexity (`∑ f_i^k ≤ (∑ f_i)^k` and real-exponent `rpow` form).
-3. Elementary `|Hom(H, 𝔽_p)| ≤ p^{⌊ρ/p⌋}` Legendre arithmetic core.
+3. Elementary `|Hom(H, 𝔽_p)| ≤ p^{⌊ρ/p⌋} ≤ 3^{ρ/3}` Legendre and uniform prime-power arithmetic core.
 4. Sharp `C = 16/5` and `C = 4` CFSG `GiantCoreTree` potential inequalities.
-5. Cutoff `(b, c) = (5.1, 5)` census exceptions, exceptional-Lie margins, and strict gap `b > c`.
+5. Cutoff `(b, c) = (5.1, 5)` census exceptions, exact `B_comp(m)` component cap (`thm:pa-small`),
+   parametrized affine census core at `τ = 3.251` (`prop:rd-affine`), exceptional-Lie margins, and
+   strict gap `b > c`.
 6. Horner-Tower Landau `6b` margin (`b = 5.1`), padded-square `ε = δ / (4b)` dominance, and
    Table 4 uniform dominance below `31`.
 7. Theorem 1.2 CFSG / CFSG-free exponent margins and `cor:subdirect-cost` integer power bounds.
@@ -80,8 +83,91 @@ theorem hybrid_factoring_high_height_dominance (D h : ℝ) (hD : 2 ≤ D) (hh : 
   have h2 : D ^ 7 * (1 + h) = D ^ 6 * (1 + h) * D := by ring
   linarith
 
+/-- Fujiwara/Vieta coefficient-sensitive hybrid switch (`lem:lll-cost`):
+(1) Over any normed field `𝕜` (including `ℂ`), if `0 < R < ‖w‖` and `‖a k‖ ≤ (R / 2)^k` for
+    `1 ≤ k ≤ D` (`D ≥ 1`), then `‖∑_{k=1}^D a_k w^{D - k}‖ < ‖w‖^D`, so `w^D + ∑ a_k w^{D-k} ≠ 0`
+    (applying at `R = 2^D` gives `|w| ≤ 2^D` whenever `|a_{D-k}| ≤ 2^{k(D-1)}`).
+(2) Case 1 (`h_min ≤ D`): `D^6 (1 + h_min)^2 ≤ 2 D^7 (1 + h_min)`.
+(3) Case 2 (given the Vieta lower bound `D ≤ 3 (1 + h_min)` as hypothesis):
+    `D^7 (1 + h_min) ≤ 3 D^6 (1 + h_min)^2`. -/
+theorem fujiwara_vieta_hybrid_switch :
+    (∀ {𝕜 : Type*} [NormedField 𝕜] (D : ℕ), 1 ≤ D → ∀ (R : ℝ), 0 < R →
+      ∀ (w : 𝕜), R < ‖w‖ → ∀ (a : ℕ → 𝕜),
+      (∀ k ∈ Finset.Icc 1 D, ‖a k‖ ≤ (R / 2) ^ k) →
+      ‖∑ k ∈ Finset.Icc 1 D, a k * w ^ (D - k)‖ < ‖w‖ ^ D ∧
+      w ^ D + ∑ k ∈ Finset.Icc 1 D, a k * w ^ (D - k) ≠ 0) ∧
+    (∀ D hmin : ℝ, 2 ≤ D → 0 ≤ hmin → hmin ≤ D →
+      D ^ 6 * (1 + hmin) ^ 2 ≤ 2 * (D ^ 7 * (1 + hmin))) ∧
+    (∀ D hmin : ℝ, 2 ≤ D → 0 ≤ hmin → D ≤ 3 * (1 + hmin) →
+      D ^ 7 * (1 + hmin) ≤ 3 * (D ^ 6 * (1 + hmin) ^ 2)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro 𝕜 _ D _ R hR w hw a ha
+    have hwpos : 0 < ‖w‖ := lt_trans hR hw
+    have hwpow : 0 < ‖w‖ ^ D := pow_pos hwpos D
+    have hterm : ∀ k ∈ Finset.Icc 1 D,
+        ‖a k * w ^ (D - k)‖ ≤ ‖w‖ ^ D * (1 / 2 : ℝ) ^ k := by
+      intro k hk
+      have hkD : k ≤ D := (Finset.mem_Icc.mp hk).2
+      have hak : ‖a k‖ ≤ (R / 2) ^ k := ha k hk
+      have hR2 : R / 2 ≤ ‖w‖ / 2 := by linarith
+      have hpow_le : (R / 2) ^ k ≤ (‖w‖ / 2) ^ k :=
+        pow_le_pow_left₀ (by positivity) hR2 k
+      have hak' : ‖a k‖ ≤ (‖w‖ / 2) ^ k := le_trans hak hpow_le
+      calc ‖a k * w ^ (D - k)‖
+          = ‖a k‖ * ‖w‖ ^ (D - k) := by rw [norm_mul, norm_pow]
+        _ ≤ (‖w‖ / 2) ^ k * ‖w‖ ^ (D - k) :=
+              mul_le_mul_of_nonneg_right hak' (pow_nonneg hwpos.le _)
+        _ = (‖w‖ ^ k * ‖w‖ ^ (D - k)) * (1 / 2 : ℝ) ^ k := by
+              rw [div_eq_mul_inv, mul_pow]
+              ring
+        _ = ‖w‖ ^ D * (1 / 2 : ℝ) ^ k := by
+              rw [← pow_add, Nat.add_sub_of_le hkD]
+    have hgeom : ∑ k ∈ Finset.Icc 1 D, (1 / 2 : ℝ) ^ k < 1 := by
+      have hsum_eq : ∀ n : ℕ, ∑ k ∈ Finset.Icc 1 n, (1 / 2 : ℝ) ^ k = 1 - (1 / 2 : ℝ) ^ n := by
+        intro n
+        induction n with
+        | zero => simp
+        | succ m ih =>
+          have hIcc : Finset.Icc 1 (m + 1) = insert (m + 1) (Finset.Icc 1 m) := by
+            ext x
+            simp only [Finset.mem_Icc, Finset.mem_insert]
+            omega
+          have hnotmem : m + 1 ∉ Finset.Icc 1 m := by
+            simp only [Finset.mem_Icc]
+            omega
+          rw [hIcc, Finset.sum_insert hnotmem, ih, pow_succ]
+          ring
+      rw [hsum_eq D]
+      have hpos : (0 : ℝ) < (1 / 2 : ℝ) ^ D := pow_pos (by norm_num) D
+      linarith
+    have hlt : ‖∑ k ∈ Finset.Icc 1 D, a k * w ^ (D - k)‖ < ‖w‖ ^ D := by
+      calc ‖∑ k ∈ Finset.Icc 1 D, a k * w ^ (D - k)‖
+          ≤ ∑ k ∈ Finset.Icc 1 D, ‖a k * w ^ (D - k)‖ := norm_sum_le _ _
+        _ ≤ ∑ k ∈ Finset.Icc 1 D, ‖w‖ ^ D * (1 / 2 : ℝ) ^ k := Finset.sum_le_sum hterm
+        _ = ‖w‖ ^ D * ∑ k ∈ Finset.Icc 1 D, (1 / 2 : ℝ) ^ k := (Finset.mul_sum _ _ _).symm
+        _ < ‖w‖ ^ D * 1 := mul_lt_mul_of_pos_left hgeom hwpow
+        _ = ‖w‖ ^ D := mul_one _
+    refine ⟨hlt, ?_⟩
+    intro hzero
+    have hneg : ∑ k ∈ Finset.Icc 1 D, a k * w ^ (D - k) = -(w ^ D) := eq_neg_of_add_eq_zero_right hzero
+    rw [hneg, norm_neg, norm_pow] at hlt
+    exact lt_irrefl _ hlt
+  · intro D hmin hD hh hle
+    have hD6 : 0 ≤ D ^ 6 := pow_nonneg (by linarith) 6
+    have hh1 : 0 ≤ 1 + hmin := by linarith
+    have h2D : 1 + hmin ≤ 2 * D := by linarith
+    have hmul : D ^ 6 * (1 + hmin) * (1 + hmin) ≤ D ^ 6 * (1 + hmin) * (2 * D) :=
+      mul_le_mul_of_nonneg_left h2D (mul_nonneg hD6 hh1)
+    linarith
+  · intro D hmin hD hh hle
+    have hD6 : 0 ≤ D ^ 6 := pow_nonneg (by linarith) 6
+    have hh1 : 0 ≤ 1 + hmin := by linarith
+    have hmul : D ^ 6 * (1 + hmin) * D ≤ D ^ 6 * (1 + hmin) * (3 * (1 + hmin)) :=
+      mul_le_mul_of_nonneg_left hle (mul_nonneg hD6 hh1)
+    linarith
+
 /-- Sharp discrete square-root absorption bound: `((1 + k)^2)^2 ≤ 49 · 2^k` for all `k ≥ 1`,
-giving `(1 + log₂ n)^2 ≤ 7 √n` across dyadic intervals. -/
+verifying `(1 + log₂ n)^2 ≤ 7 √n` on powers of `2` (`n = 2^k`). -/
 theorem eq_absorb_sqrt_discrete (k : ℕ) (hk : 1 ≤ k) :
     ((1 + k : ℚ) ^ 2) ^ 2 ≤ 49 * (2 ^ k : ℚ) := by
   by_cases h5 : k < 5
@@ -109,7 +195,7 @@ theorem eq_absorb_sqrt_discrete (k : ℕ) (hk : 1 ≤ k) :
         _ = 49 * (2 ^ (n + 1) : ℚ) := by rw [pow_succ]; ring
 
 /-- Sharp discrete linear absorption bound: `(1 + k)^2 ≤ 3 · 2^k` for all `k ≥ 1`,
-giving `(1 + log₂ n)^2 ≤ 3 n` across dyadic intervals. -/
+verifying `(1 + log₂ n)^2 ≤ 3 n` on powers of `2` (`n = 2^k`). -/
 theorem eq_absorb_linear_discrete (k : ℕ) (hk : 1 ≤ k) :
     (1 + k : ℚ) ^ 2 ≤ 3 * (2 ^ k : ℚ) := by
   by_cases h3 : k < 3
@@ -208,6 +294,40 @@ theorem floor_div_superadd (a b p : ℕ) (hp : 0 < p) :
   rw [add_mul]
   omega
 
+/-- Uniform sharp prime-power bound replacing the false `2^{⌊ρ/2⌋}` bound (`lem:fe-hom`):
+for all `p ≥ 2` and `ρ : ℕ`, `(p ^ (ρ / p)) ^ 3 ≤ 3 ^ ρ` (i.e. `p^{⌊ρ/p⌋} ≤ 3^{ρ/3}`),
+together with the explicit `p = 3, ρ = 6` witness `2^{⌊6/2⌋} = 8 < 9 = 3^{⌊6/3⌋}`. -/
+theorem hom_fp_uniform_three_pow (p ρ : ℕ) (hp : 2 ≤ p) :
+    (p ^ (ρ / p)) ^ 3 ≤ 3 ^ ρ ∧ 2 ^ (6 / 2) < 3 ^ (6 / 3) := by
+  refine ⟨?_, by norm_num⟩
+  have hp3 : p ^ 3 ≤ 3 ^ p := by
+    by_cases h4 : p < 4
+    · interval_cases p <;> norm_num
+    · have hge : 4 ≤ p := by omega
+      have haux : ∀ n : ℕ, 4 ≤ n → n ^ 3 ≤ 3 ^ n := by
+        intro n hn
+        induction n, hn using Nat.le_induction with
+        | base => norm_num
+        | succ m hm ih =>
+          have hstep : (m + 1) ^ 3 ≤ 3 * m ^ 3 := by
+            have hexp : (m + 1) ^ 3 = m ^ 3 + 3 * m ^ 2 + 3 * m + 1 := by ring
+            have h2 : 4 * m ^ 2 ≤ m ^ 3 := by
+              calc 4 * m ^ 2 = 4 * (m * m) := by ring
+                _ ≤ m * (m * m) := Nat.mul_le_mul_right (m * m) hm
+                _ = m ^ 3 := by ring
+            have h3 : 4 * m ≤ m ^ 2 := by nlinarith
+            omega
+          calc (m + 1) ^ 3
+              ≤ 3 * m ^ 3 := hstep
+            _ ≤ 3 * 3 ^ m := Nat.mul_le_mul_left 3 ih
+            _ = 3 ^ (m + 1) := by rw [pow_succ']
+      exact haux p hge
+  calc (p ^ (ρ / p)) ^ 3
+      = (p ^ 3) ^ (ρ / p) := by rw [← pow_mul, mul_comm, pow_mul]
+    _ ≤ (3 ^ p) ^ (ρ / p) := Nat.pow_le_pow_left hp3 (ρ / p)
+    _ = 3 ^ (p * (ρ / p)) := (pow_mul 3 p (ρ / p)).symm
+    _ ≤ 3 ^ ρ := Nat.pow_le_pow_right (by omega) (Nat.mul_div_le ρ p)
+
 end HomFpCore
 
 /-! ## Group 4: Sharp `C = 16/5` and `C = 4` CFSG `GiantCoreTree` potentials -/
@@ -237,11 +357,12 @@ theorem gct_potential_c165_base_and_asymptotic :
   exact haux (d - 1) (by omega)
 
 /-- Single-potential `C = 4` half-drop inequality: `2^{d - 1} ≤ (1/4) · 4^{d - 1}` for `d ≥ 5`,
-and `(1/4)^k · 4^{bk - k} · ((1/2) · 4^{k - 1}) ≤ (1/2) · ((1/4) · 4^{bk - 1})` for `b, k ≥ 2`. -/
+and `(1/2)^k · 4^{bk - k} · ((1/2) · 4^{k - 1}) ≤ (1/2) · ((1/4) · 4^{bk - 1})` for `b, k ≥ 2`
+(covering every child block including `S_b` and `b ∈ {2, 3, 4}`). -/
 theorem gct_potential_c4_half_drop :
     (∀ d : ℕ, 5 ≤ d → (2 : ℚ) ^ (d - 1) ≤ (1 / 4 : ℚ) * (4 : ℚ) ^ (d - 1)) ∧
     (∀ b k : ℕ, 2 ≤ b → 2 ≤ k →
-      (1 / 4 : ℚ) ^ k * (4 : ℚ) ^ (b * k - k) * ((1 / 2 : ℚ) * (4 : ℚ) ^ (k - 1)) ≤
+      (1 / 2 : ℚ) ^ k * (4 : ℚ) ^ (b * k - k) * ((1 / 2 : ℚ) * (4 : ℚ) ^ (k - 1)) ≤
         (1 / 2 : ℚ) * ((1 / 4 : ℚ) * (4 : ℚ) ^ (b * k - 1))) := by
   constructor
   · have haux : ∀ m : ℕ, 2 ≤ m → (2 : ℚ) ^ m ≤ (1 / 4 : ℚ) * (4 : ℚ) ^ m := by
@@ -262,13 +383,13 @@ theorem gct_potential_c4_half_drop :
     have hexp : (b * k - k) + (k - 1) = b * k - 1 := by omega
     have hpow : (4 : ℚ) ^ (b * k - k) * (4 : ℚ) ^ (k - 1) = (4 : ℚ) ^ (b * k - 1) := by
       rw [← pow_add, hexp]
-    have hq : (1 / 4 : ℚ) ^ k ≤ (1 / 4 : ℚ) ^ 1 :=
-      pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
-    have hq' : (1 / 4 : ℚ) ^ k ≤ (1 / 4 : ℚ) := by simpa using hq
+    have hq : (1 / 2 : ℚ) ^ k ≤ (1 / 2 : ℚ) ^ 2 :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) hk
+    have hq' : (1 / 2 : ℚ) ^ k ≤ (1 / 4 : ℚ) := by linarith [hq]
     have hfac : 0 ≤ (1 / 2 : ℚ) * (4 : ℚ) ^ (b * k - 1) := by positivity
-    calc (1 / 4 : ℚ) ^ k * (4 : ℚ) ^ (b * k - k) * ((1 / 2 : ℚ) * (4 : ℚ) ^ (k - 1))
-        = (1 / 4 : ℚ) ^ k * ((1 / 2 : ℚ) * ((4 : ℚ) ^ (b * k - k) * (4 : ℚ) ^ (k - 1))) := by ring
-      _ = (1 / 4 : ℚ) ^ k * ((1 / 2 : ℚ) * (4 : ℚ) ^ (b * k - 1)) := by rw [hpow]
+    calc (1 / 2 : ℚ) ^ k * (4 : ℚ) ^ (b * k - k) * ((1 / 2 : ℚ) * (4 : ℚ) ^ (k - 1))
+        = (1 / 2 : ℚ) ^ k * ((1 / 2 : ℚ) * ((4 : ℚ) ^ (b * k - k) * (4 : ℚ) ^ (k - 1))) := by ring
+      _ = (1 / 2 : ℚ) ^ k * ((1 / 2 : ℚ) * (4 : ℚ) ^ (b * k - 1)) := by rw [hpow]
       _ ≤ (1 / 4 : ℚ) * ((1 / 2 : ℚ) * (4 : ℚ) ^ (b * k - 1)) :=
             mul_le_mul_of_nonneg_right hq' hfac
       _ = (1 / 2 : ℚ) * ((1 / 4 : ℚ) * (4 : ℚ) ^ (b * k - 1)) := by ring
@@ -285,11 +406,11 @@ theorem census_c5_sporadic_sole_exceptions :
     24 ^ 5 < 244823040 ∧ 23 ^ 5 < 10200960 ∧ 2 * 95040 < 12 ^ 5 ∧ 2 * 9999360 < 31 ^ 5 := by
   norm_num
 
-/-- Exceptional Lie and triality maximum ratios `log_P |Aut|` (`E₇(32)`, `E₆(16)`, `PΩ₈⁺(8)`)
-all lie strictly below `c = 5`. -/
+/-- Exceptional Lie and triality maximum ratios `log_P |Aut|` (`E₇(32)`, `E₆(16)`, `PΩ₈⁺(8)`),
+rounded up to valid rational upper bounds strictly below `c = 5`. -/
 theorem census_c5_exceptional_margins :
-    (4941438 / 1000000 : ℚ) < 5 ∧ (4914635 / 1000000 : ℚ) < 5 ∧
-    (4844516 / 1000000 : ℚ) < 5 := by
+    (4941439 / 1000000 : ℚ) < 5 ∧ (4914636 / 1000000 : ℚ) < 5 ∧
+    (4844517 / 1000000 : ℚ) < 5 := by
   norm_num
 
 /-- Strict-gap arithmetic step of `lem:wr-arith` for `(b, c) = (5.1, 5)`:
@@ -315,6 +436,114 @@ theorem census_wr_arith_strict_gap (m l : ℕ) (hm : 3 ≤ m) (hl : 2 ≤ l)
 theorem census_trapA_psl6_2_exceeds_60 :
     60 < 63 ∧ 63 ^ 5 < 20158709760 := by
   norm_num
+
+/-- Exact component order cap `B_comp(m)` of `thm:pa-small` and `alg:wr-small` Step 3. -/
+def bComp (m : ℕ) : ℕ :=
+  if m = 8 ∨ m = 9 ∨ m = 10 ∨ m = 11 then Nat.factorial m
+  else if m = 23 then 10200960
+  else if m = 24 then 244823040
+  else m ^ 5
+
+/-- Exact contract bounds for `B_comp(m)`: `m^5 ≤ B_comp(m)` for every `m`,
+`B_comp(m) ≤ |M_24|` for every `m ≤ 24`, and `B_comp(12) < |A_12| < |M_24|` (verifying that
+`A_12` is rejected by `alg:wr-small` and routed to `thm:pa-alt`). -/
+theorem pa_small_bcomp_exact_bounds :
+    (∀ m : ℕ, m ^ 5 ≤ bComp m) ∧
+    (∀ m : ℕ, m ≤ 24 → bComp m ≤ 244823040) ∧
+    (bComp 12 < Nat.factorial 12 / 2 ∧ Nat.factorial 12 / 2 < 244823040) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro m
+    unfold bComp
+    split_ifs with h1 h23 h24
+    · rcases h1 with rfl | rfl | rfl | rfl <;> norm_num [Nat.factorial]
+    · subst h23; norm_num
+    · subst h24; norm_num
+    · exact le_rfl
+  · intro m hm
+    unfold bComp
+    split_ifs with h1 h23 h24
+    · rcases h1 with rfl | rfl | rfl | rfl <;> norm_num [Nat.factorial]
+    · subst h23; norm_num
+    · subst h24; norm_num
+    · calc m ^ 5 ≤ 24 ^ 5 := Nat.pow_le_pow_left hm 5
+        _ ≤ 244823040 := by norm_num
+  · unfold bComp
+    norm_num [Nat.factorial]
+
+/-- Parametrized affine census algebraic core at `τ = 3.251` (`prop:rd-affine`):
+(1) `b = 1, a' ≥ 4` gives `3 a' < 3.251 a' - 1` (preserving `|H_A| > Q^{3 a'}`);
+(2) `b ≥ 2, b ≤ a' ≤ 2.8 b` gives `a'^2 - 3.251 a' b + b^2 + 1 < 0` (forcing `a' > 2.8 b`);
+(3) `b ≥ 2, a' > 2.8 b` gives `3 a' < 3.251 a' b - b^2` (preserving `|H_A| > Q^{3 a'}`);
+(4) Aschbacher `C_4` tensor exclusion: for `w ≥ 1, v ≥ 2, u ≥ v, 2.8 w ≤ u v, u ≤ 2.25 v w`,
+    `u^2 + v^2 + w^2 + 1 < 3.251 u v w` (forcing `u > 2.25 v w`). -/
+theorem affine_census_tau_3251_core :
+    (∀ a : ℚ, 4 ≤ a → 3 * a < (3251 / 1000 : ℚ) * a - 1) ∧
+    (∀ a b : ℚ, 2 ≤ b → b ≤ a → a ≤ (14 / 5 : ℚ) * b →
+      a ^ 2 - (3251 / 1000 : ℚ) * a * b + b ^ 2 + 1 < 0) ∧
+    (∀ a b : ℚ, 2 ≤ b → (14 / 5 : ℚ) * b < a →
+      3 * a < (3251 / 1000 : ℚ) * a * b - b ^ 2) ∧
+    (∀ u v w : ℚ, 1 ≤ w → 2 ≤ v → v ≤ u → (14 / 5 : ℚ) * w ≤ u * v →
+      u ≤ (9 / 4 : ℚ) * v * w →
+      u ^ 2 + v ^ 2 + w ^ 2 + 1 < (3251 / 1000 : ℚ) * u * v * w) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro a ha
+    linarith
+  · intro a b hb hlo hhi
+    have hprod : (a - b) * (a - (14 / 5 : ℚ) * b) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
+    nlinarith
+  · intro a b hb ha
+    nlinarith
+  · intro u v w hw hv hvu huv hu_hi
+    have hv0 : 0 < v := by linarith
+    have hw0 : 0 < w := by linarith
+    by_cases hsplit : (14 / 5 : ℚ) * w ≤ v ^ 2
+    · have hprod : (u - v) * (u - (9 / 4 : ℚ) * v * w) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
+      have hv2 : 4 ≤ v ^ 2 := by nlinarith
+      have hvw : 4 ≤ v ^ 2 * w := by nlinarith
+      have hw2 : w ^ 2 ≤ (5 / 14 : ℚ) * v ^ 2 * w := by nlinarith
+      nlinarith
+    · have hsplit' : v ^ 2 < (14 / 5 : ℚ) * w := not_le.mp hsplit
+      have hulo : (14 / 5 : ℚ) * w / v ≤ u := (div_le_iff₀ hv0).mpr (by linarith)
+      have hprod : (u - (14 / 5 : ℚ) * w / v) * (u - (9 / 4 : ℚ) * v * w) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
+      have hmul : (v * u - (14 / 5 : ℚ) * w) * (u - (9 / 4 : ℚ) * v * w) ≤ 0 := by
+        have heq : (v * u - (14 / 5 : ℚ) * w) * (u - (9 / 4 : ℚ) * v * w) =
+            v * ((u - (14 / 5 : ℚ) * w / v) * (u - (9 / 4 : ℚ) * v * w)) := by
+          field_simp
+        rw [heq]
+        exact mul_nonpos_of_nonneg_of_nonpos hv0.le hprod
+      have hv2 : 4 ≤ v ^ 2 := by nlinarith
+      have hw_gt : (10 / 7 : ℚ) < w := by nlinarith
+      have hvw2 : 4 * w ^ 2 ≤ v ^ 2 * w ^ 2 := by nlinarith
+      have hu2_bnd : v ^ 2 * u ^ 2 - (14 / 5 : ℚ) * w * (v * u) -
+          (9 / 4 : ℚ) * v ^ 2 * w * (v * u) + (63 / 10 : ℚ) * v ^ 2 * w ^ 2 ≤ 0 := by
+        nlinarith
+      have hkey :
+          v ^ 2 * (u ^ 2 + v ^ 2 + w ^ 2 + 1 - (3251 / 1000 : ℚ) * u * v * w) =
+          (v ^ 2 * u ^ 2 - (14 / 5 : ℚ) * w * (v * u) -
+            (9 / 4 : ℚ) * v ^ 2 * w * (v * u) + (63 / 10 : ℚ) * v ^ 2 * w ^ 2) +
+          ((14 / 5 : ℚ) * w * v * u +
+            (9 / 4 - 3251 / 1000 : ℚ) * v ^ 3 * u * w - (63 / 10 : ℚ) * v ^ 2 * w ^ 2 +
+            v ^ 4 + v ^ 2 * w ^ 2 + v ^ 2) := by
+        ring
+      have hrem : (14 / 5 : ℚ) * w * v * u +
+          (9 / 4 - 3251 / 1000 : ℚ) * v ^ 3 * u * w - (63 / 10 : ℚ) * v ^ 2 * w ^ 2 +
+          v ^ 4 + v ^ 2 * w ^ 2 + v ^ 2 < 0 := by
+        have h1 : (14 / 5 : ℚ) * w * (v * u) ≤ (14 / 5 : ℚ) * w * ((9 / 4 : ℚ) * v ^ 2 * w) := by
+          have : v * u ≤ (9 / 4 : ℚ) * v ^ 2 * w := by nlinarith
+          nlinarith
+        have h2 : (14 / 5 : ℚ) * w * v ^ 2 ≤ v ^ 3 * u := by
+          have : (14 / 5 : ℚ) * w ≤ v * u := by linarith
+          nlinarith
+        have h3 : v ^ 4 < (14 / 5 : ℚ) * v ^ 2 * w := by nlinarith
+        have h4 : v ^ 2 ≤ v ^ 2 * w ^ 2 := by nlinarith
+        nlinarith
+      have hneg : v ^ 2 * (u ^ 2 + v ^ 2 + w ^ 2 + 1 - (3251 / 1000 : ℚ) * u * v * w) < 0 := by
+        linarith
+      have hv2pos : 0 < v ^ 2 := by positivity
+      nlinarith
 
 end CensusCutoffs51_5
 
@@ -345,12 +574,13 @@ theorem landau_f3_nsv11_eps_dominance (b δ : ℚ) (hb : 2 ≤ b) (hδ0 : 0 < δ
       field_simp
     nlinarith
 
-/-- Table 4 exact rational ceilings: Tier 2a `thm:pa-small` (`19.91 < 20`), Tier 1 fallback
-(`24.74 < 25`), `thm:pa-affine` (`16.78 < 17`), `prop:wr-outer` (`7 + 25/6 < 12`,
+/-- Table 4 exact rational ceilings: Tier 2a `thm:pa-small` (`19.915 < 20`, with `e_0 = 3.251` and
+uniform `3^{l/3}` twist bound), `e_0 = 4` non-descent fallback (`24.69 < 25` for both
+`C ∈ {16/5, 8}`), `thm:pa-affine` (`16.76 < 17`), `prop:wr-outer` (`7 + 25/6 < 12`,
 `7 + 17/6 < 12`), front-end/Route II/Route I ceilings (`12 < 13`, `18 < 19`, `22 < 23`),
 and the headline `thm:landau` ceiling (`30.6 < 31`). -/
 theorem table4_uniform_dominance_le_31 :
-    (1991 / 100 : ℚ) < 20 ∧ (2474 / 100 : ℚ) < 25 ∧ (1678 / 100 : ℚ) < 17 ∧
+    (19915 / 1000 : ℚ) < 20 ∧ (2469 / 100 : ℚ) < 25 ∧ (1676 / 100 : ℚ) < 17 ∧
     (7 + 25 / 6 : ℚ) < 12 ∧ (7 + 17 / 6 : ℚ) < 12 ∧ (12 : ℚ) < 13 ∧
     (18 : ℚ) < 19 ∧ (22 : ℚ) < 23 ∧ (306 / 10 : ℚ) < 31 := by
   norm_num
@@ -362,10 +592,11 @@ end HeadlineLandauAndTable4
 section Theorem12AndSubdirectCost
 
 /-- Exact rational margins for Theorem 1.2(a) (CFSG: `4.5904 < 4.6`, abelian non-factorization
-`3.5260 < 4.6`, companion tiers `4.6016 < 4.65`, `4.7515 < 4.8`, `5.5 < 5.6`, transfer
-`2.589 < 4.6`) and Theorem 1.2(b) (CFSG-free: giant pre-test `8.2781 < 10.6` and `5.5533 < 10.6`,
-`fe:sec-2b` DCTN `9.0067 < 10.6`, Option 2 factoring `10.59403 < 10.6`, Option 2 DRE
-`7.0567 < 10.6`, Pan `4.0512 < 10.6`, transfer `7 < 7.5 < 8.5 < 10.6`). -/
+`3.5260 < 4.6`, companion `C = 4` and `C = 8` tiers `4.7515 < 4.8`, `5.5 < 5.6`, and transfer
+`2.589 < 4.6`; plus conservative intermediate `4.6016 < 4.65`) and Theorem 1.2(b) (CFSG-free:
+giant pre-test `8.2781 < 10.6` and `5.5533 < 10.6`, `fe:sec-2b` DCTN `9.0067 < 10.6`, Option 2
+factoring `10.59403 < 10.6`, Option 2 DRE `7.0567 < 10.6`, Pan `4.0512 < 10.6`, transfer
+`7 < 7.5 < 8.5 < 10.6`). -/
 theorem thm12_cfsg_and_cfsgfree_margins :
     (45904 / 10000 : ℚ) < 46 / 10 ∧ (35260 / 10000 : ℚ) < 46 / 10 ∧
     (46016 / 10000 : ℚ) < 465 / 100 ∧ (47515 / 10000 : ℚ) < 48 / 10 ∧
@@ -702,15 +933,15 @@ theorem pa_small_elem_order_l_ge_3 (m l : ℕ) (hm : 3 ≤ m) (hl : 3 ≤ l) :
 
 /-- Table 6, Case 3, Route II Core, and Theorem 1.2 transfer dominance inequalities at
 `(b, c) = (5.1, 5)`, including `thm:pa-small` transfer at `D_inv ≤ 2 n^{5/2}`
-(`10.159 < 11 < 19.91`, `7.5 < 10.159`, `8.251 < 10.159`, and without perfect-complement descent
-`13.435 < 14 < 24.74`). -/
+(`10.17 < 11 < 19.915`, `7.5 < 10.17`, `8.251 < 10.17`, and without perfect-complement descent
+at `e_0 = 4`: `12.41 < 13 < 24.69`). -/
 theorem exponent_optimization_transfer_dominance :
     (∀ b : ℚ, 5 ≤ b → 3 * b < 6 * b) ∧
     ((153 / 10 : ℚ) < 306 / 10 ∧
-      (10159 / 1000 : ℚ) < 11 ∧ (11 : ℚ) < 1991 / 100 ∧
-      (15 / 2 : ℚ) < 10159 / 1000 ∧ (8251 / 1000 : ℚ) < 10159 / 1000 ∧
-      (13435 / 1000 : ℚ) < 14 ∧ (14 : ℚ) < 2474 / 100) ∧
-    ((1195 / 100 : ℚ) < 1654 / 100 ∧ (917 / 100 : ℚ) < 12 ∧ (6 : ℚ) < 19 / 3 ∧ (7 : ℚ) < 9) ∧
+      (1017 / 100 : ℚ) < 11 ∧ (11 : ℚ) < 19915 / 1000 ∧
+      (15 / 2 : ℚ) < 1017 / 100 ∧ (8251 / 1000 : ℚ) < 1017 / 100 ∧
+      (1241 / 100 : ℚ) < 13 ∧ (13 : ℚ) < 2469 / 100) ∧
+    ((1195 / 100 : ℚ) < 1652 / 100 ∧ (917 / 100 : ℚ) < 12 ∧ (6 : ℚ) < 19 / 3 ∧ (7 : ℚ) < 9) ∧
     (Nat.factorial 7 < 7 ^ 5 ∧ 8 ^ 5 < Nat.factorial 8) ∧
     ((2589 / 1000 : ℚ) < 46 / 10 ∧ (7 : ℚ) < 75 / 10 ∧
       (75 / 10 : ℚ) < 85 / 10 ∧ (85 / 10 : ℚ) < 106 / 10) := by

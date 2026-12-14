@@ -181,18 +181,22 @@ namespace GaloisGroups.E2E.Primitive.PaperCore
 
 #print axioms DeepProofs.hybrid_factoring_low_height_dominance
 #print axioms DeepProofs.hybrid_factoring_high_height_dominance
+#print axioms DeepProofs.fujiwara_vieta_hybrid_switch
 #print axioms DeepProofs.eq_absorb_sqrt_discrete
 #print axioms DeepProofs.eq_absorb_linear_discrete
 #print axioms DeepProofs.orbit_sum_pow_le_sum_pow
 #print axioms DeepProofs.orbit_sum_rpow_le_sum_rpow
 #print axioms DeepProofs.hom_fp_legendre_contradiction
 #print axioms DeepProofs.floor_div_superadd
+#print axioms DeepProofs.hom_fp_uniform_three_pow
 #print axioms DeepProofs.gct_potential_c165_base_and_asymptotic
 #print axioms DeepProofs.gct_potential_c4_half_drop
 #print axioms DeepProofs.census_c5_sporadic_sole_exceptions
 #print axioms DeepProofs.census_c5_exceptional_margins
 #print axioms DeepProofs.census_wr_arith_strict_gap
 #print axioms DeepProofs.census_trapA_psl6_2_exceeds_60
+#print axioms DeepProofs.pa_small_bcomp_exact_bounds
+#print axioms DeepProofs.affine_census_tau_3251_core
 #print axioms DeepProofs.landau_horner_6b_margin_b51
 #print axioms DeepProofs.landau_f3_nsv11_eps_dominance
 #print axioms DeepProofs.table4_uniform_dominance_le_31

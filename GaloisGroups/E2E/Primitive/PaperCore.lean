@@ -166,20 +166,24 @@ all 32 modules across the eight pillars under
   flag/antiflag semilinear socle certification directly on `H^+ ≤ PΓL`
   (`[H : H^+] ≤ 2`, `R_P`-irreducibility over `K^+`), and end-to-end
   composition into `Dispatch.BranchProcedure` and `Dispatch.firstAccept_dispatch`.
-* `ExponentOptimization` -- 32 theorems supporting `O(n^31 s^2)` (Theorem 1.1),
+* `ExponentOptimization` -- 36 theorems supporting `O(n^31 s^2)` (Theorem 1.1),
   `O(2^{4.6 r} s_V^2)` (Theorem 1.2(a)), `O(2^{10.6 r} s_V^2)` (Theorem 1.2(b),
   CFSG-free), the `(b, c) = (5.1, 5)` cutoff lock, and quasilinear-in-`s` `p₀`-adic
-  transfer: hybrid factoring dominance, sharp discrete log-absorption, orbit-sum
-  convexity, `|Hom(H, 𝔽_p)| ≤ p^{⌊ρ/p⌋}` Legendre core, `C = 16/5` and `C = 4`
-  `GiantCoreTree` potentials, `(5.1, 5)` census exceptions and strict gap,
-  Horner-Tower Landau `6b < 31` and padded-square dominance, Theorem 1.2 and
-  `cor:subdirect-cost` margins, Method B multimodular CRT primes, Way 1 direct
-  Trager alignment without `m_z'` denominators, tower-basis units, half-gcd
-  halving, `PGL_d(q)` prime-power element orders, classical `lem:order-bounds`(e)
-  uniform `4/3` bounds, `lem:order-bounds`(f) `thm:pa-small` element-order bound
-  `3^l m^15 ≤ m^{6 l}`, and Table 6 transfer dominance.
+  transfer: hybrid factoring dominance, Fujiwara root bound and switch
+  (`lem:lll-cost`, Case 2 Vieta bound as hypothesis), discrete log-absorption on
+  powers of `2`, orbit-sum convexity,
+  `|Hom(H, 𝔽_p)| ≤ p^{⌊ρ/p⌋} ≤ 3^{ρ/3}` Legendre and uniform prime-power core,
+  `C = 16/5` and `C = 4` `GiantCoreTree` potentials, `(5.1, 5)` census exceptions,
+  exact `B_comp(m)` component cap (`thm:pa-small`), parametrized affine census
+  core at `τ = 3.251` (`prop:rd-affine`), strict gap, Horner-Tower Landau `6b < 31`
+  and padded-square dominance, Theorem 1.2 and `cor:subdirect-cost` margins,
+  Method B multimodular CRT primes, Way 1 direct Trager alignment without `m_z'`
+  denominators, tower-basis units, half-gcd halving, `PGL_d(q)` prime-power
+  element orders, classical `lem:order-bounds`(e) uniform `4/3` bounds,
+  `lem:order-bounds`(f) `thm:pa-small` element-order bound `3^l m^15 ≤ m^{6 l}`,
+  and Table 6 transfer dominance.
 
 The separate `CheckPaperCoreAxioms.lean` (99 declarations), `CheckV2Axioms.lean`
-(64 declarations), and `CheckV3Axioms.lean` (175 declarations) audit all 338
+(64 declarations), and `CheckV3Axioms.lean` (179 declarations) audit all 342
 headline theorems across these eight pillars with `#print axioms`.
 -/
