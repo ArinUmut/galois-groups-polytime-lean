@@ -10,10 +10,11 @@ import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.ExponentOptimization
 
 `GaloisGroups.E2E.Primitive.PaperCore.CheckV3Axioms`
 
-Prints the axiom dependencies of every headline theorem of the five V3 modules
+Prints the axiom dependencies of every headline theorem of the six V3 modules
 (`DicksonMultiTrace`, `OrbitalClosureAndPeeling`, `CosetTransportAndBounds`,
-`LiftAlignmentAndCycleDisc`, `AffineSocleSoundness`) with `#print axioms`. Every
-audited theorem must depend only on `propext`, `Classical.choice`, and `Quot.sound`.
+`LiftAlignmentAndCycleDisc`, `AffineSocleSoundness`, `ExponentOptimization`) with
+`#print axioms`. Every audited theorem must depend only on `propext`,
+`Classical.choice`, and `Quot.sound`.
 -/
 
 namespace GaloisGroups.E2E.Primitive.PaperCore
@@ -208,6 +209,7 @@ namespace GaloisGroups.E2E.Primitive.PaperCore
 #print axioms DeepProofs.exists_not_mem_proper_subspace_of_span
 #print axioms DeepProofs.pgl_max_order_prime_power_step
 #print axioms DeepProofs.order_bounds_classical_c6_c5
+#print axioms DeepProofs.pa_small_elem_order_l_ge_3
 #print axioms DeepProofs.exponent_optimization_transfer_dominance
 
 end GaloisGroups.E2E.Primitive.PaperCore

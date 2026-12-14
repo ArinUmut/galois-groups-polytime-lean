@@ -17,7 +17,7 @@ import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.LiftAlignmentAndCycleDisc
 
 `GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.ExponentOptimization`
 
-This module formalizes the 31 algebraic, combinatorial, analytic, and exact-arithmetic theorems
+This module formalizes the 32 algebraic, combinatorial, analytic, and exact-arithmetic theorems
 supporting the optimized deterministic complexity bounds `O(n^31 s^2)` (Theorem 1.1 under CFSG),
 `O(2^{4.6 r} s_V^2)` (Theorem 1.2(a) under CFSG), `O(2^{10.6 r} s_V^2)` (Theorem 1.2(b),
 CFSG-free), the global cutoff lock `(b, c) = (5.1, 5)`, and the linear-in-`s` `p₀`-adic transfer
@@ -34,7 +34,9 @@ pipeline across eight groups:
 8. Method B multimodular discriminant transfer, Way 1 direct complex Trager alignment without
    `m_z'` denominators, tower-basis denominator unit criteria, half-gcd halving geometric bound,
    prime-power subfield primitive-element existence, `PGL_d(q)` element-order prime-power step,
-   classical `lem:order-bounds`(e) rational bounds at `c = 6, 5`, and Table 6 transfer dominance.
+   classical `lem:order-bounds`(e) uniform `4/3` rational bounds at `c = 5, 6`,
+   `lem:order-bounds`(f) elementary `thm:pa-small` element-order bound (`3^l m^15 ≤ m^{6 l}`),
+   and Table 6 transfer dominance.
 -/
 
 set_option autoImplicit false
@@ -361,14 +363,17 @@ section Theorem12AndSubdirectCost
 
 /-- Exact rational margins for Theorem 1.2(a) (CFSG: `4.5904 < 4.6`, abelian non-factorization
 `3.5260 < 4.6`, companion tiers `4.6016 < 4.65`, `4.7515 < 4.8`, `5.5 < 5.6`, transfer
-`2.589 < 4.6`) and Theorem 1.2(b) (CFSG-free: `10.59403 < 10.6`, `10.59403 < 12`, transfer
-`8 < 10.6`, `8 < 12`). -/
+`2.589 < 4.6`) and Theorem 1.2(b) (CFSG-free: giant pre-test `8.2781 < 10.6` and `5.5533 < 10.6`,
+`fe:sec-2b` DCTN `9.0067 < 10.6`, Option 2 factoring `10.59403 < 10.6`, Option 2 DRE
+`7.0567 < 10.6`, Pan `4.0512 < 10.6`, transfer `7 < 7.5 < 8.5 < 10.6`). -/
 theorem thm12_cfsg_and_cfsgfree_margins :
     (45904 / 10000 : ℚ) < 46 / 10 ∧ (35260 / 10000 : ℚ) < 46 / 10 ∧
     (46016 / 10000 : ℚ) < 465 / 100 ∧ (47515 / 10000 : ℚ) < 48 / 10 ∧
-    (55 / 10 : ℚ) < 56 / 10 ∧ (1059403 / 100000 : ℚ) < 106 / 10 ∧
-    (1059403 / 100000 : ℚ) < 12 ∧ (2589 / 1000 : ℚ) < 46 / 10 ∧
-    (8 : ℚ) < 106 / 10 ∧ (8 : ℚ) < 12 := by
+    (55 / 10 : ℚ) < 56 / 10 ∧ (2589 / 1000 : ℚ) < 46 / 10 ∧
+    (82781 / 10000 : ℚ) < 106 / 10 ∧ (55533 / 10000 : ℚ) < 106 / 10 ∧
+    (90067 / 10000 : ℚ) < 106 / 10 ∧ (1059403 / 100000 : ℚ) < 106 / 10 ∧
+    (70567 / 10000 : ℚ) < 106 / 10 ∧ (40512 / 10000 : ℚ) < 106 / 10 ∧
+    (7 : ℚ) < 75 / 10 ∧ (75 / 10 : ℚ) < 85 / 10 ∧ (85 / 10 : ℚ) < 106 / 10 := by
   norm_num
 
 /-- Exact integer-power verification of `cor:subdirect-cost` (`4.6 / log₂ x + 4 < 7, 6, 5, 5, 5, 5`
@@ -627,29 +632,42 @@ theorem pgl_max_order_prime_power_step (p e a : ℕ) (hp : 2 ≤ p) (he : 2 ≤ 
       omega
   exact Nat.pow_le_pow_right (by omega) hexp
 
-/-- Classical element-order exponent bounds (`lem:order-bounds`(e)) for `c = 6` and `c = 5`. -/
+/-- Classical element-order uniform `4/3` exponent bounds (`lem:order-bounds`(e)) for `c = 5`
+and `c = 6`:
+* `PSp_{2k≥8}`, `PΩ_{2k+1≥9}`, `PΩ^±_{2k≥10}`: `d / (d - 2) ≤ 4 / 3` for all `d ≥ 8` (with
+  sharpenings `≤ 9 / 7` for `d ≥ 9` and `≤ 5 / 4` for `d ≥ 10`);
+* `PSU_{d≥9}`: `d + 6 ≤ 2 d - 3` (giving `ord(x) < m`) and `(2 d + 1) / (2 d - 3) ≤ 4 / 3`
+  for `d ≥ 9` (`≤ 5 / 4` for `d ≥ 11`);
+* `PSL_{d≥4}`: `(2 f)^3 < [d]_q` via `8 < 31`, `64 < 85`, and `8 f^3 < 8^f` for all `f ≥ 3`;
+* `c = 6` sharpening: `(d + 1) / (d - 2) ≤ 4 / 3` for `d ≥ 11`. -/
 theorem order_bounds_classical_c6_c5 :
-    (∀ d : ℕ, 5 ≤ d → (d + 1 : ℚ) / (d - 1 : ℚ) ≤ 3 / 2) ∧
-    (∀ d : ℕ, 4 ≤ d → (d + 1 : ℚ) / (d - 1 : ℚ) ≤ 5 / 3) ∧
-    (∀ d : ℕ, 11 ≤ d → (2 * d + 1 : ℚ) / (2 * d - 3 : ℚ) ≤ 5 / 4) ∧
+    (∀ d : ℕ, 8 ≤ d → (d : ℚ) / (d - 2 : ℚ) ≤ 4 / 3) ∧
+    (∀ d : ℕ, 9 ≤ d → (d + 6 : ℚ) ≤ 2 * d - 3) ∧
+    (8 < 31 ∧ 64 < 85 ∧ ∀ f : ℕ, 3 ≤ f → 8 * f ^ 3 < 8 ^ f) ∧
+    (∀ d : ℕ, 9 ≤ d → (d : ℚ) / (d - 2 : ℚ) ≤ 9 / 7) ∧
+    (∀ d : ℕ, 10 ≤ d → (d : ℚ) / (d - 2 : ℚ) ≤ 5 / 4) ∧
     (∀ d : ℕ, 9 ≤ d → (2 * d + 1 : ℚ) / (2 * d - 3 : ℚ) ≤ 4 / 3) ∧
-    (∀ d : ℕ, 10 ≤ d → (d + 1 : ℚ) / (d - 2 : ℚ) ≤ 11 / 8) ∧
-    (∀ d : ℕ, 8 ≤ d → (d + 1 : ℚ) / (d - 2 : ℚ) ≤ 3 / 2) ∧
-    (∀ d : ℕ, 11 ≤ d → (d + 1 : ℚ) / (d - 2 : ℚ) ≤ 4 / 3) ∧
-    (∀ d : ℕ, 9 ≤ d → (d + 1 : ℚ) / (d - 2 : ℚ) ≤ 10 / 7) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    (∀ d : ℕ, 11 ≤ d → (2 * d + 1 : ℚ) / (2 * d - 3 : ℚ) ≤ 5 / 4) ∧
+    (∀ d : ℕ, 11 ≤ d → (d + 1 : ℚ) / (d - 2 : ℚ) ≤ 4 / 3) := by
+  refine ⟨?_, ?_, ⟨by norm_num, by norm_num, ?_⟩, ?_, ?_, ?_, ?_, ?_⟩
   · intro d hd
-    have hd' : (5 : ℚ) ≤ d := by exact_mod_cast hd
+    have hd' : (8 : ℚ) ≤ d := by exact_mod_cast hd
     rw [div_le_div_iff₀ (by linarith) (by norm_num)]
     linarith
   · intro d hd
-    have hd' : (4 : ℚ) ≤ d := by exact_mod_cast hd
-    rw [div_le_div_iff₀ (by linarith) (by norm_num)]
+    have hd' : (9 : ℚ) ≤ d := by exact_mod_cast hd
     linarith
-  · intro d hd
-    have hd' : (11 : ℚ) ≤ d := by exact_mod_cast hd
-    rw [div_le_div_iff₀ (by linarith) (by norm_num)]
-    linarith
+  · intro f hf
+    induction f, hf using Nat.le_induction with
+    | base => norm_num
+    | succ n hn ih =>
+      have hle : n + 1 ≤ 2 * n := by omega
+      have hcube : (n + 1) ^ 3 ≤ (2 * n) ^ 3 := Nat.pow_le_pow_left hle 3
+      calc 8 * (n + 1) ^ 3
+          ≤ 8 * (2 * n) ^ 3 := Nat.mul_le_mul_left 8 hcube
+        _ = 8 * (8 * n ^ 3) := by ring
+        _ < 8 * 8 ^ n := Nat.mul_lt_mul_of_pos_left ih (by omega)
+        _ = 8 ^ (n + 1) := by rw [pow_succ']
   · intro d hd
     have hd' : (9 : ℚ) ≤ d := by exact_mod_cast hd
     rw [div_le_div_iff₀ (by linarith) (by norm_num)]
@@ -659,7 +677,7 @@ theorem order_bounds_classical_c6_c5 :
     rw [div_le_div_iff₀ (by linarith) (by norm_num)]
     linarith
   · intro d hd
-    have hd' : (8 : ℚ) ≤ d := by exact_mod_cast hd
+    have hd' : (9 : ℚ) ≤ d := by exact_mod_cast hd
     rw [div_le_div_iff₀ (by linarith) (by norm_num)]
     linarith
   · intro d hd
@@ -667,19 +685,35 @@ theorem order_bounds_classical_c6_c5 :
     rw [div_le_div_iff₀ (by linarith) (by norm_num)]
     linarith
   · intro d hd
-    have hd' : (9 : ℚ) ≤ d := by exact_mod_cast hd
+    have hd' : (11 : ℚ) ≤ d := by exact_mod_cast hd
     rw [div_le_div_iff₀ (by linarith) (by norm_num)]
     linarith
 
+/-- Elementary element-order bound (`lem:order-bounds`(f)) for `thm:pa-small` when `l ≥ 3`:
+`3^l * m^15 ≤ m^(6 * l)` (equivalently `3^(l/3) * m^5 ≤ (m^l)^2 = n^2`) for all `m ≥ 3` and
+`l ≥ 3`, with exact equality at `m = 3, l = 3`. -/
+theorem pa_small_elem_order_l_ge_3 (m l : ℕ) (hm : 3 ≤ m) (hl : 3 ≤ l) :
+    3 ^ l * m ^ 15 ≤ m ^ (6 * l) := by
+  have h3m : 3 ^ l ≤ m ^ l := Nat.pow_le_pow_left hm l
+  calc 3 ^ l * m ^ 15
+      ≤ m ^ l * m ^ 15 := Nat.mul_le_mul_right (m ^ 15) h3m
+    _ = m ^ (l + 15) := (pow_add m l 15).symm
+    _ ≤ m ^ (6 * l) := Nat.pow_le_pow_right (by omega) (by omega)
+
 /-- Table 6, Case 3, Route II Core, and Theorem 1.2 transfer dominance inequalities at
-`(b, c) = (5.1, 5)`. -/
+`(b, c) = (5.1, 5)`, including `thm:pa-small` transfer at `D_inv ≤ 2 n^{5/2}`
+(`10.159 < 11 < 19.91`, `7.5 < 10.159`, `8.251 < 10.159`, and without perfect-complement descent
+`13.435 < 14 < 24.74`). -/
 theorem exponent_optimization_transfer_dominance :
     (∀ b : ℚ, 5 ≤ b → 3 * b < 6 * b) ∧
-    ((153 / 10 : ℚ) < 306 / 10 ∧ (1051 / 100 : ℚ) < 1991 / 100 ∧
-      (1425 / 100 : ℚ) < 1991 / 100 ∧ (1587 / 100 : ℚ) < 2474 / 100) ∧
+    ((153 / 10 : ℚ) < 306 / 10 ∧
+      (10159 / 1000 : ℚ) < 11 ∧ (11 : ℚ) < 1991 / 100 ∧
+      (15 / 2 : ℚ) < 10159 / 1000 ∧ (8251 / 1000 : ℚ) < 10159 / 1000 ∧
+      (13435 / 1000 : ℚ) < 14 ∧ (14 : ℚ) < 2474 / 100) ∧
     ((1195 / 100 : ℚ) < 1654 / 100 ∧ (917 / 100 : ℚ) < 12 ∧ (6 : ℚ) < 19 / 3 ∧ (7 : ℚ) < 9) ∧
     (Nat.factorial 7 < 7 ^ 5 ∧ 8 ^ 5 < Nat.factorial 8) ∧
-    ((2589 / 1000 : ℚ) < 46 / 10 ∧ (8 : ℚ) < 106 / 10) := by
+    ((2589 / 1000 : ℚ) < 46 / 10 ∧ (7 : ℚ) < 75 / 10 ∧
+      (75 / 10 : ℚ) < 85 / 10 ∧ (85 / 10 : ℚ) < 106 / 10) := by
   refine ⟨fun b hb => by linarith, by norm_num, by norm_num, ?_, by norm_num⟩
   norm_num [Nat.factorial]
 

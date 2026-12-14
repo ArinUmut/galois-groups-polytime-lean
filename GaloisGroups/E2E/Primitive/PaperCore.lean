@@ -32,13 +32,14 @@ import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.AffineSocleSoundness
 import GaloisGroups.E2E.Primitive.PaperCore.DeepProofs.ExponentOptimization
 
 /-!
-# `PaperCore`: the three core pillars of the primitive Galois paper
+# `PaperCore`: 32 modules across eight formal pillars
 
 Umbrella module for the pure-mathematics formalization of
-`research/paper_m8/primitive_galois_fp.tex`. It re-exports the three pillars
-under `GaloisGroups.E2E.Primitive.PaperCore`:
+`research/paper_m8/The_Complexity_of_Computing_Galois_Groups.tex`. It re-exports
+all 32 modules across the eight pillars under
+`GaloisGroups.E2E.Primitive.PaperCore`:
 
-## Levi--Mellin (`LeviMellin/`)
+## Levi--Mellin (`LeviMellin/`, 6 modules)
 
 * `LeviIndex` (`lm01`) -- `sec_levi.tex` `r1:lem-index`, `r1:lem-herm`,
   `r1:lem-param`: Levi complement index and scalar bounds, Hermitian norm and
@@ -64,20 +65,20 @@ under `GaloisGroups.E2E.Primitive.PaperCore`:
   the explicit `(d, q_0) = (3, 2)` vanishing edge case, and the deterministic
   PIT-bypass lemma (`[A : S] < 3 log_2 n`).
 
-## Census (`Census/`)
+## Census (`Census/`, 5 modules)
 
-* `SporadicCensus` (`cn01`) -- `thm:census` for the 27 sporadic and Tits
-  groups.
+* `SporadicCensus` (`cn01`) -- `thm:census` for the 26 sporadic groups and the
+  Tits group.
 * `ExceptionalCensus` (`cn02`) -- `tab:rd-exceptional` and `thm:census` for
   the exceptional Lie families.
 * `ClassicalCutoffs` (`cn03`) -- `tab:rd-classical`, `lem:rd-small-types`
   and `prop:rd-affine`.
 * `ChebyshevExponents` (`cn04`) -- the Chebyshev/prime-product bound behind
-  `lem:prime-select` and the stage-by-stage exponent inequalities.
+  `lem:prime-select` and the stage-by-stage baseline exponent inequalities.
 * `MasterCensus` (`cn05`) -- the unified `thm:census` and the uniform
   exponent summary.
 
-## Padic transfer (`PadicTransfer/`)
+## Padic transfer (`PadicTransfer/`, 3 modules)
 
 * `PrimeSelect` (`pt01`) -- `sec_prelim.tex` `lem:prime-select`: existence
   of an unramified prime `p_0` avoiding the discriminant and resultant, with
@@ -89,11 +90,49 @@ under `GaloisGroups.E2E.Primitive.PaperCore`:
 * `TransferBridge` (`pt03`) -- the combined algebraic transfer theorem for
   Levi--Mellin separation on the literal `ℓ_{p_0}` labels.
 
-The separate `CheckPaperCoreAxioms.lean`, `CheckV2Axioms.lean`, and
-`CheckV3Axioms.lean` audit the headline theorems of these pillars with
-`#print axioms`.
+## Dispatch (`Dispatch/`, 3 modules, V2)
 
-## DeepProofs (`DeepProofs/`, V3)
+* `SoundDispatch` -- `sec_reduction.tex` `lem:rd-dispatch`, `lem:rd-extract`:
+  order-independent soundness of first-acceptance dispatch, formal stabilizer
+  equality under certified separation, and equivariant resolvent extraction.
+* `GraphOrientation` -- orientation index `[G : G^+] ≤ 2`, orientation-sum
+  sign twist, separating exponent via `2 M × 2 M` Vandermonde invertibility,
+  and fixed fields of `R^±` and `R_{PG}`.
+* `SocleCert` -- `prop:rd-affine` Goursat lifting, alternating order cutoffs
+  in `lem:rd-socle-cert`, and affine planes over `𝔽_2`.
+
+## SingleExp (`SingleExp/`, 3 modules, V2)
+
+* `EquivariantLayer` -- `app_frontend.tex` `def:fe-layer`, `prop:fe-align`,
+  `thm:extraction`: wreath action on indexed fibres, alignment equivariance,
+  and the signed-label torsor.
+* `GiantCoreTree` -- `fe:lem-diag`, `thm:fe-extend`, `thm:giant-core-full`:
+  diagonal normalizer for centreless `T`, exact subgroup-extension recovery,
+  and the `8^ρ` index-induction potential bound.
+* `SingleExpBounds` -- baseline `58 r` exponent margin and product bit-length
+  bounds for `thm:fe-giant`.
+
+## AffineKernels (`AffineKernels/`, 4 modules, V2)
+
+* `UnitaryNormSemiInv` -- `app_affine.tex` `af:mellin`: Hermitian norm scaling
+  and unitary norm-1 semi-invariance.
+* `VectorSeparators` -- `af:inv-polar`, `ap:thm-separator`: vector-level
+  separators for `SL`, `Sp`, `SU`, and alternating coordinate products.
+* `OrthogonalSigns` -- `af:inv-omega-odd`: involution sign parity and `Ω`
+  kernel characterization in orthogonal groups.
+* `AffineChar2AndTensor` -- `af:recognize`, `prop:wr-outer`, `af:alt-b2`:
+  `𝔽_2` zero-sum quadruples (`E_4`), orbit-polynomial degrees, and root-fibre
+  tensor dimensions.
+
+## CombinatorialRec (`CombinatorialRec/`, 2 modules, V2)
+
+* `PolarAndKneserRec` -- `lem:cl-polar-stars`: Kneser common-neighbour counts
+  and polar-star intersection criteria.
+* `PitAndGreedySep` -- `lem:wr-multilinear`, `r2:lem-pit`, `thm:route2-pit`:
+  linear-form avoidance, greedy separation bounds, stabilizer-chain
+  monotonicity, and Vandermonde distinctness.
+
+## DeepProofs (`DeepProofs/`, 6 modules, V3)
 
 * `DicksonMultiTrace` -- `app_classical.tex` `lem:cl-mproj`, `thm:dickson`:
   linear involution eigenspace splitting/trace/determinant, even-characteristic
@@ -127,4 +166,20 @@ The separate `CheckPaperCoreAxioms.lean`, `CheckV2Axioms.lean`, and
   flag/antiflag semilinear socle certification directly on `H^+ ≤ PΓL`
   (`[H : H^+] ≤ 2`, `R_P`-irreducibility over `K^+`), and end-to-end
   composition into `Dispatch.BranchProcedure` and `Dispatch.firstAccept_dispatch`.
+* `ExponentOptimization` -- 32 theorems supporting `O(n^31 s^2)` (Theorem 1.1),
+  `O(2^{4.6 r} s_V^2)` (Theorem 1.2(a)), `O(2^{10.6 r} s_V^2)` (Theorem 1.2(b),
+  CFSG-free), the `(b, c) = (5.1, 5)` cutoff lock, and linear-in-`s` `p₀`-adic
+  transfer: hybrid factoring dominance, sharp discrete log-absorption, orbit-sum
+  convexity, `|Hom(H, 𝔽_p)| ≤ p^{⌊ρ/p⌋}` Legendre core, `C = 16/5` and `C = 4`
+  `GiantCoreTree` potentials, `(5.1, 5)` census exceptions and strict gap,
+  Horner-Tower Landau `6b < 31` and padded-square dominance, Theorem 1.2 and
+  `cor:subdirect-cost` margins, Method B multimodular CRT primes, Way 1 direct
+  Trager alignment without `m_z'` denominators, tower-basis units, half-gcd
+  halving, `PGL_d(q)` prime-power element orders, classical `lem:order-bounds`(e)
+  uniform `4/3` bounds, `lem:order-bounds`(f) `thm:pa-small` element-order bound
+  `3^l m^15 ≤ m^{6 l}`, and Table 6 transfer dominance.
+
+The separate `CheckPaperCoreAxioms.lean` (99 declarations), `CheckV2Axioms.lean`
+(64 declarations), and `CheckV3Axioms.lean` (175 declarations) audit all 338
+headline theorems across these eight pillars with `#print axioms`.
 -/
